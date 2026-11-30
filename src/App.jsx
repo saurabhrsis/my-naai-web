@@ -8,6 +8,7 @@ import {
   // Download, // the install buttons now render themselves (InstallControl)
   HelpCircle,
   History,
+  Home as HomeIcon,
   BellRing,
   Inbox,
   Info,
@@ -106,19 +107,23 @@ import { Button, Field, Modal, SelectField, Spinner, SurfaceProvider, getErrorMe
 // shows when the full one will not fit. Both are written out properly — the bar
 // must never derive its text by trimming a prefix off `label` (that is what
 // produced a lowercase "bookings" tab).
+// The customer tabs are the mobile app's tabs, in the app's order: Home,
+// Bookings, Shop, Profile. The labels follow the app too — the same four words
+// people already know from their phone, instead of the old "Discover" and
+// "Account" wording, which only ever existed on the website.
 const USER_NAV = [
-  { name: 'home', label: 'Discover', short: 'Discover', icon: Scissors },
+  { name: 'home', label: 'Home', short: 'Home', icon: HomeIcon },
+  { name: 'bookings', label: 'My bookings', short: 'Bookings', icon: CalendarCheck2 },
   // The Naai Shop is a first-class tab for customers too: the admin's catalog
   // (shop_products) is sold to people, not only to salons buying stock.
   { name: 'shop', label: 'Naai Shop', short: 'Shop', icon: ShoppingBag },
-  { name: 'bookings', label: 'My bookings', short: 'Bookings', icon: CalendarCheck2 },
   // Old customer "Products" tab — retired. It listed the legacy products API
   // (`/api/products/get-all-salons-products-list`), which is not the catalog the
   // shop sells, so customers saw two different product lists. The Naai Shop tab
   // above is now the only product surface. Commented out, not deleted: the screen
   // (ProductsScreen) is still in UserScreens.jsx if it is ever needed again.
   // { name: 'products', label: 'Products', short: 'Products', icon: Package },
-  { name: 'account', label: 'Account', short: 'Account', icon: CircleUserRound },
+  { name: 'account', label: 'Profile', short: 'Profile', icon: CircleUserRound },
 ];
 // The two tabs a lapsed plan closes. Kept next to the nav it describes so the
 // list and the tabs cannot drift apart: the Customer queue (the day's work) and
@@ -1091,7 +1096,13 @@ function Brand({ light = false }) {
           not fit a 320px bar next to the actions. The alt-free images plus the
           screen-reader span keep one accessible name either way. */}
       <img className="brand-mark" src="/assets/brand/mynaai-mark.png" alt="" decoding="async" />
-      <span className="brand-word" aria-hidden="true">My Naai</span>
+      <span className="brand-copy" aria-hidden="true">
+        <span className="brand-word">My Naai</span>
+        {/* The app lockup carries the tagline under the name. It is only drawn
+            on phones (.mobile-shell-bar, below 1024px) where the wordmark
+            itself comes back, so the desktop bar stays a single line. */}
+        <span className="brand-tagline">Look Good · Feel Great</span>
+      </span>
       <span className="sr-only">My Naai</span>
     </div>
   );

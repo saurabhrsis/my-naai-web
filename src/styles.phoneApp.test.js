@@ -1,0 +1,60 @@
+import { readFileSync } from 'node:fs';
+import { describe, it, expect } from 'vitest';
+
+// The phone home is the mobile app's home: the same order down the screen, the
+// same card shape, the same four-word bottom bar. There is no browser in CI, so
+// the stylesheet itself is what is checked — the rules that do the work have to
+// be there, and they have to be inside the phone breakpoint so the desktop
+// reading of the page cannot drift.
+const raw = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8');
+const css = raw.replace(/\/\*[\s\S]*?\*\//g, '');
+
+// The app-layout block is the last 639px block in the file, so everything from
+// there to the end is the phone home's own styling.
+const start = css.lastIndexOf('@media (max-width: 639px)');
+const phoneBlock = () => {
+  expect(start).toBeGreaterThan(-1);
+  return css.slice(start);
+};
+
+describe('phone home = the app screen', () => {
+  it('keeps the app-only pieces out of the desktop layout', () => {
+    // Declared once, outside every breakpoint, as `display: none`…
+    expect(css.slice(0, start)).toMatch(/\.home-app-hero,\s*\.home-app-tiles,\s*\.home-app-section-head,\s*\.salon-card-rating\s*\{\s*display:\s*none/);
+  });
+
+  it('drops the website greeting and starts with the controls, as the app does', () => {
+    const block = phoneBlock();
+    expect(block).toMatch(/\.home-hero-band > \.home-topline\s*\{\s*display:\s*none/);
+    expect(block).toMatch(/\.home-hero-band > \.home-search-row\s*\{\s*order:\s*1/);
+    expect(block).toMatch(/\.home-hero-band > \.home-app-tiles\s*\{\s*order:\s*3/);
+    // Male/Female sits above the search box, on its own line.
+    expect(block).toMatch(/\.home-search-row \.gender-toggle\s*\{[^}]*order:\s*1/);
+    expect(block).toMatch(/\.home-search-row \.search-field\s*\{[^}]*flex:\s*1 0 100%/);
+  });
+
+  it('shows four category tiles', () => {
+    expect(phoneBlock()).toMatch(/\.home-app-tiles\s*\{[^}]*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/);
+  });
+
+  it('caps the salon list at four cards until View All', () => {
+    expect(phoneBlock()).toMatch(/\.salon-grid\.is-preview \.salon-card:nth-child\(n \+ 5\)\s*\{\s*display:\s*none/);
+  });
+
+  it('turns the salon card on its side with a bordered Book Now', () => {
+    const block = phoneBlock();
+    expect(block).toMatch(/\.salon-card\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*106px minmax\(0, 1fr\)/);
+    expect(block).toMatch(/\.image-overlay-label,\s*\.salon-card-image-wrap \.distance-chip\s*\{\s*display:\s*none/);
+    expect(block).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid var\(--gold\)[^}]*border-radius:\s*999px/);
+  });
+
+  it('gives the bottom bar the app’s circular icons', () => {
+    expect(css).toMatch(/\.mobile-nav button > svg:first-child\s*\{[^}]*border-radius:\s*50%/);
+    expect(css).toMatch(/\.mobile-nav button\.active > svg:first-child\s*\{[^}]*background:\s*var\(--gold-wash\)/);
+  });
+
+  it('draws the brand tagline only on the phone lockup', () => {
+    expect(css).toMatch(/\.brand-tagline\s*\{\s*display:\s*none/);
+    expect(css).toMatch(/@media \(max-width: 1023px\) \{[^@]*\.mobile-shell-bar \.brand-tagline\s*\{\s*display:\s*block/);
+  });
+});

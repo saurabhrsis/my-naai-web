@@ -19,6 +19,7 @@ import {
   Clock3,
   Compass,
   ExternalLink,
+  Gem,
   Globe,
   Heart,
   HelpCircle,
@@ -373,6 +374,29 @@ async function shareSalon(salon, notify) {
   }
 }
 
+// The phone layout of the customer home follows the mobile app (see
+// docs/THEME.md): a search line, the promo card, the four category tiles, then
+// "Top Rated Salons". Only the ORDER of that list depends on JavaScript — the
+// styling is pure CSS — so the query here is the same 639px breakpoint the
+// stylesheet uses.
+function usePhoneLayout() {
+  const query = '(max-width: 639px)';
+  const read = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
+  const [phone, setPhone] = useState(read);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const list = window.matchMedia(query);
+    const handle = event => setPhone(Boolean(event?.matches));
+    if (typeof list.addEventListener === 'function') list.addEventListener('change', handle);
+    else if (typeof list.addListener === 'function') list.addListener(handle);
+    return () => {
+      if (typeof list.removeEventListener === 'function') list.removeEventListener('change', handle);
+      else if (typeof list.removeListener === 'function') list.removeListener(handle);
+    };
+  }, []);
+  return phone;
+}
+
 function SalonCard({ salon, saved, onSelect, onBook, onShare, onBookmark, userLocation }) {
   const calculatedDistance = userLocation ? getDistanceInKm(userLocation.latitude, userLocation.longitude, salon.latitude, salon.longitude) : null;
   const distance = calculatedDistance !== null ? calculatedDistance : normalizeDistanceInKm(salon.distance);
@@ -393,7 +417,7 @@ function SalonCard({ salon, saved, onSelect, onBook, onShare, onBookmark, userLo
         <button className={cx('bookmark-button', saved && 'saved')} onClick={event => { event.stopPropagation(); onBookmark(salon.id); }} aria-label={saved ? 'Remove bookmark' : 'Save salon'}>{saved ? <BookmarkCheck size={18} fill="currentColor" /> : <Bookmark size={18} />}</button>
       </div>
       <div className="salon-card-body">
-        <div className="salon-card-heading"><div><span className="salon-type">{salon.genderType || 'UNISEX'} SALON</span><h3>{salon.name}</h3></div></div>
+        <div className="salon-card-heading"><div><span className="salon-type">{salon.genderType || 'UNISEX'} SALON</span><h3>{salon.name}</h3></div>{Number(salon.rating) > 0 && <span className="salon-card-rating"><Star size={12} fill="currentColor" aria-hidden="true" /> <span className="sr-only">Rated</span>{(Number(salon.rating) || 0).toFixed(1)}</span>}</div>
         <button className="salon-address" onClick={openMap}><MapPin size={14} /> <span>{salon.address}</span></button>
         <div className="salon-card-footer">
           <span className="salon-hours-copy"><Clock3 size={14} /> {salon.isOpen ? (hoursLabel || 'Open now') : 'Come back later'}</span>
@@ -444,6 +468,14 @@ export function HomeScreen({ session, navigate, notify }) {
   const loadMoreSentinelRef = useRef(null);
   const requestId = useRef(0);
   const isGuest = !session?.userId;
+  // Phone-only home (the app-style feed): "Top Rated Salons" shows the four
+  // best-rated salons with a View All that opens the rest of the page. The
+  // breakpoint matches the CSS below (639px) so the order and the styling can
+  // never disagree.
+  const phoneLayout = usePhoneLayout();
+  const [listExpanded, setListExpanded] = useState(false);
+  const salonsRef = useRef(null);
+  const revealSalons = () => { salonsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); };
 
   // Ads are loaded once, independently of search/gender, matching NaaiDashboard.
   useEffect(() => {
@@ -668,6 +700,14 @@ export function HomeScreen({ session, navigate, notify }) {
     return salons.filter(salon => !query || `${salon.name} ${salon.address} ${salon.location}`.toLowerCase().includes(query));
   }, [salons, search]);
 
+  // On a phone the list is titled "Top Rated Salons", so it has to be ordered
+  // by rating — the API order is nearest-first. Desktop keeps the API order.
+  const listedSalons = useMemo(() => (
+    phoneLayout
+      ? [...visibleSalons].sort((left, right) => (Number(right.rating) || 0) - (Number(left.rating) || 0))
+      : visibleSalons
+  ), [phoneLayout, visibleSalons]);
+
   // The in-context location ask is made by one labelled tap. Call the native
   // API immediately from that tap; reading permission or frame policy first
   // spends the browser's user gesture and can suppress the prompt in Safari.
@@ -763,13 +803,40 @@ export function HomeScreen({ session, navigate, notify }) {
           row. */}
       <section className={cx('home-band', 'home-hero-band', ads.length > 0 && 'has-ads')} aria-label="Find a salon">
         <div className="home-topline"><div><span className="eyebrow">{isGuest ? 'SALON BOOKINGS, SIMPLIFIED' : 'NEARBY GROOMING'}</span><h1>{isGuest ? 'Find your salon' : `Hi ${firstName(userName)}`}</h1><p className="muted-line"><LocateFixed size={14} /> {location ? 'Using your current location' : isGuest ? 'Browse trusted salons around you — login only when you book' : 'Discover trusted specialists around you'}</p></div></div>
+        {/* Phones only: the app's first screen starts with the search line, one
+            promo card and four category tiles — no greeting block. The block
+            above stays for the desktop/tablet reading of the page; the pieces
+            below are hidden from 640px up. */}
+        <div className="home-app-hero">
+          <span className="home-app-hero-arc" aria-hidden="true" />
+          <div className="home-app-hero-copy">
+            <h2><span>Your Style.</span> <em>Your Choice.</em></h2>
+            <p>Trusted salons near you — search, book, done.</p>
+          </div>
+          <button type="button" className="home-app-hero-cta" onClick={revealSalons}>Explore Now <ArrowRight size={15} /></button>
+        </div>
         <AdCarousel ads={ads} />
+        <div className="home-app-tiles" role="group" aria-label="Salon categories">
+          <button type="button" onClick={revealSalons}><span className="home-app-tile-icon"><Scissors size={19} /></span><span>Salon Booking</span></button>
+          <button type="button" onClick={() => { setGender('male'); revealSalons(); }} aria-pressed={gender === 'male'}><span className="home-app-tile-icon"><Sparkles size={19} /></span><span>Grooming</span></button>
+          <button type="button" onClick={() => { setGender('female'); revealSalons(); }} aria-pressed={gender === 'female'}><span className="home-app-tile-icon"><Gem size={19} /></span><span>Beauty Care</span></button>
+          <button type="button" onClick={() => navigate('shop')}><span className="home-app-tile-icon"><ShoppingBag size={19} /></span><span>MyNaai Shop</span></button>
+        </div>
         <div className="home-search-row"><label className="search-field"><Search size={18} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Find salon, specialist..." aria-label="Search salons" />{search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={15} /></button>}</label><GenderToggle value={gender} onChange={setGender} /></div>
       </section>
       {/* Section 2 — the salon listings, on its own panel so the page reads as
           distinct website sections instead of one long app feed. */}
-      <section className="home-band home-salons-band" aria-label="Salons near you">
+      <section className="home-band home-salons-band" aria-label="Salons near you" ref={salonsRef}>
         <div className="section-heading"><div><span className="eyebrow">CURATED FOR YOU</span><h2>Salons near you</h2></div><span className="result-count">{loading ? 'Updating…' : `${visibleSalons.length}${totalSalons && totalSalons > visibleSalons.length ? ` of ${totalSalons}` : ''} places`}</span></div>
+        {/* Phone-only heading, as the app has it: four salons, then View All. */}
+        <div className="home-app-section-head">
+          <h2>Top Rated Salons</h2>
+          {visibleSalons.length > 4 && (
+            <button type="button" onClick={() => setListExpanded(value => !value)} aria-expanded={listExpanded}>
+              {listExpanded ? 'Show Less' : 'View All'} <ArrowRight size={15} />
+            </button>
+          )}
+        </div>
         {loadError && <div className="inline-notice"><CircleAlert size={16} /> {loadError} <button onClick={() => loadData()}>Try again</button></div>}
         <div className="home-notices">
           {!loading && alertsInviteVisible && (
@@ -788,7 +855,7 @@ export function HomeScreen({ session, navigate, notify }) {
           {!loading && !location && <div className="inline-notice location-fallback-notice"><MapPin size={16} /> <span className="location-fallback-copy"><span>Location is off, so this list is not sorted by distance — optional, and browsing works without it.</span>{locationRequestNote && <small className="location-request-note" role="status">{locationRequestNote}</small>}</span><button onClick={enableLocation} disabled={locationBusy}>{locationBusy ? 'Checking…' : 'Use my location'}</button></div>}
         </div>
         {loading ? <div className="salon-grid">{[1, 2, 3, 4].map(item => <SkeletonCard key={item} />)}</div> : visibleSalons.length ? <>
-          <div className="salon-grid">{visibleSalons.map(salon => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} />)}</div>
+          <div className={cx('salon-grid', !listExpanded && 'is-preview')}>{listedSalons.map(salon => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} />)}</div>
           {/* Paging footer: a full-width tap target on phones, an automatic
               next page on scroll (the sentinel above it), and an honest end
               line once every salon the API had has been shown. */}
@@ -1019,7 +1086,8 @@ export function AccountScreen({ session, navigate, onLogout, notify, onSessionUp
 
   return (
     <div className="screen account-screen">
-      <PageHeader title="Account" />
+      {/* The tab is "Profile" in the app, so the screen title says the same. */}
+      <PageHeader title="Profile" />
       <section className="profile-card customer-profile-card">
         <div className="profile-copy">
           <h2>{profile.fullName || session.user?.fullName || 'User'}</h2>

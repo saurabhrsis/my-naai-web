@@ -276,6 +276,18 @@ describe('In-app top bar', () => {
     expect(bell().getAttribute('aria-label')).toBe('Notifications');
   });
 
+  // The app's lockup is the monogram, the name and "Look Good · Feel Great".
+  // On a phone the wordmark comes back (it is dropped on the guest site bar
+  // where the pills need the room) and the tagline is drawn under it.
+  it('carries the app lockup — name and tagline — on phones', async () => {
+    signIn('USER', '/home');
+    await mount();
+
+    const bar = container.querySelector('.mobile-shell-bar');
+    expect(bar.querySelector('.brand-word').textContent).toBe('My Naai');
+    expect(bar.querySelector('.brand-tagline').textContent).toBe('Look Good · Feel Great');
+  });
+
   it('opens a menu with every route, install and sign out', async () => {
     signIn('USER', '/home');
     await mount();
@@ -288,7 +300,9 @@ describe('In-app top bar', () => {
     const labels = Array.from(container.querySelectorAll('.mobile-shell-menu button')).map(node => node.textContent.trim());
     // All four customer destinations plus notifications and sign out. The old
     // "Products" tab is retired — the Naai Shop is the only product surface.
-    expect(labels).toEqual(expect.arrayContaining(['Discover', 'Naai Shop', 'My bookings', 'Account', 'Notifications', 'Sign out']));
+    // The customer tabs are the mobile app's own four words, in the app's
+    // order (Home, Bookings, Shop, Profile) — see USER_NAV.
+    expect(labels).toEqual(expect.arrayContaining(['Home', 'Naai Shop', 'My bookings', 'Profile', 'Notifications', 'Sign out']));
     expect(labels).not.toContain('Products');
   });
 
@@ -318,10 +332,10 @@ describe('In-app top bar', () => {
 
     await act(async () => { menuButton().click(); });
     await flush();
-    const discover = Array.from(container.querySelectorAll('.mobile-shell-menu button')).find(node => node.textContent.trim() === 'Discover');
-    expect(discover).not.toBeUndefined();
+    const home = Array.from(container.querySelectorAll('.mobile-shell-menu button')).find(node => node.textContent.trim() === 'Home');
+    expect(home).not.toBeUndefined();
 
-    await act(async () => { discover.click(); });
+    await act(async () => { home.click(); });
     await flush();
     expect(window.location.pathname).toBe('/');
     // Navigating closes the menu — it must not outlive the tap.
@@ -358,7 +372,8 @@ describe('In-app top bar', () => {
 //   label.replace('Customer ', '').replace('My ', '')
 // which chopped the capital off the front of the word: an iPad screenshot
 // showed a lowercase "bookings" tab sitting between "Discover" and "Products"
-// (that "Products" tab is gone now; the shop replaced it).
+// (that "Products" tab is gone now; the shop replaced it). The wording itself
+// now follows the phone app: Home, Bookings, Shop, Profile.
 describe('Bottom navigation labels', () => {
   const tabLabels = () => Array.from(container.querySelectorAll('.mobile-nav button span')).map(node => node.textContent);
 
@@ -367,7 +382,7 @@ describe('Bottom navigation labels', () => {
     await mount();
 
     const labels = tabLabels();
-    expect(labels).toEqual(['Discover', 'Shop', 'Bookings', 'Account']);
+    expect(labels).toEqual(['Home', 'Bookings', 'Shop', 'Profile']);
     // Nothing may start lowercase — that is the exact defect.
     labels.forEach(label => expect(label[0]).toBe(label[0].toUpperCase()));
   });
