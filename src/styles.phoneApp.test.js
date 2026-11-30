@@ -9,9 +9,17 @@ import { describe, it, expect } from 'vitest';
 const raw = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8');
 const css = raw.replace(/\/\*[\s\S]*?\*\//g, '');
 
-// The app-layout block is the last 639px block in the file, so everything from
-// there to the end is the phone home's own styling.
-const start = css.lastIndexOf('@media (max-width: 639px)');
+// The app-layout block is the 639px block that styles the app home — found by
+// its own selectors, not by position, because later phone-only blocks (a
+// sheet's grab handle, for instance) may be appended after it.
+const start = (() => {
+  let at = css.lastIndexOf('@media (max-width: 639px)');
+  while (at !== -1) {
+    if (css.slice(at).includes('.home-app-hero')) return at;
+    at = css.lastIndexOf('@media (max-width: 639px)', at - 1);
+  }
+  return -1;
+})();
 const phoneBlock = () => {
   expect(start).toBeGreaterThan(-1);
   return css.slice(start);

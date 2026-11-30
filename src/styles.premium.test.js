@@ -1,0 +1,102 @@
+import { readFileSync } from 'node:fs';
+import { describe, it, expect } from 'vitest';
+
+// The premium layer is CSS only, so the stylesheet is what gets checked: the
+// depth tokens exist, the shells carry the top light, every card takes the
+// sheen, the photo scrim is a layer (not an inset shadow that the photo would
+// cover), and the motion off-switch is honoured. Without a browser in CI these
+// are the guards that keep the finish from being refactored away.
+const raw = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8');
+const css = raw.replace(/\/\*[\s\S]*?\*\//g, '');
+
+// One rule's body, wherever it sits in the file (first match).
+const body = selector => {
+  const match = new RegExp(`(^|\\})\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'm').exec(css);
+  return match ? match[2] : '';
+};
+const token = name => {
+  const values = new RegExp(`${name}\\s*:\\s*([^;]+);`, 'g').exec(body(':root'));
+  return values ? values[1].trim() : '';
+};
+
+describe('the premium layer', () => {
+  it('defines the depth tokens once, in the theme', () => {
+    for (const name of ['--shadow-1', '--shadow-2', '--shadow-3', '--glow-gold', '--glow-gold-strong', '--sheen', '--ease']) {
+      expect(token(name), `${name} is missing from :root`).not.toBe('');
+    }
+    // Depth is black, never grey: a grey shadow on a black page reads as dirt.
+    expect(token('--shadow-1')).toContain('rgba(0, 0, 0');
+    // …and every step carries the same inner top light.
+    expect(token('--shadow-1')).toContain('inset 0 1px 0');
+    expect(token('--shadow-2')).toContain('inset 0 1px 0');
+    expect(token('--shadow-3')).toContain('inset 0 1px 0');
+    // The sheen is the brand's light, not a second colour.
+    expect(token('--sheen')).toContain('rgba(255, 255, 255');
+    expect(token('--ease')).toContain('cubic-bezier');
+  });
+
+  it('lights the page from the top edge', () => {
+    const shell = body('.app-shell,\n.guest-shell').replace(/\s+/g, ' ');
+    expect(shell).toContain('radial-gradient');
+    expect(shell).toContain('rgba(241, 185, 108');
+    expect(shell).toContain('var(--black)');
+  });
+
+  it('gives every card the same sheen and the same resting shadow', () => {
+    const sheen = css.match(/\.salon-card,\s*\.product-card[\s\S]{0,400}?background-image: var\(--sheen\)/);
+    expect(sheen).not.toBeNull();
+    const shadow = css.match(/\.salon-card,\s*\.product-card[\s\S]{0,600}?box-shadow: var\(--shadow-1\)/);
+    expect(shadow).not.toBeNull();
+    // The card that already paints its own gradient keeps it.
+    expect(css).toMatch(/\.home-hero-band\s*\{[^}]*radial-gradient/);
+  });
+
+  it('scrims photos with a real layer, under the chips', () => {
+    const scrim = css.match(/\.salon-card-image-wrap::after,\s*\.product-image-wrap::after\s*\{([^}]*)\}/);
+    expect(scrim).not.toBeNull();
+    expect(scrim[1]).toContain('position: absolute');
+    expect(scrim[1]).toContain('pointer-events: none');
+    // The chips must be lifted above it, or the badge would be dimmed.
+    expect(css).toMatch(/\.image-overlay-label,\s*\.distance-chip,\s*\.bookmark-button,\s*\.stock-label\s*\{\s*z-index: 1/);
+  });
+
+  it('keeps actions outlined, gold-lit only when they are the primary one', () => {
+    // The outline treatment itself still belongs to the theme…
+    expect(body('.btn-primary')).toContain('background: transparent');
+    expect(body('.btn')).toContain('border-radius: 999px');
+    // …and the premium layer only adds light to it.
+    expect(css).toMatch(/\.btn-primary:hover:not\(:disabled\)\s*\{[^}]*var\(--glow-gold\)/);
+    // A pressed control settles instead of bouncing.
+    expect(css).toMatch(/\.btn:active:not\(:disabled\),\s*\.icon-btn:active\s*\{\s*transform: scale\(\.985\)/);
+  });
+
+  it('puts the header, the bottom bar and the site bar on glass', () => {
+    // The override adds deeper glass than the bar's first rule.
+    expect(css).toMatch(/\.site-navbar\s*\{[^}]*backdrop-filter: blur\(18px\) saturate\(1\.25\)/);
+    expect(css).toMatch(/\.mobile-nav\s*\{[^}]*backdrop-filter: blur\(22px\)/);
+    // The app's top bar is a pane: black gradient plus a 1px light edge.
+    expect(css).toMatch(/\.mobile-shell-bar\s*\{[^}]*linear-gradient\(180deg, #070707/);
+  });
+
+  it('animates a screen in with opacity only, and can be switched off', () => {
+    // A transform here would trap `position: fixed` sheets inside the screen.
+    const fade = css.match(/@keyframes screen-in\s*\{([^}]*)\}/);
+    expect(fade).not.toBeNull();
+    expect(fade[1]).toContain('opacity');
+    expect(fade[1]).not.toContain('transform');
+    expect(css).toMatch(/\.screen\s*\{\s*animation: screen-in/);
+
+    const reduce = css.match(/@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\}\s*$/);
+    expect(reduce).not.toBeNull();
+    expect(reduce[0]).toContain('transition-duration: .001ms !important');
+    expect(reduce[0]).toContain('animation-duration: .001ms !important');
+  });
+
+  it('leaves the theme’s palette and weights alone', () => {
+    const weights = new Set((css.match(/font-weight:\s*(\d+)/g) || []).map(line => line.replace(/\D/g, '')));
+    expect([...weights].sort()).toEqual(['400', '600']);
+    for (const stray of ['#e8b97e', '#f2b96b', '#f3c992', '#d19f5c']) {
+      expect(css.toLowerCase()).not.toContain(stray);
+    }
+  });
+});
