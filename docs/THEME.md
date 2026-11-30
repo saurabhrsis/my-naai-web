@@ -13,9 +13,9 @@ three golds and four weights.
 | Token | Value | Used for |
 | --- | --- | --- |
 | `--black` | `#000000` | the page. Not "very dark grey" — black |
-| `--panel` | `#0c0c0e` | inputs, list wells, image placeholders (a step up from the page) |
-| `--card` | `#121214` | cards and sheets |
-| `--card-raised` | `#191a1c` | a card inside a card, a hovered row |
+| `--panel` | `#0c0c0c` | inputs, list wells, image placeholders (a step up from the page) |
+| `--card` | `#121212` | cards and sheets |
+| `--card-raised` | `#1a1a1a` | a card inside a card, a hovered row |
 | `--line` | `rgba(255,255,255,.10)` | a border that separates, not one that decorates |
 | `--gold` | **`#f1b96c`** | the one accent: primary outlines, active tab, eyebrow, prices |
 | `--gold-soft` | `#f8cd94` | hover of a gold thing |
@@ -158,7 +158,48 @@ Rules of thumb for anything new on a phone:
   the ordering, the four-card cap and the tiles' actions — run both after
   touching the phone home.
 
-## 7. Applying the same theme to the admin panel
+## 7. The premium layer
+
+The theme decides *what* a surface is. The premium layer at the bottom of
+`src/styles.css` decides how it **feels**, using four tokens and nothing else:
+
+| Token | What it is |
+| --- | --- |
+| `--shadow-1 / -2 / -3` | the three depths: a card at rest, a card under the pointer, a sheet or the bottom bar. Pure black, very soft, each with the same 1px inner top light |
+| `--glow-gold` / `--glow-gold-strong` | the glow cast by the thing you are meant to press — and by nothing else |
+| `--sheen` | the white light on the top edge of every card, gone by the middle |
+| `--ease` | one curve (`cubic-bezier(.22,.9,.24,1)`) for everything that moves |
+
+Three ideas, in order of how much they matter:
+
+1. **Light from above.** The shell paints a gold bloom behind the header, every
+   card wears `--sheen` plus the same inner top light, and photos get a scrim
+   (`.salon-card-image-wrap::after`) so a chip on them always reads. The chips
+   are lifted to `z-index: 1` to stay above that scrim.
+2. **Quiet depth.** Shadows are black and low-contrast; nothing floats in a grey
+   halo. Hover lifts a card 2px on a real pointer only (`@media (hover: hover)`),
+   so a phone never leaves a card stuck in its hover state.
+3. **Gold as jewellery.** Gold lights the primary outline, the bell, the active
+   tab and the rating — never a large background.
+
+Two practical rules:
+
+* **Surfaces are neutral black.** Every dark surface was re-cut to a neutral
+  grey (`#121212`, `#1a1a1a`, `#101514` → `#141414` …). A green- or blue-cast
+  grey next to `#f1b96c` reads as cheap in the same way a second gold does —
+  add a new surface with `var(--card)` / `var(--panel)`, never a hand-picked
+  green-grey.
+* **Motion is opt-out.** A screen fades in with `opacity` only (a transform
+  would trap `position: fixed` sheets inside it), and
+  `@media (prefers-reduced-motion: reduce)` switches every animation and
+  transition off.
+
+`src/styles.premium.test.js` pins all of it: the tokens, the bloom, the sheen,
+the scrim order, the outlined primary button, the glass bars, the opacity-only
+fade, the reduced-motion block — and that the palette and the two type weights
+are still the theme's.
+
+## 8. Applying the same theme to the admin panel
 
 The admin panel is a separate repository (`my-naai-frontend`, delivered as
 `patches/admin-panel-*.patch`). It already lost its page subtitles in
