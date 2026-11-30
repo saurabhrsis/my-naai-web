@@ -3174,3 +3174,122 @@ img.image-fallback-tile {
   .shop-bill-card { padding: 13px; }
   .shop-checkout-summary { margin: 0; }
 }
+
+/* ══ Phone view = the MyNaai mobile app ════════════════════════════════════
+   The client's two app screenshots (docs/theme-reference.jpeg and
+   docs/theme-reference-profile.jpeg) are the reference for what a phone shows.
+   Everything below is inside the phone breakpoint, so the tablet and desktop
+   reading of every page is exactly as it was: the home page keeps its greeting
+   band, its side-by-side search and filter, and its website card grid.
+
+   The app's first screen, top to bottom: the brand lockup with the tagline in
+   the top bar, the Male/Female pill, the search line, one promo card, four
+   category tiles, then "Top Rated Salons" (four cards, View All). The markup
+   for the app-only pieces lives in HomeScreen; these rules decide whether it is
+   seen. */
+
+/* Hidden from 640px up — the desktop home has its own components for all of
+   this. */
+.home-app-hero,
+.home-app-tiles,
+.home-app-section-head,
+.salon-card-rating { display: none; }
+
+/* The brand lockup gains the app's tagline line. The bar itself is a phone /
+   tablet component, so nothing changes on a laptop. */
+.brand-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.brand-tagline { display: none; color: var(--muted); font-size: 9.5px; font-weight: 400; letter-spacing: .01em; line-height: 1; }
+@media (max-width: 1023px) {
+  .mobile-shell-bar .brand-word { display: inline-block; font-size: 17px; }
+  .mobile-shell-bar .brand-tagline { display: block; }
+}
+
+/* The app's bottom bar: the icon sits in a circle, the label underneath. */
+.mobile-nav button { gap: 5px; }
+.mobile-nav button > svg:first-child { box-sizing: content-box; width: 19px; height: 19px; padding: 7px; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; background: rgba(255,255,255,.04); }
+.mobile-nav button.active > svg:first-child { border-color: rgba(241,185,108,.45); background: var(--gold-wash); }
+
+@media (max-width: 639px) {
+  /* ── Hero band: search line → promo card → category tiles ─────────────── */
+  .home-hero-band { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-color: transparent; border-radius: 20px; background: var(--black); }
+  /* The greeting is a website block. On a phone the top bar already carries
+     the brand and the tagline (as in the app), so the band starts with the
+     controls. */
+  .home-hero-band > .home-topline { display: none; }
+  .home-hero-band > .home-search-row { order: 1; margin: 0; }
+  .home-hero-band > .home-app-hero { order: 2; }
+  .home-hero-band > .ad-carousel-wrap { order: 2; margin: 0; }
+  .home-hero-band > .home-app-tiles { order: 3; }
+  /* One promo area, never two: if the admin has a live campaign, that campaign
+     IS the promo card. */
+  .home-hero-band.has-ads > .home-app-hero { display: none; }
+
+  /* Male/Female sits on its own line above the search box, the way the app's
+     header pill does. */
+  .home-search-row { display: flex; flex-wrap: wrap; gap: 9px; }
+  .home-search-row .search-field { order: 2; flex: 1 0 100%; min-height: 46px; border-radius: 13px; }
+  .home-search-row .gender-toggle { order: 1; margin-left: auto; gap: 3px; padding: 3px; border-radius: 999px; }
+  .gender-toggle-label { display: none; }
+  .gender-toggle button { min-height: 32px; padding: 0 16px; border-radius: 999px; font-size: 11px; }
+
+  .home-app-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 17px 18px; border: 1px solid rgba(241,185,108,.24); border-radius: 18px; background: linear-gradient(150deg, #171d1c, #0a0d0c 68%); }
+  .home-app-hero-arc { position: absolute; top: -62px; right: -50px; width: 172px; height: 172px; border: 2px solid rgba(241,185,108,.3); border-radius: 50%; box-shadow: 0 0 0 20px rgba(241,185,108,.05), 0 0 0 42px rgba(241,185,108,.025); pointer-events: none; }
+  .home-app-hero-copy { position: relative; }
+  .home-app-hero-copy h2 { margin: 0; color: var(--white); font-size: 22px; font-weight: 600; line-height: 1.12; letter-spacing: -.03em; }
+  .home-app-hero-copy h2 em { font-style: normal; color: var(--gold); }
+  .home-app-hero-copy p { max-width: 26ch; margin: 6px 0 0; color: var(--muted-light); font-size: 11.5px; font-weight: 400; line-height: 1.45; }
+  .home-app-hero-cta { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 15px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 11.5px; font-weight: 600; }
+
+  .home-app-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .home-app-tiles button { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px 11px; border: 1px solid var(--line); border-radius: 16px; color: var(--muted-light); background: var(--card); font-size: 10px; font-weight: 600; line-height: 1.25; text-align: center; }
+  .home-app-tiles button[aria-pressed="true"] { border-color: rgba(241,185,108,.55); color: var(--gold); }
+  .home-app-tile-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--gold); background: var(--gold-wash); }
+
+  /* ── Top Rated Salons ─────────────────────────────────────────────────── */
+  .home-salons-band { padding: 14px 12px; border-radius: 20px; }
+  /* The website heading ("CURATED FOR YOU / Salons near you") is replaced by
+     the app's short heading with View All. */
+  .home-salons-band > .section-heading { display: none; }
+  .home-app-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+  .home-app-section-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+  .home-app-section-head button { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--gold); background: transparent; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+
+  /* Four cards, as the app shows them. View All removes the cap. */
+  .salon-grid { gap: 10px; }
+  .salon-grid.is-preview .salon-card:nth-child(n + 5) { display: none; }
+
+  /* The card turns on its side: photo left, details right, Book Now along the
+     bottom — the layout of the app's salon list. */
+  .salon-card { display: grid; grid-template-columns: 106px minmax(0, 1fr); align-items: stretch; border-radius: 16px; }
+  .salon-card:hover { transform: none; border-color: var(--line); box-shadow: none; }
+  .salon-card-image-wrap { height: 100%; min-height: 122px; aspect-ratio: auto; }
+  /* The app's card carries the rating, not an open/closed badge or the
+     distance chip — those live on the salon's own page. */
+  .salon-card-image-wrap .image-overlay-label,
+  .salon-card-image-wrap .distance-chip { display: none; }
+  .bookmark-button { top: 8px; right: 8px; width: 26px; height: 26px; }
+  .bookmark-button svg { width: 14px; height: 14px; }
+  .salon-card-body { display: flex; flex-direction: column; gap: 5px; padding: 11px 11px 11px 12px; }
+  .salon-type { display: none; }
+  .salon-card-heading { align-items: flex-start; }
+  .salon-card h3 { display: -webkit-box; overflow: hidden; margin: 0; font-size: 14px; line-height: 1.2; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .salon-card-rating { display: inline-flex; align-items: center; flex: none; gap: 3px; color: var(--gold); font-size: 10.5px; font-weight: 600; }
+  .salon-address { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.35; }
+  .salon-address svg { color: var(--gold); }
+  .salon-card-footer { margin-top: auto; }
+  .salon-card .salon-hours-copy,
+  .salon-card .card-share-button { display: none; }
+  .salon-card-cta { width: 100%; }
+  .card-book-button { width: 100%; min-height: 30px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 11px; font-weight: 600; }
+  .card-book-button.disabled { border-color: var(--line); color: var(--muted); background: transparent; }
+
+  /* ── Profile (Account) screen ─────────────────────────────────────────── */
+  .customer-profile-card { padding: 20px 16px; border-radius: 20px; background: linear-gradient(160deg, rgba(241,185,108,.07), rgba(255,255,255,.02)), var(--card); }
+  .customer-profile-card .profile-copy h2 { font-size: 18px; }
+  .customer-profile-card .profile-copy p { font-size: 11.5px; }
+  .customer-profile-card .edit-profile-button { margin-top: 13px; padding: 8px 26px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 12px; }
+  .account-card { border-radius: 18px; }
+  .account-menu-row { padding: 14px 12px; }
+  .customer-logout { min-height: 46px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 12.5px; }
+  .customer-logout:hover { background: var(--gold-wash); border-color: var(--gold); }
+}

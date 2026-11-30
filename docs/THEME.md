@@ -127,7 +127,38 @@ under an `h1`. The two exceptions, both deliberate:
   long label grows the button instead of spilling out of it (see
   `styles.buttonFit.test.js`).
 
-## 6. Applying the same theme to the admin panel
+## 6. The phone view is the mobile app
+
+The client's two app screenshots (`theme-reference.jpeg`, `theme-reference-profile.jpeg`)
+are the reference for what a **phone** shows. From 640px up nothing changed —
+that is still the website. Below 640px the customer side is the app:
+
+| App screen | Where it lives |
+| --- | --- |
+| Monogram + "My Naai" + "Look Good · Feel Great", bell | the phone top bar (`.mobile-shell-bar`), so it is there on every tab |
+| Male / Female pill above the search box | `.home-search-row` (reordered, `.gender-toggle`) |
+| Promo card with dots | the admin's campaign (`.ad-carousel`) when one is live, otherwise the built-in `.home-app-hero` |
+| Four category tiles | `.home-app-tiles` — Salon Booking, Grooming (Male), Beauty Care (Female), MyNaai Shop |
+| "Top Rated Salons" + View All | `.home-app-section-head`; the list is sorted by rating and capped at four cards (`.salon-grid.is-preview`) until View All |
+| Salon card: photo left, rating, name, location, Book Now | `.salon-card` becomes a two-column grid; the open/closed badge and the distance chip stay on the salon's own page |
+| Profile: name, phone, Edit Profile, menu rows, Logout | `.customer-profile-card`, `.account-card`, `.customer-logout` |
+| Bottom bar: circular icon + label | `.mobile-nav` (Home, Bookings, Shop, Profile — the app's order) |
+
+Rules of thumb for anything new on a phone:
+
+* Put the phone-only markup **inside** the `@media (max-width: 639px)` block in
+  `styles.css` (or hide it there and show it on desktop). The app pieces
+  (`.home-app-*`) are declared `display: none` once, outside every breakpoint,
+  so a laptop never sees them.
+* The tab wording is the app's wording: **Home** (not "Discover") and
+  **Profile** (not "Account").
+* Everything is outlined: gold for the primary action (Book Now, Edit Profile,
+  Logout, View All), `var(--line)` for the rest.
+* `styles.phoneApp.test.js` pins the block and `HomePhoneLayout.test.jsx` pins
+  the ordering, the four-card cap and the tiles' actions — run both after
+  touching the phone home.
+
+## 7. Applying the same theme to the admin panel
 
 The admin panel is a separate repository (`my-naai-frontend`, delivered as
 `patches/admin-panel-*.patch`). It already lost its page subtitles in
