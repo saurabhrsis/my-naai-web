@@ -155,7 +155,7 @@ export function ShopCartScreen({ session, navigate, notify }) {
   if (lines.length === 0) {
     return (
       <div className="screen shop-cart-screen">
-        <PageHeader title="Your cart" subtitle="Everything you picked up from the Naai Shop." onBack={() => navigate('shop')} />
+        <PageHeader title="Your cart" onBack={() => navigate('shop')} />
         <EmptyState
           icon={ShoppingBag}
           title="Your cart is empty"
@@ -168,7 +168,7 @@ export function ShopCartScreen({ session, navigate, notify }) {
 
   return (
     <div className="screen shop-cart-screen">
-      <PageHeader title="Your cart" subtitle={`${cartCount(lines)} item${cartCount(lines) === 1 ? '' : 's'} from the Naai Shop`} onBack={() => navigate('shop')} />
+      <PageHeader title="Your cart" onBack={() => navigate('shop')} />
       <div className="shop-cart-layout">
         <div className="shop-cart-main">
           <div className={cx('shop-delivery-note', gap === 0 && 'unlocked')} role="status">
@@ -627,9 +627,12 @@ export function ShopCheckoutScreen({ session, navigate, notify }) {
 
   return (
     <div className="screen shop-checkout-screen">
-      <PageHeader title="Checkout" subtitle={copy.checkoutSubtitle} onBack={() => navigate('shopCart')} />
+      <PageHeader title="Checkout" onBack={() => navigate('shopCart')} />
       <section className="shop-address-card">
-        <h3><MapPin size={15} /> Delivery address</h3>
+        {/* The audience shows here rather than in a subtitle under the page
+            title: a customer reads "Delivery to your address", a salon
+            "Delivery to your salon". */}
+        <h3><MapPin size={15} /> {copy.checkoutSubtitle}</h3>
         <form onSubmit={submit}>
           {/* Every field group is a direct child of one column with a real gap.
               Address fields used to be block elements with no spacing between

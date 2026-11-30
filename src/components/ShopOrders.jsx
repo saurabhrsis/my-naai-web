@@ -365,7 +365,9 @@ export function ShopOrderScreen({ session, params, navigate, notify }) {
 
   return (
     <div className="screen shop-order-screen">
-      <PageHeader title="Order details" subtitle={`Order ${order.id} · ${formatDate(order.placedAt)}`} onBack={() => navigate('shopOrders')} />
+      {/* The order's own reference rides as the eyebrow, above the title: it is
+          information this page needs (support asks for it), not a subtitle. */}
+      <PageHeader title="Order details" eyebrow={`Order ${order.id} · ${formatDate(order.placedAt)}`} onBack={() => navigate('shopOrders')} />
 
       {unconfirmed ? (
         <section className="shop-sync-warning is-detail" role="alert">

@@ -10,8 +10,8 @@
     "standalone",
     "browser"
   ],
-  "background_color": "#080a0a",
-  "theme_color": "#080a0a",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "orientation": "portrait-primary",
   "categories": [
     "lifestyle",

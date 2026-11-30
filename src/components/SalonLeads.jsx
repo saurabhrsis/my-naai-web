@@ -343,7 +343,6 @@ export function SalonLeadsScreen({ session, notify }) {
     <div className="screen salon-leads-screen">
       <PageHeader
         title="Booking requests"
-        subtitle="Every request a customer sent you — accept or reject it, and see what you missed."
         action={(
           <button type="button" className="refresh-text-button" onClick={() => load()} disabled={loading}>
             {loading ? <RefreshCw size={14} className="spin" /> : <RefreshCw size={14} />} {loading ? 'Updating…' : 'Refresh'}
