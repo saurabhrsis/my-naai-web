@@ -53,10 +53,12 @@ describe('shopCopy', () => {
     expect(salon.deliveryTarget).toBe('your salon');
     expect(customer.deliveryTarget).toBe('your address');
     // "Salon-grade" is the product promise; "your salon" would be the parcel
-    // going to the wrong place.
-    expect(customer.subtitle).not.toContain('your salon');
-    expect(customer.subtitle).toContain('your door');
+    // going to the wrong place. The audience is said at checkout and on the
+    // product page — the page header no longer carries a tagline at all.
     expect(customer.checkoutSubtitle).toBe('Delivery to your address');
+    expect(customer.cartEmptyHint).toContain('your door');
+    expect(customer.deliveryTarget).toBe('your address');
+    expect(salon.checkoutSubtitle).toBe('Delivery to your salon');
     expect(customer.addressFieldLabel).toBe('Delivery address');
     expect(customer.cartEmptyHint).toContain('your door');
     expect(customer.deliveryLine).toContain('your address');

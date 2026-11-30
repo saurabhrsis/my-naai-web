@@ -383,8 +383,11 @@ describe('Bottom navigation labels', () => {
 
     expect(window.location.pathname).toBe('/shop');
     expect(container.querySelector('.shop-screen')).not.toBeNull();
-    // A customer is spoken to as a person, not as a salon buying stock.
-    expect(container.textContent).toContain('delivered to your door');
+    // The header carries no tagline any more (every page subtitle is gone), and
+    // it is the customer's shop, not the partner's: the delivery copy says
+    // "your door" for a customer, and that is asserted where it is rendered.
+    expect(container.querySelector('.shop-screen .page-header p')).toBeNull();
+    expect(container.textContent).not.toContain('Grooming stock for your salon');
     expect(container.querySelector('.mobile-nav button[aria-current="page"]')?.textContent).toContain('Shop');
   });
 
@@ -431,8 +434,9 @@ describe('Bottom navigation labels', () => {
 
     expect(container.querySelector('.shop-screen')).not.toBeNull();
     expect(container.querySelector('.salon-queue-screen')).toBeNull();
-    // …and it is the partner's shop, in the partner's words.
-    expect(container.textContent).toContain('Grooming stock for your salon');
+    // …and it is the partner's shop: the customer's copy is not on it.
+    expect(container.querySelector('.shop-screen .page-header p')).toBeNull();
+    expect(container.textContent).not.toContain('delivered to your door');
   });
 
   it('keeps a partner inside the shop on every shop route', async () => {

@@ -165,11 +165,12 @@ describe('ShopScreen', () => {
     expect(container.querySelector('.page-header-top')).toBeNull();
     expect(container.querySelector('.page-header-subtitle')).toBeNull();
 
-    // The h1 and the tagline live in the shared leading block, like My bookings
-    // and Account, so they inherit the same font size and family.
+    // The h1 lives in the shared leading block, like My bookings and Account,
+    // so it inherits the same font size and family. There is no tagline under
+    // it — page subtitles are gone from the whole app.
     const leading = header.querySelector('.page-header-leading');
     expect(leading.querySelector('h1').textContent).toBe('Naai Shop');
-    expect(leading.querySelector('p').textContent).toContain('Grooming stock for your salon');
+    expect(leading.querySelector('p')).toBeNull();
     // No wrapper row around the title.
     expect(header.firstElementChild).toBe(leading);
   });
@@ -1060,7 +1061,10 @@ describe('orders + tracker', () => {
 describe('the shop for customers and website visitors', () => {
   it('speaks to a customer, not to a salon', async () => {
     const { container } = await render(<ShopScreen session={CUSTOMER_SESSION} navigate={vi.fn()} notify={vi.fn()} />);
-    expect(container.textContent).toContain('delivered to your door');
+    // No tagline under the title any more (the client removed every page
+    // subtitle); what the page says about delivery is still the customer's,
+    // and it is said at checkout, not in the header.
+    expect(container.querySelector('.page-header p')).toBeNull();
     expect(container.textContent).not.toContain('for your salon');
     // The catalog is the same admin catalog the partners buy from.
     expect(container.textContent).toContain('Beard Oil 30ml');
@@ -1083,7 +1087,7 @@ describe('the shop for customers and website visitors', () => {
 
     // The whole catalog is public.
     expect(container.textContent).toContain('Beard Oil 30ml');
-    expect(container.textContent).toContain('delivered to your door');
+    expect(container.textContent).not.toContain('for your salon');
     // Nothing is said about accounts while they shop.
     expect(container.querySelector('.shop-guest-note')).toBeNull();
 

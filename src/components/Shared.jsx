@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { getFileUrl } from '../lib/api';
 
-export const GOLD = '#e8b97e';
+export const GOLD = '#f1b96c';
 export const GREEN = '#6ed19e';
 export const RED = '#f27b74';
 
@@ -219,29 +219,14 @@ export const ImageWithFallback = React.forwardRef(function ImageWithFallback({ s
   );
 });
 
-// `subtitleBelow` moves the subtitle onto its own full-width row under the
-// title line. The default keeps it in the title block (and centres the action
-// against the whole block); the shop headers use this mode so My cart /
-// My orders sit exactly level with the "Naai Shop" heading whatever the
-// subtitle wraps to.
-export function PageHeader({ title, subtitle, onBack, action, eyebrow, compact = false, subtitleBelow = false }) {
-  if (subtitleBelow) {
-    return (
-      <header className={cx('page-header', 'page-header-split', compact && 'page-header-compact')}>
-        <div className="page-header-top">
-          <div className="page-header-leading">
-            {onBack && <button className="icon-btn ghost" onClick={onBack} aria-label="Go back"><ArrowLeft size={19} /></button>}
-            <div>
-              {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-              <h1>{title}</h1>
-            </div>
-          </div>
-          {action && <div className="page-header-action">{action}</div>}
-        </div>
-        {subtitle && <p className="page-header-subtitle">{subtitle}</p>}
-      </header>
-    );
-  }
+// ── The page header ─────────────────────────────────────────────────────────
+// A title, an optional eyebrow above it, and the page's controls on the right.
+// There is no subtitle: the client asked for the line under every page title to
+// go, everywhere. A page that needs to say who it is about says it in the
+// eyebrow (a salon name, an order reference), and anything a person must read is
+// body copy in the page itself — never a sentence that exists only to fill the
+// space under an h1.
+export function PageHeader({ title, onBack, action, eyebrow, compact = false }) {
   return (
     <header className={cx('page-header', compact && 'page-header-compact')}>
       <div className="page-header-leading">
@@ -249,7 +234,6 @@ export function PageHeader({ title, subtitle, onBack, action, eyebrow, compact =
         <div>
           {eyebrow && <span className="eyebrow">{eyebrow}</span>}
           <h1>{title}</h1>
-          {subtitle && <p>{subtitle}</p>}
         </div>
       </div>
       {action && <div className="page-header-action">{action}</div>}

@@ -61,11 +61,7 @@ export function shopCopy(session) {
     audience,
     isSalon: salon,
     isGuest: guest,
-    // Header
     title: 'Naai Shop',
-    subtitle: salon
-      ? 'Grooming stock for your salon, supplied by My Naai.'
-      : 'Salon-grade grooming products, delivered to your door.',
     // Address the parcel goes to
     deliveryTarget: salon ? 'your salon' : 'your address',
     addressFieldLabel: salon ? 'Shop / salon address' : 'Delivery address',

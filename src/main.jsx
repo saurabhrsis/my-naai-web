@@ -4,6 +4,14 @@ import App from './App.jsx';
 import { getErrorMessage } from './components/Shared';
 import { installDevToolsErrorShield } from './lib/devtoolsShield';
 import { registerPushServiceWorker } from './lib/push';
+// Poppins, self-hosted from npm rather than a font CDN: the app is an installed
+// PWA that must render its own type offline and on the first paint. Two weights
+// only — 400 (the secondary line under a heading, help text) and 600 (headings
+// and body), which is the whole type scale the theme uses. @fontsource ships the
+// three unicode subsets behind `unicode-range`, so a phone downloads the Latin
+// file and nothing else, and a Devanagari name still renders in Poppins.
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/600.css';
 import './styles.css';
 
 // Swallow the known Chrome DevTools Performance-panel internal crash
