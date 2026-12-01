@@ -90,3 +90,33 @@ describe('appointment cards — the ticket anatomy', () => {
     }
   });
 });
+
+describe('salon booking requests — the card action and the details sheet', () => {
+  it('gives Details a border you can see, not a 10% hairline', () => {
+    const open = rule('.lead-open');
+    expect(open).toContain('border: 1px solid rgba(255, 255, 255, .26)');
+    expect(open).toContain('min-height: 42px');
+    expect(open).toContain('border-radius: 12px');
+    // A faint fill, so it reads as a button on a dark card.
+    expect(open).toContain('background: rgba(255, 255, 255, .06)');
+    expect(open).toContain('color: var(--white)');
+  });
+
+  it('puts the actions on their own band under the facts', () => {
+    const actions = rule('.lead-actions');
+    expect(actions).toContain('border-top: 1px solid');
+    expect(actions).not.toContain('margin-left: auto');
+  });
+
+  it('aligns every detail row on one label column', () => {
+    const fact = rule('.lead-detail-fact');
+    expect(fact).toContain('grid-template-columns: 92px minmax(0, 1fr)');
+    expect(fact).toContain('align-items: baseline');
+    expect(fact).toContain('border-bottom: 1px solid');
+    // Date and time are read first, in the gold block at the top.
+    expect(rule('.lead-detail-slot')).toContain('grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)');
+    // The call button is a button, not a line of text.
+    expect(rule('.lead-detail-call')).toContain('min-height: 46px');
+    expect(rule('.lead-detail-service')).toContain('justify-content: space-between');
+  });
+});

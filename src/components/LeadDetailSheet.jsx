@@ -5,7 +5,6 @@ import {
   CircleSlash,
   Clock3,
   Phone,
-  Scissors,
   UserRound,
   XCircle,
 } from 'lucide-react';
@@ -25,17 +24,20 @@ import { Modal, StatusPill, formatCurrency, formatDate, formatTime } from './Sha
 //
 // So: no countdown, no actions, no navigation. The sheet closes onto the list
 // the salon opened it from.
-function Row({ icon: Icon, label, children, className = '' }) {
-  return (
-    <div className={className ? `lead-detail-row ${className}` : 'lead-detail-row'}>
-      <Icon size={15} aria-hidden="true" />
-      <span>
-        <small>{label}</small>
-        <strong>{children}</strong>
-      </span>
-    </div>
-  );
-}
+//
+// Reported after the first pass: "not showing all details properly". The slot
+// is now its own block at the top (that is what the salon reads first), the
+// facts below it are a label/value list that includes everything the API sends
+// — mobile, specialist, each service with its price, the total, when the
+// request came in, when it expires and the request id — and the number to call
+// is a button, not a line of text to copy by hand.
+// Requests carry timestamps as epoch milliseconds (createdAt / expiresAt), not
+// as a clock string, so they are formatted here rather than pushed through
+// formatTime — which reads the first five characters of a number and prints it
+// back verbatim when they are not a time.
+const dateTime = value => (value
+  ? new Date(value).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+  : '');
 
 export function LeadDetailSheet({ lead, now = Date.now(), open, onClose }) {
   if (!lead) return null;
@@ -43,6 +45,10 @@ export function LeadDetailSheet({ lead, now = Date.now(), open, onClose }) {
   const state = view.state;
   const services = lead.services || [];
   const amount = lead.amount || 0;
+  const askedAt = dateTime(lead.createdAt);
+  // The window only matters while it is open (or while it is the reason the
+  // request died); on an accepted request it is noise.
+  const showWindow = lead.expiresAt > 0 && (state === LEAD_STATE.awaiting || state === LEAD_STATE.autoCancelled);
 
   return (
     <Modal open={open} onClose={onClose} title="Booking request">
@@ -55,31 +61,82 @@ export function LeadDetailSheet({ lead, now = Date.now(), open, onClose }) {
           <StatusPill tone={LEAD_STATE_TONE[state] || 'neutral'} dot>{LEAD_STATE_LABEL[state] || state}</StatusPill>
         </header>
 
-        <div className="lead-detail-grid">
-          <Row icon={UserRound} label="Customer">{lead.customerName}</Row>
-          <Row icon={Phone} label="Mobile">
-            {lead.customerPhone
-              ? <a href={`tel:${lead.customerPhone}`}>{lead.customerPhone}</a>
-              : 'Not provided'}
-          </Row>
-          <Row icon={CalendarDays} label="Date">{lead.bookingDate ? formatDate(lead.bookingDate) : 'Not set'}</Row>
-          <Row icon={Clock3} label="Time slot">{lead.bookingTime ? formatTime(lead.bookingTime) : 'Not set'}</Row>
-          {/* A barber is only on a request when the customer picked one; "Any
-              specialist" is what the salon allocates at accept time. */}
-          <Row icon={UserRound} label="Barber">{lead.barberName || 'Any available specialist'}</Row>
-          <Row icon={Scissors} label="Services" className="services">
-            {services.length
-              ? services.map((service, index) => (
-                <span key={`${service.id || service.name}-${index}`} className="lead-detail-service">
-                  {service.name}{service.price > 0 ? ` · ${formatCurrency(service.price)}` : ''}
-                </span>
-              ))
-              : 'Salon service'}
-          </Row>
+        {/* The slot: the two things the salon reads before anything else. */}
+        <div className="lead-detail-slot">
+          <div>
+            <CalendarDays size={17} aria-hidden="true" />
+            <span>
+              <small>Date</small>
+              <strong>{lead.bookingDate ? formatDate(lead.bookingDate) : 'Not set'}</strong>
+            </span>
+          </div>
+          <div>
+            <Clock3 size={17} aria-hidden="true" />
+            <span>
+              <small>Time slot</small>
+              <strong>{lead.bookingTime ? formatTime(lead.bookingTime) : 'Not set'}</strong>
+            </span>
+          </div>
         </div>
 
-        {amount > 0 && (
-          <p className="lead-detail-total"><span>Requested value</span><strong>{formatCurrency(amount)}</strong></p>
+        <dl className="lead-detail-facts">
+          <div className="lead-detail-fact">
+            <dt>Mobile</dt>
+            <dd>
+              {lead.customerPhone
+                ? <a href={`tel:${lead.customerPhone}`}>{lead.customerPhone}</a>
+                : 'Not provided'}
+            </dd>
+          </div>
+          {/* A barber is only on a request when the customer picked one; "Any
+              specialist" is what the salon allocates at accept time. */}
+          <div className="lead-detail-fact">
+            <dt>Specialist</dt>
+            <dd>{lead.barberName || 'Any available specialist'}</dd>
+          </div>
+          <div className="lead-detail-fact">
+            <dt>Services</dt>
+            <dd>
+              {services.length
+                ? services.map((service, index) => (
+                  <span key={`${service.id || service.name}-${index}`} className="lead-detail-service">
+                    <span>{service.name}</span>
+                    {service.price > 0 && <em>{formatCurrency(service.price)}</em>}
+                  </span>
+                ))
+                : 'Salon service'}
+            </dd>
+          </div>
+          {amount > 0 && (
+            <div className="lead-detail-fact">
+              <dt>Total</dt>
+              <dd className="total">{formatCurrency(amount)}</dd>
+            </div>
+          )}
+          {askedAt && (
+            <div className="lead-detail-fact">
+              <dt>Requested</dt>
+              <dd>{askedAt}</dd>
+            </div>
+          )}
+          {showWindow && (
+            <div className="lead-detail-fact">
+              <dt>Answer by</dt>
+              <dd>{dateTime(lead.expiresAt)}</dd>
+            </div>
+          )}
+          {lead.id && (
+            <div className="lead-detail-fact">
+              <dt>Request ID</dt>
+              <dd className="id">{lead.id}</dd>
+            </div>
+          )}
+        </dl>
+
+        {lead.customerPhone && (
+          <a className="lead-detail-call" href={`tel:${lead.customerPhone}`}>
+            <Phone size={16} aria-hidden="true" /> Call {String(lead.customerName || '').split(' ')[0] || 'customer'}
+          </a>
         )}
 
         {/* What happened, in the salon's words. No button is offered for any of
@@ -97,6 +154,7 @@ export function LeadDetailSheet({ lead, now = Date.now(), open, onClose }) {
             <>The {bookingWindowLabel} answer window for this request has closed. Refresh the list to see how the server recorded it.</>
           )}
         </p>
+
       </div>
     </Modal>
   );
