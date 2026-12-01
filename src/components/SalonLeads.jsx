@@ -143,28 +143,35 @@ function LeadCard({ lead, now, busy, onAnswer, onOpen }) {
       )}
 
       <div className="lead-actions">
-        {/* Details is always here and is always READ-ONLY: it opens the
-            request's facts, never the live-answer screen. The answer lives
-            beside it, on the card. */}
-        <button type="button" className="lead-open" onClick={() => onOpen(lead)}>Details <ArrowRight size={14} /></button>
-        {lead.customerPhone && (
-          <a className="lead-icon-button" href={`tel:${lead.customerPhone}`} aria-label={`Call ${lead.customerName}`}>
-            <Phone size={15} />
-          </a>
-        )}
+        {/* Details and the call button are one pair, side by side at every
+            width — they are the two things a salon does with a request it is
+            only reading. The answer pair is its own group, so on a phone it
+            drops to a second row as two equal halves instead of fighting the
+            other two buttons for the same line. */}
+        <div className="lead-actions-primary">
+          {/* Details is always here and is always READ-ONLY: it opens the
+              request's facts, never the live-answer screen. The answer lives
+              beside it, on the card. */}
+          <button type="button" className="lead-open" onClick={() => onOpen(lead)}>Details <ArrowRight size={14} /></button>
+          {lead.customerPhone && (
+            <a className="lead-icon-button" href={`tel:${lead.customerPhone}`} aria-label={`Call ${lead.customerName}`}>
+              <Phone size={15} />
+            </a>
+          )}
+        </div>
         {/* Accept / Reject exist only while the request can still be
             answered. A request from last month — accepted, rejected or
             auto-cancelled — gets no actions at all, so the salon can never
             be offered a button the server will refuse. */}
         {view.canAnswer && (
-          <>
+          <div className="lead-actions-answer">
             <button type="button" className="lead-answer reject" disabled={Boolean(busy)} onClick={() => onAnswer(lead, 'REJECT')}>
               {busy === 'REJECT' ? <RefreshCw size={14} className="spin" /> : <X size={14} />} Reject
             </button>
             <button type="button" className="lead-answer accept" disabled={Boolean(busy)} onClick={() => onAnswer(lead, 'ACCEPT')}>
               {busy === 'ACCEPT' ? <RefreshCw size={14} className="spin" /> : <Check size={14} />} Accept
             </button>
-          </>
+          </div>
         )}
       </div>
     </article>

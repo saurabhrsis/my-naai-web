@@ -92,14 +92,25 @@ describe('appointment cards — the ticket anatomy', () => {
 });
 
 describe('salon booking requests — the card action and the details sheet', () => {
-  it('gives Details a border you can see, not a 10% hairline', () => {
+  it('gives Details the gold outline the logout button wears', () => {
     const open = rule('.lead-open');
-    expect(open).toContain('border: 1px solid rgba(255, 255, 255, .26)');
-    expect(open).toContain('min-height: 42px');
-    expect(open).toContain('border-radius: 12px');
-    // A faint fill, so it reads as a button on a dark card.
-    expect(open).toContain('background: rgba(255, 255, 255, .06)');
-    expect(open).toContain('color: var(--white)');
+    expect(open).toContain('border: 1px solid rgba(241, 185, 108, .45)');
+    expect(open).toContain('min-height: 44px');
+    expect(open).toContain('border-radius: 14px');
+    expect(open).toContain('color: var(--gold)');
+    expect(open).toContain('background: rgba(241, 185, 108, .1)');
+  });
+
+  it('pairs Details with the call icon, and answers on their own group', () => {
+    expect(rule('.lead-actions-primary')).toContain('display: flex');
+    expect(rule('.lead-actions-primary .lead-open')).toContain('flex: 1 1 auto');
+    expect(rule('.lead-actions-answer')).toContain('display: flex');
+    expect(rule('.lead-actions-answer .lead-answer')).toContain('flex: 1 1 0');
+    // Both groups take a full row on a phone, so Details and the call icon sit
+    // side by side and Reject/Accept are equal halves underneath.
+    const phone = css.slice(css.indexOf('@media (max-width: 520px)'));
+    expect(phone).toContain('.lead-actions-primary { flex: 1 1 100%; }');
+    expect(phone).toContain('.lead-actions-answer { flex: 1 1 100%; }');
   });
 
   it('puts the actions on their own band under the facts', () => {

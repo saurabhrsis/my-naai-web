@@ -1276,8 +1276,15 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .lead-closed-note { display: inline-flex; align-items: center; gap: 5px; margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
 .lead-closed-note svg { flex: none; }
 .lead-requested-at { color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+/* Two groups: Details + call (the reading pair), and Accept + Reject (the
+   answering pair). Every flex-basis here is fixed, so a row is never decided by
+   whichever label happens to be longest. */
 .lead-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; padding-top: 11px; border-top: 1px solid rgba(255, 255, 255, .07); }
-.lead-icon-button { width: 42px; height: 42px; display: inline-flex; flex: none; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; color: var(--muted-light); background: var(--card-raised); }
+.lead-actions-primary { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.lead-actions-primary .lead-open { flex: 1 1 auto; }
+.lead-actions-answer { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.lead-actions-answer .lead-answer { flex: 1 1 0; }
+.lead-icon-button { width: 44px; height: 44px; display: inline-flex; flex: 0 0 44px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; color: var(--muted-light); background: var(--card-raised); }
 .lead-icon-button:hover { color: var(--white); }
 .lead-answer { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; font-weight: 600; background: var(--card-raised); color: var(--white); white-space: normal; }
 .lead-answer.accept { border-color: rgba(46, 204, 113, .5); background: rgba(46, 204, 113, .14); color: #b8f5cf; }
@@ -1285,8 +1292,9 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .lead-answer.reject { border-color: rgba(242, 123, 116, .4); background: rgba(242, 123, 116, .1); color: #ffc2bd; }
 .lead-answer.reject:hover { background: rgba(242, 123, 116, .2); }
 .lead-answer:disabled { opacity: .6; }
-.lead-open { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 13px; border: 1px solid rgba(255, 255, 255, .26); border-radius: 12px; color: var(--white); background: rgba(255, 255, 255, .06); font-size: 12.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
-.lead-open:hover { border-color: rgba(241, 185, 108, .55); color: var(--gold); background: rgba(255, 255, 255, .1); }
+.lead-open { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(241, 185, 108, .45); border-radius: 14px; color: var(--gold); background: rgba(241, 185, 108, .1); font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; transition: background .18s, border-color .18s; }
+.lead-open:hover { border-color: var(--gold); color: var(--gold); background: rgba(241, 185, 108, .18); }
+.lead-open:active { background: rgba(241, 185, 108, .24); }
 .lead-open:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .lead-open svg { flex: none; }
 /* The customer's own tab has no actions, so the note is the only thing under
@@ -1311,17 +1319,12 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 /* On a phone the actions own the bottom row instead of fighting the amount for
    the same 40px: Accept and Reject are the tap a salon makes mid-service. */
 @media (max-width: 520px) {
-  /* On a phone the action row is two lines, and always the same two lines:
-     Details across the full width, then the call button beside Reject and
-     Accept sharing what is left. Flex-basis, not "whatever fits", so Accept
-     can never end up alone on a third line or squeezed into a sliver.
-     A request with no answer left (Details + call only) gives the call button
-     the full width instead of leaving a 42px stub in the corner. */
+  /* On a phone the action band is two rows, always the same two: Details beside
+     the call icon, then Reject and Accept as equal halves. */
   .lead-actions { row-gap: 8px; }
-  .lead-open { flex: 1 1 100%; }
-  .lead-answer { flex: 1 1 0; min-width: 0; }
-  .lead-icon-button { flex: 0 0 42px; }
-  .lead-actions .lead-open + .lead-icon-button:last-child { flex: 1 1 100%; }
+  .lead-actions-primary { flex: 1 1 100%; }
+  .lead-actions-answer { flex: 1 1 100%; }
+  .lead-answer { min-width: 0; }
 }
 .lead-pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; color: var(--muted); font-size: 11px; }
 /* On a phone the Booking requests tab leads with the numbers that matter —
@@ -1789,6 +1792,81 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
   .partner-hero { grid-template-columns: 1.5fr 1fr; padding: 34px 30px; }
   .partner-step-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ── The three reading pages: About · Contact · Salon partner ──────────────
+   The app's body weight is 600 (`--weight-body`). That is right for a control
+   label that has to be found at a glance, and wrong for a page of prose: every
+   paragraph, bullet and caption on these three routes came out semibold, which
+   is the "all the content is bold, it does not look good" report. Body copy is
+   400 here and everything structural — headings, eyebrows, labels, buttons —
+   stays 600, so the page reads in two weights instead of one and the hierarchy
+   is carried by weight as well as size.
+   The measures below are phone-first: 16px card headings, 13px paragraphs at
+   1.7 line height, and tap targets big enough for a thumb. */
+.site-info-screen,
+.partner-screen { font-weight: 400; }
+.site-info-screen h1,
+.site-info-screen h2,
+.site-info-screen h3,
+.site-info-screen strong,
+.site-info-screen .eyebrow,
+.site-info-screen .btn,
+.partner-screen h1,
+.partner-screen h2,
+.partner-screen h3,
+.partner-screen strong,
+.partner-screen .eyebrow,
+.partner-screen .btn,
+.partner-screen .partner-step-num { font-weight: 600; }
+
+/* The site footer is chrome, not prose: it keeps the app's label weight on
+   every page, so the bottom of the site does not change between routes. */
+.site-info-screen .site-footer,
+.partner-screen .site-footer { font-weight: var(--weight-body); }
+
+/* About / FAQ / Terms / Privacy */
+.site-info-hero { padding: 19px 16px; border-radius: 20px; }
+.site-info-hero h1 { margin: 7px 0 9px; font-size: clamp(25px, 7.2vw, 36px); line-height: 1.07; }
+.site-info-hero p { font-size: 13.5px; line-height: 1.65; }
+.site-info-grid { gap: 10px; }
+.site-info-card { padding: 16px 15px; border-radius: 16px; }
+.site-info-card h2 { margin: 0 0 7px; font-size: 16px; line-height: 1.3; }
+.site-info-card p { font-size: 13px; line-height: 1.7; }
+.site-info-card ul { gap: 9px; margin-top: 9px; }
+.site-info-card li { font-size: 12.5px; line-height: 1.6; }
+.site-info-card li svg { width: 15px; height: 15px; margin-top: 2px; }
+/* The support strip: a 28px arrow was the smallest tap target on the site. */
+.info-contact { padding: 13px 14px; border-radius: 15px; }
+.info-contact strong { font-size: 13px; }
+.info-contact p { font-size: 11.5px; line-height: 1.45; }
+.info-contact > button { width: 44px; height: 44px; flex: none; }
+.info-contact > button svg { width: 18px; height: 18px; }
+
+/* Contact */
+.contact-detail-card { padding: 13px 14px; border-radius: 15px; }
+.contact-detail-copy strong { font-size: 14.5px; }
+.contact-detail-copy span { font-size: 11.5px; line-height: 1.5; }
+.contact-hours-note { padding: 12px 13px; font-size: 12px; }
+.contact-form-card { padding: 17px 15px; border-radius: 18px; }
+.contact-form-card h2 { font-size: 18px; }
+.contact-form-note { font-size: 11.5px; line-height: 1.55; }
+.contact-success p { font-size: 13px; line-height: 1.65; }
+
+/* Salon partner */
+.partner-hero { padding: 19px 16px; border-radius: 20px; gap: 16px; }
+.partner-hero-copy h1 { font-size: clamp(27px, 8vw, 42px); }
+.partner-hero-copy p { font-size: 13px; line-height: 1.65; }
+.partner-signin { display: inline-flex; align-items: center; min-height: 44px; font-size: 12.5px; }
+.partner-benefit,
+.partner-step { padding: 15px 14px; border-radius: 15px; }
+.partner-step { padding-left: 58px; }
+.partner-step-num { left: 14px; top: 15px; }
+.partner-benefit strong,
+.partner-step strong { font-size: 14px; line-height: 1.35; }
+.partner-benefit p,
+.partner-step p { font-size: 13px; line-height: 1.6; }
+.partner-cta-band { padding: 18px 16px; border-radius: 18px; }
+.partner-cta-band p { font-size: 12.5px; line-height: 1.6; }
 
 /* Salon editor and subscription */
 .subscription-gate-shell { display: block; }
