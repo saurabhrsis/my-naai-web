@@ -1652,7 +1652,7 @@ export function ScheduleScreen({ params, navigate, notify }) {
         footer={<div className="booking-review-actions">
           <Button variant="secondary" onClick={() => setReviewOpen(false)} disabled={loading}>Back</Button>
           <Button loading={loading} onClick={submitRequest} disabled={loading}>
-            {loading ? 'Sending request' : 'Send booking request'} <Send size={16} />
+            {loading ? 'Sending request' : 'Send request'} <Send size={16} />
           </Button>
         </div>}
       >

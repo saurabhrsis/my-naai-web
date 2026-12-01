@@ -122,7 +122,7 @@ describe('paying for a booking', () => {
     await flush();
     // The bar opens the checkout; the request leaves from inside it.
     expect(createBookingRequest).not.toHaveBeenCalled();
-    await act(async () => { byText('Send booking request', container).click(); });
+    await act(async () => { byText('Send request', container).click(); });
     await flush();
 
     expect(createBookingRequest).toHaveBeenCalledTimes(1);
@@ -221,7 +221,7 @@ describe('the checkout before a request leaves', () => {
   it('creates the request only from the checkout button, then shows the sent screen', async () => {
     const { container } = await openSchedule();
     await openReview(container);
-    await act(async () => { byText('Send booking request', container).click(); });
+    await act(async () => { byText('Send request', container).click(); });
     await flush();
 
     expect(createBookingRequest).toHaveBeenCalledTimes(1);
@@ -256,7 +256,7 @@ describe('a booking request the salon has not answered yet', () => {
 
     await act(async () => { byText('Review & confirm', container).click(); });
     await flush();
-    await act(async () => { byText('Send booking request', container).click(); });
+    await act(async () => { byText('Send request', container).click(); });
     await flush();
 
     expect(createBookingRequest).toHaveBeenCalledTimes(1);
