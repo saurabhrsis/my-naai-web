@@ -2821,7 +2821,7 @@ img.image-fallback-tile {
 /* The browser's own ✕ would sit next to ours — one clear action is enough. */
 .shop-search input::-webkit-search-cancel-button,
 .shop-search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
-.shop-search:focus-within { border-color: rgba(46, 204, 113, .6); box-shadow: 0 0 0 3px rgba(46, 204, 113, .08); }
+.shop-search:focus-within { border-color: rgba(241, 185, 108, .55); box-shadow: 0 0 0 3px rgba(241, 185, 108, .1); }
 .shop-search .shop-search-clear { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--muted-light); cursor: pointer; transition: background .15s, color .15s; }
 .shop-search .shop-search-clear:hover { color: var(--white); background: rgba(255, 255, 255, .16); }
 
@@ -2840,9 +2840,9 @@ img.image-fallback-tile {
 .shop-select-icon { left: 10px; }
 .shop-select-caret { right: 9px; }
 .shop-select-shell:focus-within .shop-select-icon,
-.shop-select-shell:focus-within .shop-select-caret { color: var(--shop-green-soft); }
-.shop-select-shell select { appearance: none; -webkit-appearance: none; width: 100%; height: 40px; padding: 0 27px 0 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--white); font-size: 11.5px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; transition: border-color .15s, background .15s; }
-.shop-select-shell select:hover, .shop-select-shell select:focus { border-color: rgba(46, 204, 113, .55); background: #1a1a1a; outline: none; }
+.shop-select-shell:focus-within .shop-select-caret { color: var(--gold); }
+.shop-select-shell select { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; padding: 0 27px 0 30px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--white); font-size: 11.5px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; transition: border-color .15s, background .15s; }
+.shop-select-shell select:hover, .shop-select-shell select:focus { border-color: rgba(241, 185, 108, .5); background: #1a1a1a; outline: none; }
 .shop-select-shell select option { color: #f4f7f6; background: var(--panel); }
 @media (min-width: 900px) {
   /* Bottoms aligned: the search box and the select boxes are the same 40px, so
@@ -2863,11 +2863,11 @@ img.image-fallback-tile {
    "Naai Shop" baseline. The count rides as a badge so the button stays small
    enough to keep the heading whole on a 320px phone. */
 .shop-header-action { white-space: nowrap; }
-.shop-header-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--shop-green); color: #08130c; font-size: 9.5px; font-style: normal; font-weight: 600; letter-spacing: 0; }
+.shop-header-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--gold); color: #14100a; font-size: 9.5px; font-style: normal; font-weight: 600; letter-spacing: 0; }
 
 .shop-count-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 2px 12px; color: var(--muted); font-size: 11px; }
 .shop-count-text strong { color: var(--white); font-size: 12.5px; }
-.shop-clear-filters { margin-left: auto; padding: 4px 10px; border: 1px solid rgba(46, 204, 113, .35); border-radius: 999px; color: var(--shop-green-soft); background: rgba(46, 204, 113, .08); font-size: 10.5px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
+.shop-clear-filters { margin-left: auto; padding: 4px 10px; border: 1px solid rgba(241, 185, 108, .35); border-radius: 999px; color: var(--gold); background: var(--gold-wash); font-size: 10.5px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
 .shop-clear-filters:hover { background: rgba(46, 204, 113, .16); border-color: rgba(46, 204, 113, .55); }
 
 /* The grid — 2-up on phones (Blinkit density), up to 5 up on a wide desktop.
@@ -2912,7 +2912,7 @@ img.image-fallback-tile {
    photo — on a white-background shot that read as a black band under the
    product rather than as a badge backdrop. */
 .shop-card-shade { position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(180deg, transparent, rgba(8, 8, 8, .45)); pointer-events: none; }
-.shop-off-badge { position: absolute; top: 9px; left: 9px; z-index: 2; padding: 3px 8px; border-radius: 8px; background: var(--shop-green); color: #04160b; font-size: 9.5px; font-weight: 600; letter-spacing: .03em; box-shadow: 0 4px 12px rgba(0, 0, 0, .32); }
+.shop-off-badge { position: absolute; top: 9px; left: 9px; z-index: 2; padding: 3px 8px; border-radius: 8px; background: var(--gold); color: #14100a; font-size: 9.5px; font-weight: 600; letter-spacing: .03em; box-shadow: 0 4px 12px rgba(0, 0, 0, .32); }
 .shop-off-badge.inline { position: static; display: inline-block; margin-left: 0; vertical-align: middle; }
 .shop-card-rating { position: absolute; z-index: 2; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 8px; background: rgba(11, 11, 11, .66); color: #eafff2; font-size: 10px; font-weight: 600; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .shop-card-rating svg { color: var(--shop-yellow); fill: var(--shop-yellow); }
@@ -2928,25 +2928,25 @@ img.image-fallback-tile {
 .shop-stock-veil { position: absolute; z-index: 2; inset: 50% auto auto 50%; transform: translate(-50%, -50%); padding: 5px 11px; border-radius: 999px; background: rgba(10, 10, 10, .86); color: var(--muted-light); font-size: 10px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 18px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .shop-card-body { display: flex; flex-direction: column; gap: 3px; flex: 1; padding: 10px 11px 11px; }
 .shop-card-body h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--white); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
-.shop-card-body h3:hover { color: var(--shop-green-soft); }
+.shop-card-body h3:hover { color: var(--gold); }
 .shop-card-salon { margin: 0; color: var(--muted); font-size: 9.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .shop-card-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; margin-top: auto; padding-top: 7px; min-width: 0; }
 .shop-card-price-row strong { color: var(--white); font-size: 15px; font-weight: 600; white-space: nowrap; }
 .shop-card-price-row s { color: var(--muted); font-size: 11px; white-space: nowrap; }
-.shop-rating { display: inline-flex; align-items: center; gap: 3px; padding: 2.5px 6px; border-radius: 7px; background: rgba(46, 204, 113, .14); color: var(--shop-green-soft); font-size: 10px; font-weight: 600; }
+.shop-rating { display: inline-flex; align-items: center; gap: 3px; padding: 2.5px 6px; border-radius: 7px; background: var(--gold-wash); color: var(--gold); font-size: 10px; font-weight: 600; }
 .shop-rating svg { fill: currentColor; }
 .shop-card-action { margin-top: 7px; display: flex; }
 .shop-card-action > .shop-add-button, .shop-card-action > .shop-stepper, .shop-card-action > .shop-stock-chip { flex: 1; }
 
 /* The Blinkit ADD button and its − 1 + stepper. */
-.shop-add-button { min-height: 34px; min-width: 78px; padding: 0 18px; border: 1.5px solid var(--shop-green); border-radius: 10px; color: #eafff2; background: rgba(35, 180, 92, .16); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
-.shop-add-button:hover { background: var(--shop-green); color: #08130c; box-shadow: 0 6px 18px rgba(35, 180, 92, .28); }
+.shop-add-button { min-height: 34px; min-width: 78px; padding: 0 18px; border: 1.5px solid rgba(241, 185, 108, .55); border-radius: 10px; color: var(--gold); background: var(--gold-wash); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.shop-add-button:hover { background: var(--gold); color: #14100a; box-shadow: 0 6px 18px rgba(241, 185, 108, .22); }
 /* − and + pin to the card's edges, the count floats in the middle; the
    34px height matches the ADD button so the card row never jumps. */
-.shop-stepper { display: flex; align-items: stretch; min-height: 34px; border: 1.5px solid var(--shop-green); border-radius: 10px; overflow: hidden; background: rgba(35, 180, 92, .16); }
-.shop-stepper button { flex: 0 0 34px; display: inline-flex; align-items: center; justify-content: center; color: var(--shop-green-soft); background: transparent; cursor: pointer; }
-.shop-stepper button:hover { background: var(--shop-green); color: #08130c; }
+.shop-stepper { display: flex; align-items: stretch; min-height: 34px; border: 1.5px solid rgba(241, 185, 108, .5); border-radius: 10px; overflow: hidden; background: var(--gold-wash); }
+.shop-stepper button { flex: 0 0 34px; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); background: transparent; cursor: pointer; }
+.shop-stepper button:hover { background: var(--gold); color: #14100a; }
 .shop-stepper span { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; color: var(--white); font-size: 13px; font-weight: 600; }
 .shop-stepper.small { min-height: 29px; }
 .shop-stepper.small button { flex: 0 0 29px; }
@@ -2954,11 +2954,18 @@ img.image-fallback-tile {
 .shop-stock-chip { padding: 5px 10px; border-radius: 9px; border: 1px dashed var(--line); color: var(--muted); font-size: 10.5px; font-weight: 600; text-align: center; }
 
 /* Floating "3 items · ₹1,240 → VIEW CART" bar, parked above the bottom nav. */
-.shop-cart-bar { position: fixed; z-index: 39; left: max(10px, var(--safe-left, 0px)); right: max(10px, var(--safe-right, 0px)); bottom: calc(max(9px, var(--safe-bottom, 0px)) + 66px); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: 16px; background: var(--shop-green); color: #08130c; box-shadow: 0 14px 40px rgba(35, 180, 92, .35); font-size: 13px; }
+/* The cart strip. It used to be a solid green bar the width of the phone,
+   floating over the shop: the loudest surface on the screen, in a colour the
+   rest of My Naai does not use, sitting on top of the products. It is now the
+   app's own card — near-black, a gold hairline, the bag in gold — with the
+   action carried by one gold pill on the right, so it reads as a control
+   instead of a warning. */
+.shop-cart-bar { position: fixed; z-index: 39; left: max(10px, var(--safe-left, 0px)); right: max(10px, var(--safe-right, 0px)); bottom: calc(max(9px, var(--safe-bottom, 0px)) + 66px); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 9px 9px 13px; border: 1px solid rgba(241, 185, 108, .38); border-radius: 16px; background: linear-gradient(150deg, rgba(241, 185, 108, .14), rgba(255, 255, 255, 0) 62%), #121212; color: var(--white); box-shadow: 0 18px 44px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06); font-size: 13px; text-align: left; }
 .shop-cart-bar:active { transform: scale(.99); }
-.shop-cart-bar-left { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
-.shop-cart-bar-left svg { flex: none; }
-.shop-cart-bar-cta { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; font-size: 12.5px; letter-spacing: .03em; }
+.shop-cart-bar-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; flex: 1; font-weight: 600; }
+.shop-cart-bar-left > svg { flex: none; color: var(--gold); }
+.shop-cart-bar-left > span { min-width: 0; }
+.shop-cart-bar-cta { display: inline-flex; flex: none; align-items: center; gap: 3px; min-height: 40px; padding: 0 13px; border-radius: 999px; background: var(--gold); color: #14100a; font-weight: 600; font-size: 12.5px; letter-spacing: .01em; box-shadow: 0 8px 20px rgba(241, 185, 108, .22); }
 @media (min-width: 900px) {
   .shop-cart-bar { left: auto; right: 26px; bottom: 26px; width: min(420px, calc(100vw - 52px)); }
   .shop-cart-footer { left: auto; right: 26px; bottom: 26px; width: min(420px, calc(100vw - 52px)); }
@@ -2992,9 +2999,9 @@ img.image-fallback-tile {
      per select, so the leading icon gives way to the text (the caret still
      marks it as a select) and the gutters shrink to the minimum. */
   .shop-select-icon { display: none; }
-  .shop-filter-label { font-size: 8px; letter-spacing: .07em; }
-  .shop-select-shell select { height: 38px; padding: 0 19px 0 9px; font-size: 10.5px; }
-  .shop-select-caret { right: 6px; }
+  .shop-filter-label { font-size: 9px; letter-spacing: .1em; color: var(--muted); }
+  .shop-select-shell select { height: 42px; padding: 0 20px 0 10px; font-size: 11.5px; }
+  .shop-select-caret { right: 7px; width: 12px; height: 12px; }
 
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; grid-auto-rows: 1fr; }
   .skeleton-card.shop-skeleton { min-height: 232px; }
@@ -3057,7 +3064,7 @@ img.image-fallback-tile {
   /* A filled green ADD (the details page keeps its outline): at arm's length on
      a phone the button has to be the loudest thing in the card after the photo,
      and it is the only control a shopper presses repeatedly. */
-  .shop-card-action > .shop-add-button { position: relative; min-width: 0; min-height: 34px; padding: 0 10px; border-width: 1px; border-radius: 11px; color: #06170d; background: linear-gradient(180deg, var(--shop-green-soft), var(--shop-green)); border-color: rgba(53, 217, 117, .55); font-size: 12px; font-weight: 600; letter-spacing: .09em; box-shadow: 0 10px 18px -12px rgba(35, 180, 92, .95); }
+  .shop-card-action > .shop-add-button { position: relative; min-width: 0; min-height: 34px; padding: 0 10px; border-width: 1px; border-radius: 11px; color: #14100a; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); border-color: rgba(241, 185, 108, .55); font-size: 12px; font-weight: 600; letter-spacing: .09em; box-shadow: 0 10px 18px -12px rgba(241, 185, 108, .8); }
   .shop-card-action > .shop-add-button:active { transform: scale(.97); }
   /* A 34px pill is right for the card, a thumb wants 44px: the hit area grows
      five pixels past the pill on each side without moving a single row. */
@@ -3084,9 +3091,9 @@ img.image-fallback-tile {
   .shop-card-action > .shop-stepper button { flex: 0 0 30px; }
   /* Three 30%-wide selects on one line: the caret keeps its gutter and the
      label gets the rest of the width instead of clipping. */
-  .shop-select-shell select { height: 36px; padding: 0 17px 0 8px; font-size: 10px; }
+  .shop-select-shell select { height: 40px; padding: 0 18px 0 9px; font-size: 11px; }
   .shop-select-caret { right: 5px; }
-  .shop-filter-label { font-size: 7.5px; letter-spacing: .05em; }
+  .shop-filter-label { font-size: 8.5px; letter-spacing: .07em; }
   .shop-filters-selects { gap: 5px; }
 }
 
@@ -3106,7 +3113,7 @@ img.image-fallback-tile {
 .shop-detail-thumbs { display: flex; gap: 8px; margin-top: 9px; }
 .shop-detail-thumb { width: 52px; height: 52px; flex: none; padding: 0; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); cursor: pointer; }
 .shop-detail-thumb img { width: 100%; height: 100%; padding: 3px; object-fit: contain; object-position: center; }
-.shop-detail-thumb.active { border-color: var(--shop-green); box-shadow: 0 0 0 3px rgba(46, 204, 113, .18); }
+.shop-detail-thumb.active { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(241, 185, 108, .18); }
 .shop-detail-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 10px; }
 .shop-detail-tag { padding: 4px 11px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted-light); background: var(--card); font-size: 10.5px; font-weight: 600; }
 .shop-detail-tag.in-stock { color: var(--shop-green-soft); border-color: rgba(46, 204, 113, .4); background: var(--shop-green-wash); }
@@ -3128,9 +3135,9 @@ img.image-fallback-tile {
 }
 .shop-detail-card { margin-bottom: 13px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .shop-detail-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; color: var(--white); font-size: 13px; }
-.shop-detail-card h3 svg { color: var(--shop-green-soft); flex: none; }
+.shop-detail-card h3 svg { color: var(--gold); flex: none; }
 .shop-detail-card p { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0 0; color: var(--muted-light); font-size: 12px; line-height: 1.5; }
-.shop-detail-card p svg { color: var(--shop-green-soft); flex: none; margin-top: 2px; }
+.shop-detail-card p svg { color: var(--gold); flex: none; margin-top: 2px; }
 .shop-detail-similar-title { margin: 22px 0 12px; color: var(--white); font-size: 15.5px; }
 
 /* ── The reading width, and the two-column laptop layout ──
@@ -3220,11 +3227,11 @@ img.image-fallback-tile {
 }
 /* The sign-in dialog a visitor gets on "Proceed to checkout" (Modal). Small on
    purpose: it states why an account is needed and hands over to the OTP page. */
-.shop-gate-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 11px; background: var(--shop-green-wash); color: var(--shop-green-soft); }
+.shop-gate-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 11px; background: var(--gold-wash); color: var(--gold); }
 .shop-gate-lead { margin: 10px 0 12px; color: var(--muted-light); font-size: 12.5px; line-height: 1.55; }
 .shop-gate-points { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .shop-gate-points li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted-light); font-size: 11.5px; line-height: 1.5; }
-.shop-gate-points svg { flex: none; margin-top: 1px; color: var(--shop-green-soft); }
+.shop-gate-points svg { flex: none; margin-top: 1px; color: var(--gold); }
 .shop-gate-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
 .shop-gate-actions .btn { flex: 1 1 140px; }
 .shop-delivery-note { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid rgba(46, 204, 113, .3); border-radius: 14px; background: var(--shop-green-wash); }
@@ -3467,7 +3474,7 @@ img.image-fallback-tile {
  * checkout-time number: quoting it in the cart made a ₹99 item look like a
  * ₹199 cart, and a price that moves like that cannot be trusted.
  * ------------------------------------------------------------------ */
-.shop-cart-bar-note { display: block; margin-top: 1px; font-size: 9.5px; font-weight: 600; letter-spacing: .02em; opacity: .75; }
+.shop-cart-bar-note { display: block; margin-top: 1px; color: var(--muted); font-size: 9.5px; font-weight: 400; letter-spacing: .02em; }
 .shop-bill-row.pending { color: var(--muted); }
 .shop-bill-row.pending > span:last-child { color: var(--muted-light); font-size: 11px; font-weight: 600; letter-spacing: .01em; }
 .shop-bill-note { margin: 8px 0 0; color: var(--muted); font-size: 10.5px; line-height: 1.55; }
