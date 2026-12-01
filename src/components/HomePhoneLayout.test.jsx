@@ -169,6 +169,31 @@ describe('phone home — the whole list', () => {
     expect(navigate).toHaveBeenCalledWith('shop');
   });
 
+  it('keeps the Male/Female filter on the same line as the search box', async () => {
+    setPhone(true);
+    await mount();
+
+    const row = container.querySelector('.home-search-row');
+    expect(row).not.toBeNull();
+    // Both controls are children of ONE row: the filter used to sit on a row of
+    // its own above the box and push everything below it down.
+    const tags = Array.from(row.children).map(node => node.className.split(' ')[0]);
+    expect(tags).toEqual(['search-field', 'gender-toggle']);
+    // The placeholder fits the narrower field.
+    const placeholder = row.querySelector('input').getAttribute('placeholder');
+    expect(placeholder).toBe('Search salons or areas');
+    expect(placeholder.length).toBeLessThanOrEqual(24);
+  });
+
+  it('loads the first cards with the list instead of leaving empty photo frames', async () => {
+    setPhone(true);
+    await mount();
+
+    const loading = Array.from(container.querySelectorAll('.salon-card-image')).map(node => node.getAttribute('loading'));
+    // The four cards above the fold are eager; the rest still arrive lazily.
+    expect(loading).toEqual(['eager', 'eager', 'eager', 'eager', 'lazy']);
+  });
+
   it('draws one promo card on a phone, the app-style banner', async () => {
     setPhone(true);
     await mount();

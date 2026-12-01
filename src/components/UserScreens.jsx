@@ -387,7 +387,7 @@ function useClock(intervalMs = 60000) {
   return now;
 }
 
-function SalonCard({ salon, saved, now, onSelect, onBook, onShare, onBookmark, userLocation }) {
+function SalonCard({ salon, saved, now, priority = false, onSelect, onBook, onShare, onBookmark, userLocation }) {
   const calculatedDistance = userLocation ? getDistanceInKm(userLocation.latitude, userLocation.longitude, salon.latitude, salon.longitude) : null;
   const distance = calculatedDistance !== null ? calculatedDistance : normalizeDistanceInKm(salon.distance);
   const distanceLabel = distance === null ? '' : formatDistanceInKm(distance);
@@ -406,7 +406,10 @@ function SalonCard({ salon, saved, now, onSelect, onBook, onShare, onBookmark, u
   return (
     <article className="salon-card" onClick={() => onSelect(salon)}>
       <div className="salon-card-image-wrap">
-        <ImageWithFallback src={salon.image} fallback={SALON_PLACEHOLDER} alt={salon.name} className="salon-card-image" />
+        {/* The first cards in the list are above the fold: they load with the
+            list instead of waiting for the lazy loader, which is what made the
+            top of the page flash a column of empty photo frames. */}
+        <ImageWithFallback src={salon.image} fallback={SALON_PLACEHOLDER} alt={salon.name} className="salon-card-image" loading={priority ? 'eager' : 'lazy'} />
         <button className={cx('bookmark-button', saved && 'saved')} onClick={event => { event.stopPropagation(); onBookmark(salon.id); }} aria-label={saved ? 'Remove bookmark' : 'Save salon'}>{saved ? <BookmarkCheck size={18} fill="currentColor" /> : <Bookmark size={18} />}</button>
       </div>
       <div className="salon-card-body">
@@ -826,7 +829,7 @@ export function HomeScreen({ session, navigate, notify }) {
           <button type="button" onClick={() => { setGender('female'); revealSalons(); }} aria-pressed={gender === 'female'}><span className="home-app-tile-icon"><Gem size={19} /></span><span>Beauty Care</span></button>
           <button type="button" onClick={() => navigate('shop')}><span className="home-app-tile-icon"><ShoppingBag size={19} /></span><span>MyNaai Shop</span></button>
         </div>
-        <div className="home-search-row"><label className="search-field"><Search size={18} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Find salon, specialist..." aria-label="Search salons" />{search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={15} /></button>}</label><GenderToggle value={gender} onChange={setGender} /></div>
+        <div className="home-search-row"><label className="search-field"><Search size={18} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search salons or areas" aria-label="Search salons" />{search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={15} /></button>}</label><GenderToggle value={gender} onChange={setGender} /></div>
       </section>
       {/* Section 2 — the salon listings, on its own panel so the page reads as
           distinct website sections instead of one long app feed. */}
@@ -857,7 +860,7 @@ export function HomeScreen({ session, navigate, notify }) {
           {!loading && !location && <div className="inline-notice location-fallback-notice"><MapPin size={16} /> <span className="location-fallback-copy"><span>Location is off, so this list is not sorted by distance — optional, and browsing works without it.</span>{locationRequestNote && <small className="location-request-note" role="status">{locationRequestNote}</small>}</span><button onClick={enableLocation} disabled={locationBusy}>{locationBusy ? 'Checking…' : 'Use my location'}</button></div>}
         </div>
         {loading ? <div className="salon-grid">{[1, 2, 3, 4].map(item => <SkeletonCard key={item} />)}</div> : visibleSalons.length ? <>
-          <div className="salon-grid">{visibleSalons.map(salon => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} now={now} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} />)}</div>
+          <div className="salon-grid">{visibleSalons.map((salon, index) => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} now={now} priority={index < 4} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} />)}</div>
           {/* Paging footer: a full-width tap target on phones, an automatic
               next page on scroll (the sentinel above it), and an honest end
               line once every salon the API had has been shown. */}

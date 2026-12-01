@@ -36,9 +36,11 @@ describe('phone home = the app screen', () => {
     expect(block).toMatch(/\.home-hero-band > \.home-topline\s*\{\s*display:\s*none/);
     expect(block).toMatch(/\.home-hero-band > \.home-search-row\s*\{\s*order:\s*1/);
     expect(block).toMatch(/\.home-hero-band > \.home-app-tiles\s*\{\s*order:\s*3/);
-    // Male/Female sits above the search box, on its own line.
-    expect(block).toMatch(/\.home-search-row \.gender-toggle\s*\{[^}]*order:\s*1/);
-    expect(block).toMatch(/\.home-search-row \.search-field\s*\{[^}]*flex:\s*1 0 100%/);
+    // Male/Female rides BESIDE the search box on one line — it used to take a
+    // row of its own above it and push the promo card down.
+    expect(block).toMatch(/\.home-search-row\s*\{[^}]*flex-wrap:\s*nowrap/);
+    expect(block).toMatch(/\.home-search-row \.search-field\s*\{[^}]*flex:\s*1 1 auto/);
+    expect(block).toMatch(/\.home-search-row \.gender-toggle\s*\{[^}]*order:\s*2/);
   });
 
   it('shows four category tiles', () => {

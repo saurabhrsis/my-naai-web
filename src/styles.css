@@ -3320,13 +3320,18 @@ img.image-fallback-tile {
      IS the promo card. */
   .home-hero-band.has-ads > .home-app-hero { display: none; }
 
-  /* Male/Female sits on its own line above the search box, the way the app's
-     header pill does. */
-  .home-search-row { display: flex; flex-wrap: wrap; gap: 9px; }
-  .home-search-row .search-field { order: 2; flex: 1 0 100%; min-height: 46px; border-radius: 13px; }
-  .home-search-row .gender-toggle { order: 1; margin-left: auto; gap: 3px; padding: 3px; border-radius: 999px; }
+  /* One line: the search field does the work, and the Male/Female filter rides
+     beside it as a compact segmented pill. It used to take a whole row of its
+     own above the box, which pushed the promo card down for two words. */
+  .home-search-row { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+  .home-search-row .search-field { order: 1; flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 0 12px; border-radius: 13px; }
+  .home-search-row .gender-toggle { order: 2; flex: none; margin-left: 0; gap: 2px; padding: 3px; border-radius: 999px; }
   .gender-toggle-label { display: none; }
-  .gender-toggle button { min-height: 32px; padding: 0 16px; border-radius: 999px; font-size: 11px; }
+  .gender-toggle button { min-height: 38px; padding: 0 12px; border-radius: 999px; font-size: 11px; }
+  /* The placeholder has to fit the narrower field: one smaller step, and it
+     ellipses instead of running under the clear button. */
+  .search-field input { font-size: 13px; text-overflow: ellipsis; }
+  .search-field input::placeholder { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; }
 
   .home-app-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 17px 18px; border: 1px solid rgba(241,185,108,.24); border-radius: 18px; background: linear-gradient(150deg, #1c1c1c, #0c0c0c 68%); }
   .home-app-hero-arc { position: absolute; top: -62px; right: -50px; width: 172px; height: 172px; border: 2px solid rgba(241,185,108,.3); border-radius: 50%; box-shadow: 0 0 0 20px rgba(241,185,108,.05), 0 0 0 42px rgba(241,185,108,.025); pointer-events: none; }
@@ -3364,9 +3369,20 @@ img.image-fallback-tile {
      `margin-top: auto` — was clipped in half, cutting the Book now button.
      Every child is now `flex: none` and the box is 146px: the sum fits with
      room to spare, and the card still reads as one uniform list. */
-  .salon-card { display: grid; grid-template-columns: 108px minmax(0, 1fr); height: 146px; align-items: stretch; border-radius: 16px; background: linear-gradient(165deg, #151515, var(--card) 62%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
+  .salon-card { display: grid; grid-template-columns: 108px minmax(0, 1fr); height: 140px; align-items: stretch; border-radius: 16px; background: linear-gradient(165deg, #151515, var(--card) 62%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
   .salon-card:hover { transform: none; border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
-  .salon-card-image-wrap { height: 100%; min-height: 0; aspect-ratio: auto; }
+  .salon-card-image-wrap { height: 100%; min-height: 0; aspect-ratio: auto; isolation: isolate; }
+  /* The lazy loader leaves the photo frame empty until the image is near the
+     viewport — on a long list that read as "blank card, full card, blank card".
+     A soft sheen behind the photo says "loading", and the image covers it the
+     moment it arrives. */
+  .salon-card-image-wrap::before {
+    content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(100deg, rgba(255, 255, 255, .02) 20%, rgba(255, 255, 255, .07) 45%, rgba(255, 255, 255, .02) 70%);
+    background-size: 220% 100%;
+    animation: salon-photo-wait 1.8s linear infinite;
+  }
+  .salon-card-image { position: relative; z-index: 1; }
   /* The meta row is compact inside the fixed card, and the pills stay on one
      line (a wrapped distance would eat the slack the footer needs). */
   .salon-card-meta { flex-wrap: nowrap; gap: 5px; margin-top: 0; }
@@ -3376,7 +3392,11 @@ img.image-fallback-tile {
   .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 3px; padding: 9px 11px 9px 12px; overflow: hidden; }
   .salon-type { display: none; }
   .salon-card-heading { align-items: flex-start; }
-  .salon-card h3 { display: -webkit-box; overflow: hidden; margin: 0; font-size: 14px; line-height: 1.22; white-space: normal; word-break: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  /* Two lines are reserved even for a one-word name, so every card in the list
+     has its status row, address and button on the same line: the short-name
+     cards used to look half empty because the slack landed in the middle of the
+     body. */
+  .salon-card h3 { display: -webkit-box; overflow: hidden; min-height: 2.44em; margin: 0; font-size: 14px; line-height: 1.22; white-space: normal; word-break: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .salon-card-rating { display: inline-flex; align-items: center; flex: none; gap: 3px; color: var(--gold); font-size: 10.5px; font-weight: 600; }
   .salon-address { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.35; }
   .salon-address span { -webkit-line-clamp: 1; }
@@ -3802,12 +3822,18 @@ h1, h2, h3 { text-wrap: balance; }
    notch rather than clip. Nothing here removes a feature — only the padding
    that a thumb does not need. */
 @media (max-width: 380px) {
+  /* The filter stays beside the box even here: smaller words, not a new row. */
+  .home-search-row .gender-toggle { padding: 2px; }
+  .gender-toggle button { min-height: 36px; padding: 0 9px; font-size: 10.5px; }
+  .search-field input::placeholder { font-size: 12px; }
   .mobile-nav { padding: 8px 6px 7px; }
   .mobile-nav button { gap: 4px; padding: 1px; font-size: 9px; }
   .mobile-nav button > svg:first-child { width: 17px; height: 17px; padding: 6px; }
   .booking-tabs button { padding: 0 9px; font-size: 10px; }
   .booking-mode-switch button { font-size: 11px; }
 }
+
+@keyframes salon-photo-wait { from { background-position: 120% 0; } to { background-position: -80% 0; } }
 
 /* ── Page titles on a phone ────────────────────────────────────────────────
    "Booking requests", "Customer queue", "Complete salon profile" were set at
