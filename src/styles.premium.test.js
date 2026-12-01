@@ -56,8 +56,10 @@ describe('the premium layer', () => {
     expect(scrim).not.toBeNull();
     expect(scrim[1]).toContain('position: absolute');
     expect(scrim[1]).toContain('pointer-events: none');
-    // The chips must be lifted above it, or the badge would be dimmed.
-    expect(css).toMatch(/\.image-overlay-label,\s*\.distance-chip,\s*\.bookmark-button,\s*\.stock-label\s*\{\s*z-index: 1/);
+    // The buttons that do sit on the photo must be lifted above it, or the
+    // badge would be dimmed. (Open/closed and distance are no longer chips over
+    // the photo — they are a pill row under the salon name.)
+    expect(css).toMatch(/\.bookmark-button,\s*\.stock-label\s*\{\s*z-index: 1/);
   });
 
   it('keeps actions outlined, gold-lit only when they are the primary one', () => {

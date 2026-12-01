@@ -55,3 +55,34 @@ describe('salon cards are one size', () => {
     expect(phone).toMatch(/\.salon-address span \{\s*-webkit-line-clamp: 1/);
   });
 });
+
+// "Show open/closed and distance like they used to, but in a better manner."
+//
+// They used to be chips floating over the salon photo, where they covered the
+// picture and were unreadable against a bright one. They are a row of pills
+// under the name now: same information, on the card's own surface.
+describe('open/closed and distance live under the name, not over the photo', () => {
+  it('has a metadata row with a status pill and a distance pill', () => {
+    expect(body('.salon-card-meta')).toContain('display: flex');
+    const pill = body('.salon-status, .salon-distance');
+    expect(pill).toContain('border-radius: 999px');
+    expect(pill).toContain('inset 0 0 0 1px var(--line)');
+  });
+
+  it('colours the status green when open and red when closed', () => {
+    expect(body('.salon-status')).toContain('color: var(--green)');
+    expect(body('.salon-status.closed')).toContain('color: var(--red)');
+    // The dot is a dot, not a slab: it sits inside the pill.
+    expect(body('.salon-status .status-dot')).toContain('width: 5px');
+  });
+
+  it('has no chip left over the photo', () => {
+    expect(css).not.toContain('.image-overlay-label');
+    expect(css).not.toContain('.distance-chip');
+  });
+
+  it('shrinks the row on a phone so the fixed-height card still fits', () => {
+    const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
+    expect(phone).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 18px[^}]*font-size: 9px/);
+  });
+});

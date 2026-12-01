@@ -45,15 +45,21 @@ describe('phone home = the app screen', () => {
     expect(phoneBlock()).toMatch(/\.home-app-tiles\s*\{[^}]*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/);
   });
 
-  it('caps the salon list at four cards until View All', () => {
-    expect(phoneBlock()).toMatch(/\.salon-grid\.is-preview \.salon-card:nth-child\(n \+ 5\)\s*\{\s*display:\s*none/);
+  it('shows the whole list — nothing is held back behind a View All', () => {
+    // The phone heading carries the running count instead.
+    const block = phoneBlock();
+    expect(block).toMatch(/\.home-app-section-head \.result-count\s*\{\s*flex:\s*none/);
+    expect(block).not.toContain('is-preview');
+    expect(css).not.toContain('.salon-grid.is-preview');
   });
 
   it('turns the salon card on its side with a bordered Book Now', () => {
     const block = phoneBlock();
     expect(block).toMatch(/\.salon-card\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*106px minmax\(0, 1fr\)/);
-    expect(block).toMatch(/\.image-overlay-label,\s*\.salon-card-image-wrap \.distance-chip\s*\{\s*display:\s*none/);
     expect(block).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid var\(--gold\)[^}]*border-radius:\s*999px/);
+    // Open/closed and distance are still on the phone card — as the compact
+    // metadata row, not as chips laid over the photo.
+    expect(block).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 18px/);
   });
 
   it('gives the bottom bar the app’s circular icons', () => {

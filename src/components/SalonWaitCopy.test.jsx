@@ -58,6 +58,17 @@ const flush = async () => {
   }
 };
 
+// A cold first mount (the whole suite running in parallel) settles later than
+// four macrotasks, so the assertions poll instead of trusting one flush.
+async function waitFor(predicate, timeout = 3000) {
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    if (predicate()) return true;
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+  }
+  return Boolean(predicate());
+}
+
 async function render(element) {
   const container = document.createElement('div');
   document.body.appendChild(container);
@@ -109,6 +120,7 @@ describe('no promised waiting time', () => {
 
   it('shows the salon\'s opening hours on the card, not a queue estimate', async () => {
     mounted = (await render(<HomeScreen session={session} navigate={navigate} notify={notify} />)).root;
+    await waitFor(() => document.querySelector('.salon-card .salon-hours-copy'));
     const card = document.querySelector('.salon-card');
 
     expect(card).not.toBeNull();
