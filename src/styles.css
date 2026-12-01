@@ -3672,10 +3672,10 @@ img.image-fallback-tile {
        meta     one 20px pill row
        address  one 11px line        ≈ 15px
        footer   a 34px button
-       gaps     3 × 4px              = 12px
+       gaps     3 × 6px              = 18px
        padding  10 + 10              = 20px
        ─────────────────────────────────────
-       the card is that sum         ≈ 119px (one-line name) or 137px (two)
+       the card is that sum         ≈ 125px (one-line name) or 143px (two)
 
      No height and no minimum: the card is a grid whose rows are auto, so it is
      exactly as tall as the rows above. There is no reserved line and no fixed
@@ -3726,7 +3726,10 @@ img.image-fallback-tile {
   .bookmark-button { top: 6px; right: 6px; width: 22px; height: 22px; }
   .bookmark-button svg { width: 12px; height: 12px; }
 
-  .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; overflow: hidden; }
+  /* 6px between the four rows, not 4: the name, the status/distance pills, the
+     address and the button read as four separate lines at that step instead of
+     touching. One step only — the card grows by 6px, no more. */
+  .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; overflow: hidden; }
   .salon-type { display: none; }
   .salon-card-heading { flex: none; align-items: flex-start; gap: 6px; }
   /* The name sets its own height. It used to reserve a second line
