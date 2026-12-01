@@ -56,15 +56,22 @@ const FILTERS = [
 function RequestCard({ lead, now }) {
   const view = leadView(lead, now);
   const label = LEAD_CUSTOMER_LABEL[view.state] || view.state;
+  const when = lead.bookingDate ? formatDate(lead.bookingDate) : 'Date not set';
+  const requested = lead.createdAt > 0
+    ? new Date(lead.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
+  // The same ticket as the appointment card: header row (salon, status), the
+  // services, then the money and the date as labelled facts on one alignment
+  // line. The clock the customer watches sits under them as a gold pill.
   return (
     <article className={cx('lead-card', `lead-${view.state}`, 'customer-request-card')}>
       <header className="lead-card-top">
         <div className="lead-card-who">
-          <span className="lead-avatar" aria-hidden="true"><Store size={15} /></span>
+          <span className="lead-avatar" aria-hidden="true"><Store size={16} /></span>
           <div>
             <strong>{lead.salonName || 'My Naai salon'}</strong>
             <small>
-              {lead.bookingDate ? formatDate(lead.bookingDate) : 'Date not set'}
+              {when}
               {lead.bookingTime ? ` · ${formatTime(lead.bookingTime)}` : ''}
               {lead.barberName ? ` · ${lead.barberName}` : ''}
             </small>
@@ -83,24 +90,28 @@ function RequestCard({ lead, now }) {
         </ul>
       )}
 
-      <footer className="lead-card-foot">
-        <div className="lead-meta">
-          {lead.amount > 0 && <strong>{formatCurrency(lead.amount)}</strong>}
-          {/* The clock the customer actually watches: minutes and seconds left of
-              the salon's answer window, ticking down while the tab is open and
-              turning into "expired" at 0:00 by itself (the server revokes the
-              slot at the same instant, so the two can never disagree for long). */}
-          {view.canAnswer && (
-            <span className="lead-countdown"><Timer size={12} aria-hidden="true" /> {view.countdown} left to be answered</span>
+      {(lead.amount > 0 || requested) && (
+        <dl className="lead-facts">
+          {lead.amount > 0 && (
+            <div className="lead-fact total"><dt>Total</dt><dd>{formatCurrency(lead.amount)}</dd></div>
           )}
-          {view.state === LEAD_STATE.awaiting && !view.canAnswer && (
-            <span className="lead-closed-note"><AlarmClock size={12} aria-hidden="true" /> Answer window closed</span>
+          {requested && (
+            <div className="lead-fact"><dt>Requested</dt><dd className="lead-requested-at">{requested}</dd></div>
           )}
-          {lead.createdAt > 0 && (
-            <span className="lead-requested-at">Sent {new Date(lead.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-          )}
-        </div>
-      </footer>
+        </dl>
+      )}
+
+      {/* The clock the customer actually watches: minutes and seconds left of
+          the salon's answer window, ticking down while the tab is open and
+          turning into "expired" at 0:00 by itself (the server revokes the slot at
+          the same instant, so the two can never disagree for long). */}
+      {view.canAnswer && (
+        <p className="lead-countdown"><Timer size={13} aria-hidden="true" /> {view.countdown} left to be answered</p>
+      )}
+      {view.state === LEAD_STATE.awaiting && !view.canAnswer && (
+        <p className="lead-closed-note"><AlarmClock size={13} aria-hidden="true" /> Answer window closed</p>
+      )}
+
       <p className="lead-customer-note">{LEAD_CUSTOMER_NOTE[view.state] || ''}</p>
     </article>
   );

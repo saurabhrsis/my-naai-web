@@ -712,46 +712,47 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
   /* On a phone the countdown is the reason the tab exists, so it gets the width:
      the amount moves above it and the sentence below shrinks a notch. */
   .customer-requests .lead-card-foot { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .customer-requests .lead-countdown { font-size: 12px; }
+  .customer-requests .lead-countdown { font-size: 12.5px; }
   /* Two long labels in half the screen each: the switch keeps its height
      flexible so a wrapped label is never clipped. */
   .booking-mode-switch button { min-height: 42px; padding: 7px 6px; font-size: 11.5px; }
 }
 /* ── Appointment card (customer → My bookings) ─────────────────────────────
-   Same anatomy as the queue, request and history cards: a rail that names the
-   day, the salon with its status, then every fact on its own labelled line.
-   Nothing here is ellipsized any more — "Glow Studio – Dharamp…" told a customer
-   nothing, and three 10px rows down the left of a wide card looked like a
-   table, not a booking. */
-.booking-card { display: flex; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
-.booking-calendar { width: 66px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; padding: 15px 6px; border-right: 1px solid var(--line); background: linear-gradient(180deg, rgba(241,185,108,.13), rgba(241,185,108,.03)); text-align: center; }
-.booking-calendar span { color: var(--gold); font-size: 10.5px; font-weight: 600; letter-spacing: .12em; line-height: 1.2; text-transform: uppercase; }
-.booking-calendar strong { color: var(--white); font-size: 27px; font-weight: 600; line-height: 1.15; }
-.booking-calendar small { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.2; }
-.booking-main { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 15px 14px 14px; }
-.booking-title-row { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.booking-title-row > div:first-child { min-width: 0; flex: 1; }
-.booking-label { color: var(--gold); font-size: 9.5px; letter-spacing: .14em; font-weight: 600; }
+   A booking is three things a person checks in order: which day, which salon,
+   and at what time with whom. So the card is a header row — a date tile, the
+   salon, its status — over a key/value list, the way a ticket reads. The old
+   layout spent 61px of a 360px card on a date rail and then set the details at
+   10px in a column beside it; the facts now sit on one alignment line (a fixed
+   label column) and the time is the one number that carries the gold. */
+.booking-card { display: flex; flex-direction: column; min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+.booking-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.booking-date { width: 55px; height: 58px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 1px solid rgba(241, 185, 108, .28); border-radius: 14px; background: linear-gradient(165deg, rgba(241, 185, 108, .16), rgba(241, 185, 108, .03)); text-align: center; }
+.booking-date span { color: var(--gold); font-size: 9.5px; font-weight: 600; letter-spacing: .12em; line-height: 1.3; text-transform: uppercase; }
+.booking-date strong { color: var(--white); font-size: 22px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.booking-date small { color: var(--muted); font-size: 10px; font-weight: 400; letter-spacing: .06em; line-height: 1.3; text-transform: uppercase; }
+.booking-ident { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
 /* The salon's name wraps instead of truncating; a long one is rarer than a
    customer not knowing which branch they booked. */
-.booking-title-row h3 { margin: 5px 0 3px; color: var(--white); font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; white-space: normal; }
-.booking-title-row p { margin: 0; color: var(--muted); font-size: 12.5px; font-weight: 400; line-height: 1.4; }
-.booking-title-row .status-pill { flex: none; }
-.booking-details { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 13px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .06); }
-.booking-details span { display: grid; grid-template-columns: 16px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; gap: 1px 9px; min-width: 0; white-space: normal; }
-.booking-details svg { grid-row: 1 / span 2; color: var(--gold); }
-.booking-details em { color: var(--muted); font-size: 9.5px; font-style: normal; font-weight: 600; letter-spacing: .12em; line-height: 1.3; text-transform: uppercase; }
-.booking-details strong { color: var(--muted-light); font-size: 13px; font-weight: 400; line-height: 1.35; overflow-wrap: anywhere; }
-/* Two facts side by side once the card is wider than a phone — the service
-   name is usually the long one, so it keeps the full width. */
-@media (min-width: 480px) {
-  .booking-details { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .booking-details span:nth-child(2) { grid-column: 1 / -1; }
-}
-.booking-waiting-note { display: flex; align-items: flex-start; gap: 7px; width: 100%; margin: 12px 0 0; padding: 9px 10px; border: 1px solid rgba(241, 185, 108, .22); border-radius: 12px; color: var(--gold); background: var(--gold-wash); font-size: 11.5px; line-height: 1.45; }
+.booking-ident h3 { margin: 0; color: var(--white); font-size: 16px; font-weight: 600; line-height: 1.28; overflow-wrap: anywhere; white-space: normal; }
+.booking-ident p { margin: 0; color: var(--muted); font-size: 12.5px; font-weight: 400; line-height: 1.35; overflow-wrap: anywhere; }
+.booking-top .status-pill { flex: none; align-self: center; }
+/* A definition list, not three stacked icon rows: the labels share one column,
+   so Specialist / Service / Time line up under each other at any card width. */
+.booking-facts { display: grid; gap: 0; margin: 13px 0 0; padding: 11px 0 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.booking-fact { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: baseline; gap: 8px; padding: 5px 0; }
+.booking-fact dt { color: var(--muted); font-size: 9.5px; font-weight: 600; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; }
+.booking-fact dd { margin: 0; color: var(--muted-light); font-size: 13.5px; font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
+/* The appointment time is what the card is opened for. */
+.booking-fact:first-child dd { color: var(--gold); font-size: 15px; font-weight: 600; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.booking-waiting-note { display: flex; align-items: flex-start; gap: 7px; width: 100%; margin: 11px 0 0; padding: 9px 10px; border: 1px solid rgba(241, 185, 108, .22); border-radius: 12px; color: var(--gold); background: var(--gold-wash); font-size: 11.5px; line-height: 1.45; }
 .booking-waiting-note svg { flex: none; margin-top: 1px; }
-.cancel-booking { position: relative; display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; padding: 0; color: var(--red); background: transparent; font-size: 10px; font-weight: 600; }
-.cancel-booking::after { content: ''; position: absolute; inset: -12px -10px; }
+/* Cancel used to be 10px red text with a hidden 12px hit area; it is a real
+   outlined button now, the width of the card, under everything else. */
+.cancel-booking { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; margin-top: 12px; padding: 0 12px; border: 1px solid rgba(242, 123, 116, .3); border-radius: 12px; color: #ffc2bd; background: rgba(242, 123, 116, .06); font-size: 12.5px; font-weight: 600; }
+.cancel-booking:hover { border-color: rgba(242, 123, 116, .55); background: rgba(242, 123, 116, .12); }
+.cancel-booking:focus-visible { outline: 2px solid #ffc2bd; outline-offset: 2px; }
+.cancel-booking:disabled { opacity: .6; }
+.cancel-booking svg { flex: none; }
 .product-search { margin-bottom: 17px; }
 .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 .product-card { overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--card); }
@@ -1257,7 +1258,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
    on their own labelled line, then the actions on a row of their own. The
    34px accept/reject chips and the 13px ellipsized name were the two things
    that made this card feel like a table on a phone. */
-.lead-card { display: flex; flex-direction: column; gap: 11px; padding: 14px; border: 1px solid var(--line); border-left: 3px solid rgba(241, 185, 108, .45); border-radius: 20px; background: linear-gradient(158deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 52%), var(--card); }
+.lead-card { display: flex; flex-direction: column; gap: 10px; padding: 15px 14px 14px; border: 1px solid var(--line); border-left: 3px solid rgba(241, 185, 108, .45); border-radius: 20px; background: linear-gradient(158deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 52%), var(--card); }
 .lead-card.lead-awaiting { border-left-color: var(--gold); }
 .lead-card.lead-accepted { border-left-color: var(--green); }
 .lead-card.lead-rejected { border-left-color: var(--red); }
@@ -1274,10 +1275,10 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .lead-services li { padding: 5px 9px; border: 1px solid rgba(255, 255, 255, .07); border-radius: 9px; background: rgba(255, 255, 255, .05); color: var(--muted-light); font-size: 11.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .lead-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 11px; border-top: 1px solid rgba(255, 255, 255, .06); }
 .lead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; min-width: 0; }
-.lead-meta strong { color: var(--white); font-size: 16px; font-weight: 600; line-height: 1.2; }
-.lead-countdown { display: inline-flex; align-items: center; gap: 5px; color: var(--gold); font-size: 12px; font-weight: 600; line-height: 1.3; }
+.lead-meta strong { color: var(--white); font-size: 17px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.lead-countdown { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 32px; margin: 0; padding: 0 11px; border: 1px solid rgba(241, 185, 108, .26); border-radius: 10px; color: var(--gold); background: var(--gold-wash); font-size: 12.5px; font-weight: 600; line-height: 1.2; }
 .lead-countdown svg { flex: none; }
-.lead-closed-note { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.lead-closed-note { display: inline-flex; align-items: center; gap: 5px; margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
 .lead-closed-note svg { flex: none; }
 .lead-requested-at { color: var(--muted); font-size: 11.5px; line-height: 1.3; }
 .lead-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
@@ -1293,7 +1294,23 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .lead-open:hover { color: var(--white); border-color: rgba(255, 255, 255, .2); }
 /* The customer's own tab has no actions, so the note is the only thing under
    the facts — it reads as a quiet caption, not a second card. */
+/* Money and date as labelled facts, on the same 78px label column as the
+   appointment card — so "Total" and "Requested" start where "Time" and
+   "Service" start two tabs away. The chips float above them with no alignment
+   of their own. */
+.lead-facts { display: grid; gap: 0; margin: 0; padding: 10px 0 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.lead-fact { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: baseline; gap: 8px; padding: 4px 0; }
+.lead-fact dt { color: var(--muted); font-size: 9.5px; font-weight: 600; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; }
+.lead-fact dd { margin: 0; color: var(--muted-light); font-size: 13px; font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
+.lead-fact.total dd { color: var(--white); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .lead-customer-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+/* The closing sentence is separated from whatever came above it — facts,
+   clock, or the service chips — without a border when it is the only thing
+   under the header. */
+.lead-facts + .lead-customer-note,
+.lead-countdown + .lead-customer-note,
+.lead-closed-note + .lead-customer-note,
+.lead-services + .lead-customer-note { padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .07); }
 /* On a phone the actions own the bottom row instead of fighting the amount for
    the same 40px: Accept and Reject are the tap a salon makes mid-service. */
 @media (max-width: 520px) {
@@ -1990,7 +2007,8 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
 /* Skeletons and modals */
 .list-stack { display: flex; flex-direction: column; gap: 12px; }
 .skeleton-card { min-height: 250px; overflow: hidden; border-radius: 20px; background: var(--card); }
-.skeleton-card.booking-skeleton, .skeleton-card.history-skeleton, .skeleton-card.notification-skeleton { min-height: 135px; }
+.skeleton-card.booking-skeleton { min-height: 196px; }
+.skeleton-card.history-skeleton, .skeleton-card.notification-skeleton { min-height: 150px; }
 /* The queue card carries an identity row, three details and an action row. */
 .skeleton-card.queue-skeleton { min-height: 236px; }
 .skeleton-media { height: 155px; }
@@ -2127,9 +2145,9 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
 @media (min-width: 520px) {
   .workspace-content { padding-right: 24px; padding-left: 24px; }
   .mobile-shell-bar { padding-right: max(24px, var(--safe-right)); padding-left: max(24px, var(--safe-left)); }
-  .booking-main { padding: 17px; }
-  /* Big phones and up: the three facts pair off instead of stacking. */
-  .booking-details { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 11px; }
+  .booking-card { padding: 17px; }
+  /* Big phones and up: the facts pair off instead of stacking. */
+  .booking-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
   .request-detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .modal-backdrop { align-items: center; }
   .modal-card { border-radius: 22px; }
@@ -2172,15 +2190,13 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
   .schedule-total { max-width: 850px; }
   /* iPad and up: the booking card gets the same 850px reading rail as the
      queue/history/notification cards. Without it the card stretched the full
-     tablet width while its contents stayed phone-sized, which is the
-     "not responsive on iPad" report — a very wide box holding a 61px date rail,
-     one short line of text and acres of empty space. The three facts also go
+     tablet width while its contents stayed phone-sized. The three facts also go
      to a single row here, so the card reads across instead of down. */
-  .booking-card { max-width: 850px; min-height: 0; }
-  .booking-calendar { width: 74px; }
-  .booking-calendar strong { font-size: 30px; }
-  .booking-details { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 16px; }
-  .booking-title-row h3 { font-size: 17px; }
+  .booking-card { max-width: 850px; }
+  .booking-date { width: 62px; height: 66px; }
+  .booking-date strong { font-size: 25px; }
+  .booking-ident h3 { font-size: 17px; }
+  .booking-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
   .queue-card { max-width: 850px; padding: 15px 17px; }
   .queue-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; }
   .queue-avatar { width: 46px; height: 46px; }
@@ -2361,9 +2377,10 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
   .detail-stat-grid strong { font-size: 9px; }
   .salon-card-cta .card-book-button { padding: 0 10px; }
   .salon-card .wait-copy, .salon-card .salon-hours-copy { font-size: 10px; }
-  .booking-calendar { width: 53px; }
-  .booking-main { padding: 12px 10px; }
-  .booking-title-row h3 { font-size: 13px; }
+  .booking-date { width: 50px; height: 54px; }
+  .booking-date strong { font-size: 20px; }
+  .booking-ident h3 { font-size: 15px; }
+  .booking-fact { grid-template-columns: 72px minmax(0, 1fr); }
   .product-manage-row { flex-wrap: wrap; align-items: flex-start; }
   .product-manage-row > div:last-child { margin-left: auto; }
 
@@ -3984,9 +4001,9 @@ h1, h2, h3 { text-wrap: balance; }
   .salon-address { font-size: 12px; }
   .salon-card .salon-hours-copy, .card-book-button { font-size: 11.5px; }
   .booking-tabs button { min-height: 36px; padding: 0 13px; }
-  .booking-label { font-size: 9px; }
-  .booking-title-row p { font-size: 12px; }
-  .booking-details { font-size: 11px; }
+  .booking-fact dt { font-size: 10px; }
+  .booking-fact dd { font-size: 14px; }
+  .booking-fact:first-child dd { font-size: 15.5px; }
   .booking-mode-switch button { min-height: 44px; }
   .page-header-leading h1 { font-size: clamp(25px, 1.9vw, 30px); }
 }
@@ -4022,11 +4039,8 @@ h1, h2, h3 { text-wrap: balance; }
   .lead-card,
   .queue-card,
   .history-card { min-width: 0; }
-  /* On the smallest phones the rail gives up a few pixels, not the salon name. */
-  .booking-calendar { width: 60px; padding: 13px 4px; }
-  .booking-calendar strong { font-size: 24px; }
-  .booking-main { padding: 13px 12px 13px; }
-  .booking-title-row h3 { font-size: 15.5px; }
+  .booking-card { padding: 14px 13px; }
+  .booking-fact { grid-template-columns: 74px minmax(0, 1fr); gap: 8px; }
   .lead-card,
   .queue-card,
   .history-card { padding: 13px 12px; }
@@ -4036,12 +4050,14 @@ h1, h2, h3 { text-wrap: balance; }
   .history-phone { width: 100%; }
 }
 @media (max-width: 379px) {
-  .booking-calendar { width: 56px; }
-  .booking-calendar strong { font-size: 22px; }
-  .booking-main { padding: 12px 11px 12px; }
-  .booking-title-row h3 { font-size: 15px; }
-  .booking-title-row p { font-size: 12px; }
-  .booking-details strong { font-size: 12.5px; }
+  .booking-card { padding: 12px 11px; }
+  .booking-date { width: 50px; height: 54px; }
+  .booking-date strong { font-size: 20px; }
+  .booking-ident h3 { font-size: 15px; }
+  .booking-ident p { font-size: 12px; }
+  .booking-fact { grid-template-columns: 68px minmax(0, 1fr); }
+  .booking-fact dd { font-size: 13px; }
+  .booking-fact:first-child dd { font-size: 14.5px; }
   .lead-card-who strong { font-size: 14.5px; }
   .history-who h3 { font-size: 14.5px; }
   .lead-card,
