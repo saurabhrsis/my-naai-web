@@ -3636,14 +3636,16 @@ img.image-fallback-tile {
      inside the body is a reserved height, so the cards read as one column no
      matter what the API sends:
 
-       name     2 lines @ 14.5/1.25  ≈ 36px   (clamped, never smaller)
+       name     1–2 lines @ 14.5/1.25 ≈ 18–36px  (clamped at two)
        meta     one 20px pill row
        address  one 11px line        ≈ 15px
        footer   a 34px button
        gaps     3 × 4px              = 12px
        padding  10 + 10              = 20px
        ─────────────────────────────────────
-       total                         ≈ 137px, in a 144px box.
+       total                         ≈ 119–137px, in a 144px box; whatever a
+                                     short name leaves spare stays above the
+                                     pinned Book button, never under the name.
 
      `min-height` rather than `height`: a phone that renders larger text grows
      the card instead of clipping the button, which is the failure this box has
@@ -3698,8 +3700,16 @@ img.image-fallback-tile {
   .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; overflow: hidden; }
   .salon-type { display: none; }
   .salon-card-heading { flex: none; align-items: flex-start; gap: 6px; }
+  /* The name sets its own height. It used to reserve a second line
+     (`min-height: 2.5em`) so that a one-line name would not leave a hole lower
+     down the card — but the hole then sat exactly where the eye goes next:
+     between the name and the "Open now / 2.1 km" row, 18px of nothing under a
+     short name. The clamp is the only limit now, so the pills, the address and
+     the photo sit right under the name that was actually printed, and the
+     height a short name frees up lands above the pinned Book button (the body
+     is a flex column with `margin-top: auto` on the footer). */
   .salon-card h3 {
-    display: -webkit-box; overflow: hidden; min-height: 2.5em; margin: 0;
+    display: -webkit-box; overflow: hidden; margin: 0;
     font-size: 14.5px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em;
     white-space: normal; word-break: break-word; overflow-wrap: anywhere;
     -webkit-box-orient: vertical; -webkit-line-clamp: 2;

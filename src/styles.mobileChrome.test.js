@@ -43,12 +43,12 @@ describe('a long salon name can never hide the card buttons', () => {
   });
 
   it('reserves room for every line inside the fixed phone card', () => {
-    // 10px padding top and bottom + a reserved two-line name (36) + a 20px pill
-    // row + a 15px address line + the 34px footer + three 4px gaps ≈ 137px,
-    // inside the 144px box: the footer can never land outside the card, and a
-    // one-word name cannot leave a hole in the middle of it. The box is a
-    // `min-height`, so a phone rendering larger text grows the card instead of
-    // clipping the button.
+    // 10px padding top and bottom + the name (one or two lines) + a 20px pill
+    // row + a 15px address line + the 34px footer + three 4px gaps ≈ 119–137px,
+    // inside the 144px box: the footer can never land outside the card. The box
+    // is a `min-height`, so a phone rendering larger text grows the card instead
+    // of clipping the button, and the height a one-line name does not use stays
+    // above the pinned button rather than under the name.
     const card = /\.salon-card \{[^}]*min-height: 144px[^}]*\}/.exec(phone);
     expect(card).not.toBeNull();
     expect(card[0]).not.toMatch(/[^-]height: 144px/);
@@ -59,8 +59,10 @@ describe('a long salon name can never hide the card buttons', () => {
   it('lets the name wrap to two lines but never to three', () => {
     const title = /\.salon-card h3 \{[^}]*\}/.exec(phone);
     expect(title[0]).toContain('-webkit-line-clamp: 2');
-    // Two lines are reserved, so short-name cards keep the same rhythm.
-    expect(title[0]).toContain('min-height: 2.5em');
+    // The height follows the name that was printed: a one-line name gets one
+    // line, not a reserved second one (that reservation was the empty band the
+    // client saw between "Urban Cut" and its Open now / km pills).
+    expect(title[0]).not.toContain('min-height');
     expect(title[0]).toContain('word-break: break-word');
   });
 
@@ -266,10 +268,11 @@ describe('page titles on a phone', () => {
 });
 
 // "Salon cards are not looking properly, some showing blank or empty space, some
-// full content." Two causes, both fixed at the frame: the photo frame was empty
-// while the lazy loader waited (now a sheen that the image covers), and a
-// one-word salon name left its slack in the middle of the body (now two lines
-// are reserved, so every card's rows line up).
+// full content." The photo frame was empty while the lazy loader waited (now a
+// sheen that the image covers). The second cause moved twice: a one-word name
+// first left its slack between the rows, then a reserved second name line put
+// the slack right under the name — which is where "when salon name is in one
+// line then it showing space" came from. The name owns its own height now.
 // "Searchbar and gender filter make properly for mobile devices — perfectly its
 // size and alignment." The two controls are one line: the field takes the
 // remaining width, the male/female switch keeps its own, and both are the same
@@ -309,11 +312,15 @@ describe('the mobile search row is one 46px line', () => {
 describe('every salon card fills its frame the same way', () => {
   const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('min-height: 144px')));
 
-  it('reserves two name lines so short names do not leave a hole', () => {
+  it('sizes the name row to the name, so a short one leaves no empty band', () => {
     const block = phoneBlock();
     const title = /\.salon-card h3 \{([^}]*)\}/.exec(block);
-    expect(title[1]).toContain('min-height: 2.5em');
     expect(title[1]).toContain('-webkit-line-clamp: 2');
+    // Nothing reserves a second line; the pills sit one 4px gap under the name
+    // whichever length it is.
+    expect(title[1]).not.toContain('min-height');
+    expect(block).toMatch(/\.salon-card-meta \{[^}]*margin-top: 0/);
+    expect(block).toMatch(/\.salon-card-body \{[^}]*gap: 4px/);
   });
 
   it('shows a loading sheen in the photo frame, under the image', () => {
