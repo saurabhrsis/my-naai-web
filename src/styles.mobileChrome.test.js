@@ -68,12 +68,23 @@ describe('a long salon name can never hide the card buttons', () => {
 
 describe('bottom-pinned controls clear the floating nav', () => {
   it('derives the clearance from the bar itself', () => {
-    expect(root).toContain('--nav-height: 66px');
+    // 72px is the fallback drawn from the bar's own content (icon circle 35 +
+    // gap + label + padding); the shell then REPLACES it with the measured
+    // height, so a phone that renders larger type still gets a correct gap.
+    expect(root).toContain('--nav-height: 72px');
     expect(root).toContain('--nav-clear: calc(var(--nav-height) + max(9px, var(--safe-bottom)) + 12px)');
+    const app = readFileSync(`${process.cwd()}/src/App.jsx`, 'utf8');
+    expect(app).toContain("root.style.setProperty('--nav-height'");
+    expect(app).toContain('new ResizeObserver(report)');
   });
 
-  it('pads the scrolling page by the clearance', () => {
-    expect(body('.workspace-content')).toContain('max(calc(100px + var(--safe-bottom)), var(--nav-clear))');
+  it('pads the scrolling page and the scroll-padding by the clearance', () => {
+    expect(body('.workspace-content')).toContain('max(calc(100px + var(--safe-bottom)), calc(var(--nav-clear) + 8px))');
+    expect(body('html')).toContain('scroll-padding-bottom: calc(var(--nav-clear) + 8px)');
+  });
+
+  it('pads the guest shell\'s own scroll box the same way', () => {
+    expect(css).toMatch(/\.guest-content \{ padding-bottom: max\(calc\(96px \+ var\(--safe-bottom\)\), calc\(var\(--nav-clear\) \+ 8px\)\); \}/);
   });
 
   it('lifts a sticky action above the bar, but only where the bar is drawn', () => {
@@ -114,5 +125,74 @@ describe('the booking checkout actions stay one line', () => {
     expect(narrow).not.toBeNull();
     expect(narrow[0]).toContain('.sticky-continue');
     expect(narrow[0]).toContain('flex-direction: column');
+  });
+});
+
+// "Some tab names are showing half because of font size."
+//
+// Two different things were showing half: a nav label that outgrew its quarter
+// of the bar, and the last filter chip on a row that scrolled sideways. Neither
+// is a place where a label may be clipped — a tab you cannot read is a feature
+// you cannot find — so the bar ellipses instead of spilling, the chip row wraps
+// instead of scrolling, and the two-way switch grows with its label.
+describe('tab names are whole at every width', () => {
+  it('never cuts a bottom-bar label in half', () => {
+    const button = body('.mobile-nav button');
+    expect(button).toContain('overflow: hidden');
+    expect(button).toContain('min-width: 0');
+    expect(body('.mobile-nav button > span')).toContain('text-overflow: ellipsis');
+    // The icon keeps its size; only the label may give way.
+    expect(body('.mobile-nav button > svg:first-child')).toContain('flex: none');
+  });
+
+  it('wraps the filter chips instead of scrolling the last one off the edge', () => {
+    const tabs = body('.booking-tabs');
+    expect(tabs).toContain('flex-wrap: wrap');
+    expect(tabs).not.toContain('overflow-x: auto');
+  });
+
+  it('lets the two-way switch grow with a wrapped label', () => {
+    const button = body('.booking-mode-switch button');
+    expect(button).toContain('white-space: normal');
+    expect(button).toContain('line-height: 1.3');
+    expect(button).not.toMatch(/(?:^|;\s*)height:\s*\d+px/);
+    expect(Number(/min-height:\s*(\d+)px/.exec(button)[1])).toBeGreaterThanOrEqual(42);
+  });
+
+  it('keeps the small print legible on a large screen, and inside the bar on a small one', () => {
+    // The type-scale block is the last 1024px section in the file.
+    const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
+    expect(desktopSource).toContain('.salon-status, .salon-distance { min-height: 24px;');
+    expect(desktopSource).toContain('.booking-tabs button { min-height: 36px;');
+    const small = /@media \(max-width: 380px\) \{\s*\.mobile-nav \{[^}]*\}/.exec(css);
+    expect(small).not.toBeNull();
+    expect(small[0]).toContain('padding: 7px 4px 6px');
+  });
+});
+
+// "Font size and weight should be managed properly, according to mobile and
+// large screen." One scale, four steps, two weights — and the steps that are
+// only readable in the hand are raised once for laptops instead of restyled
+// rule by rule.
+describe('the type scale', () => {
+  it('names four steps in the theme block', () => {
+    expect(root).toContain('--text-micro: 9.5px');
+    expect(root).toContain('--text-fine: 11px');
+    expect(root).toContain('--text-small: 12.5px');
+    expect(root).toContain('--text-body: 14px');
+  });
+
+  it('raises the same four names on a large screen', () => {
+    const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
+    expect(desktopSource).toContain(':root { --text-micro: 11px; --text-fine: 12px; --text-small: 13px; --text-body: 15px; }');
+  });
+
+  it('uses the steps, and one weight apart for the selected tab', () => {
+    expect(body('.mobile-nav button')).toContain('font-size: var(--text-micro)');
+    expect(body('.mobile-nav button')).toContain('font-weight: 400');
+    expect(body('.mobile-nav button.active')).toContain('font-weight: 600');
+    expect(body('.booking-tabs button')).toContain('font-size: var(--text-fine)');
+    expect(body('.booking-tabs button.active')).toContain('font-weight: 600');
+    expect(body('.booking-mode-switch button')).toContain('font-size: var(--text-small)');
   });
 });

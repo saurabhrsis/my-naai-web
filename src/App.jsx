@@ -614,6 +614,8 @@ export function GuestShell({ route, navigate, showBuzzerCheck = false, notify: n
   // the Login pill stay pinned in the bar itself.
   const [menuOpen, setMenuOpen] = useState(false);
   const navbarRef = useRef(null);
+  const guestNavRef = useRef(null);
+  useReportNavHeight(guestNavRef);
   // Tells raised inside the website shell (the signed-out buzzer check, for one)
   // are forwarded to the host page as well as shown as a toast here.
   const notify = useCallback((type, message) => {
@@ -729,7 +731,7 @@ export function GuestShell({ route, navigate, showBuzzerCheck = false, notify: n
     </main>
     {/* Phones and tablets only — the CSS hides .mobile-nav from 1024px up,
         where the site links sit inline in the header again. */}
-    <nav className="mobile-nav guest-mobile-nav" aria-label="Site navigation">
+    <nav className="mobile-nav guest-mobile-nav" ref={guestNavRef} aria-label="Site navigation">
       {guestTabs.map(tab => {
         const active = tab.name === 'login' ? route.name === 'login' : currentPage === tab.name;
         return (
@@ -1746,6 +1748,43 @@ function MobileShellBar({ session, nav, route, navigate, onLogout }) {
 // The column count follows the nav's length: four tabs on both sides now that the
 // old Products tab is gone (Discover, Shop, Bookings, Account for customers;
 // Queue, History, Shop, Account for partners).
-function MobileNav({ nav, route, navigate, lockedRoutes = null }) { return <nav className="mobile-nav" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>{nav.map(item => <button key={item.name} className={cx(route.name === item.name ? 'active' : '', lockedRoutes?.has(item.name) && 'plan-locked')} aria-current={route.name === item.name ? 'page' : undefined} onClick={() => navigate(item.name)}><item.icon size={20} /><span>{item.short || item.label}</span>{lockedRoutes?.has(item.name) ? <LockKeyhole size={11} className="plan-lock-mark" aria-hidden="true" /> : null}</button>)}</nav>; }
+// The floating bottom bar is MEASURED, not assumed.
+//
+// Its height is not a constant: it depends on the device's text size, the number
+// of tabs, the length of the labels and the safe-area inset. Every clearance in
+// the stylesheet (`--nav-clear`: page padding, sticky action bars, the shop cart
+// bar) hangs off `--nav-height`, and a guessed value left the last card of the
+// home, bookings and booking-request lists tucked under the bar on phones that
+// render type a little larger. Reporting the real height keeps every list's last
+// row visible, at any text size.
+function useReportNavHeight(ref) {
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof document === 'undefined') return undefined;
+    const root = document.documentElement;
+    const report = () => {
+      const height = Math.round(node.getBoundingClientRect().height || 0);
+      if (height > 0) root.style.setProperty('--nav-height', `${height}px`);
+    };
+    report();
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(report);
+      observer.observe(node);
+      return () => { observer.disconnect(); root.style.removeProperty('--nav-height'); };
+    }
+    window.addEventListener('resize', report);
+    window.addEventListener('orientationchange', report);
+    return () => {
+      window.removeEventListener('resize', report);
+      window.removeEventListener('orientationchange', report);
+      root.style.removeProperty('--nav-height');
+    };
+  }, [ref]);
+}
+
+function MobileNav({ nav, route, navigate, lockedRoutes = null }) {
+  const navRef = useRef(null);
+  useReportNavHeight(navRef);
+  return <nav className="mobile-nav" ref={navRef} style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>{nav.map(item => <button key={item.name} className={cx(route.name === item.name ? 'active' : '', lockedRoutes?.has(item.name) && 'plan-locked')} aria-current={route.name === item.name ? 'page' : undefined} onClick={() => navigate(item.name)}><item.icon size={20} /><span>{item.short || item.label}</span>{lockedRoutes?.has(item.name) ? <LockKeyhole size={11} className="plan-lock-mark" aria-hidden="true" /> : null}</button>)}</nav>; }
 
 function PartnerInfo({ type, navigate }) { const content = type === 'about' ? SALON_ABOUT_CONTENT : type === 'faq' ? SALON_FAQ_CONTENT : SALON_TERMS_CONTENT; return <div className="screen info-screen"><div className="page-header"><div className="page-header-leading"><button className="icon-btn ghost" onClick={() => navigate(-1)} aria-label="Go back"><ChevronRight size={19} className="rotate-180" /></button><div><span className="eyebrow">{content.eyebrow}</span><h1>{content.title}</h1></div></div></div><div className="info-intro"><Sparkles size={18} /><p>{content.intro || 'Everything you need to know about partnering with My Naai.'}</p></div><div className="info-sections">{content.sections.map(section => <section key={section.title}><h2>{section.title}</h2><p>{section.text}</p></section>)}</div><div className="info-contact"><span className="info-contact-icon"><HelpCircle size={18} /></span><div><strong>Need more help?</strong><p>Call our partner team on 8380017393</p></div><button onClick={() => window.open('tel:8380017393')}><ChevronRight size={17} /></button></div></div>; }

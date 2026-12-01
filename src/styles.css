@@ -49,6 +49,17 @@
      helper text. Roboto Local stays in the stack as the fallback that shipped
      with the app before Poppins. */
   --font-sans: 'Poppins', 'Roboto Local', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* ── Type scale ─────────────────────────────────────────────────────────
+     Four steps, and the only sizes fine print should reach for: a tab label, a
+     line of secondary copy, a supporting sentence, and the reading size. The
+     steps are tuned for a phone in the hand; the large-screen block at the end
+     of this file raises the same four names instead of restyling every rule
+     that uses them. Weights stay at the two the theme ships — 400 for body
+     copy, 600 for anything that has to be found at a glance. */
+  --text-micro: 9.5px;
+  --text-fine: 11px;
+  --text-small: 12.5px;
+  --text-body: 14px;
   --weight-heading: 600;
   --weight-subheading: 400;
   --weight-body: 600;
@@ -74,7 +85,7 @@
      control needs under it. Every sticky action bar, the cart bar and the page's
      bottom padding hang off this pair, so the bar can never again bury a button
      that was written against an older, shorter nav. */
-  --nav-height: 66px;
+  --nav-height: 72px;
   --nav-clear: calc(var(--nav-height) + max(9px, var(--safe-bottom)) + 12px);
   /* Full-height surfaces. `100vh` first so browsers without small-viewport units
      (iOS Safari < 15.4, Chrome < 108, older Android WebView) still get a
@@ -114,7 +125,10 @@
 * { box-sizing: border-box; }
 /* text-size-adjust stops mobile browsers from inflating text when a page is
    rotated to landscape, which silently broke the card grids. */
-html { min-width: 0; background: var(--black); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* `scroll-padding-bottom` is what keeps a focused control or a jump-to
+   target from landing under the floating bar when the browser scrolls it into
+   view. */
+html { min-width: 0; background: var(--black); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-bottom: calc(var(--nav-clear) + 8px); }
 body {
   margin: 0;
   min-width: 0;
@@ -342,7 +356,7 @@ img { display: block; max-width: 100%; }
    device's safe area: with a flat 95px the last row of every screen — Logout on
    Account — sat underneath the nav bar on iPhones and gesture-bar Androids.
    The side padding does the same for a landscape notch. */
-.workspace-content { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 17px max(15px, var(--safe-right)) max(calc(100px + var(--safe-bottom)), var(--nav-clear)) max(15px, var(--safe-left)); }
+.workspace-content { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 17px max(15px, var(--safe-right)) max(calc(100px + var(--safe-bottom)), calc(var(--nav-clear) + 8px)) max(15px, var(--safe-left)); }
 /* Sticky, and padded by the device's top safe area. In an installed PWA the web
    view draws under the status bar (iPhone with `black-translucent`, Android with
    edge-to-edge), which used to cut the app name and the notification bell in
@@ -388,8 +402,16 @@ img { display: block; max-width: 100%; }
 .mobile-shell-menu-logout { margin-top: 5px; color: #ff9d95 !important; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px !important; }
 .mobile-shell-menu-logout:hover { background: rgba(242, 123, 116, .1) !important; }
 .mobile-nav { position: fixed; z-index: 40; left: max(10px, var(--safe-left)); right: max(10px, var(--safe-right)); bottom: max(9px, var(--safe-bottom)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 5px 7px; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; background: rgba(19, 19, 19, .94); box-shadow: 0 12px 45px rgba(0,0,0,.5); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-.mobile-nav button { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 3px 2px; color: #6f7978; background: transparent; font-size: 9px; font-weight: 600; white-space: nowrap; }
-.mobile-nav button.active { color: var(--gold); }
+/* A tab label is one line of small type in a quarter of the screen: it must
+   never be cut in half. The button clips its own content and the label ellipses
+   if a translation of a label ever outgrows the column (the tab still works —
+   it is a grid cell, not text overflow). */
+.mobile-nav button { min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 3px 2px; color: #6f7978; background: transparent; font-size: var(--text-micro); font-weight: 400; line-height: 1.2; letter-spacing: .01em; white-space: nowrap; }
+.mobile-nav button > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.mobile-nav button > svg:first-child { flex: none; }
+/* The tab you are on is the one that reads bold — one weight apart, not a
+   size apart, so the bar never re-flows when you switch tabs. */
+.mobile-nav button.active { color: var(--gold); font-weight: 600; }
 .mobile-nav button.active svg { filter: drop-shadow(0 0 5px rgba(241,185,108,.35)); }
 .screen { width: 100%; max-width: 1460px; min-width: 0; margin: 0 auto; }
 /* Two weights, and what each one is for.
@@ -614,10 +636,13 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .home-trust-row i { width: 3px; height: 3px; border-radius: 50%; background: #58605f; }
 
 /* Lists, products and account */
-.booking-tabs { display: flex; gap: 6px; overflow-x: auto; margin: -2px 0 17px; padding-bottom: 4px; scrollbar-width: none; }
+/* A row of filter chips. It used to scroll horizontally, which cut the last
+   chip in half at the screen edge ("All / Confirmed / Pending / Compl…").
+   Wrapping keeps every tab whole and each one a full tap target. */
+.booking-tabs { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; margin: -2px 0 17px; padding-bottom: 2px; }
 .booking-tabs::-webkit-scrollbar { display: none; }
-.booking-tabs button { flex: none; min-height: 32px; padding: 0 11px; border: 1px solid var(--line); border-radius: 20px; color: var(--muted); background: var(--card); font-size: 10px; font-weight: 600; }
-.booking-tabs button.active { color: #111; background: var(--gold); border-color: var(--gold); }
+.booking-tabs button { flex: none; min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 20px; color: var(--muted); background: var(--card); font-size: var(--text-fine); font-weight: 400; }
+.booking-tabs button.active { color: #111; background: var(--gold); border-color: var(--gold); font-weight: 600; }
 .booking-tabs button span { margin-left: 4px; opacity: .7; }
 .booking-list, .queue-groups, .history-list, .notification-list { display: flex; flex-direction: column; gap: 12px; }
 
@@ -635,9 +660,9 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    segmented control rather than another run of chips, because it changes the
    whole list underneath — not a filter of it. */
 .booking-mode-switch { display: flex; gap: 5px; margin: 0 0 14px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.booking-mode-switch button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 5px 8px; border-radius: 10px; color: var(--muted); background: transparent; font-size: 12px; font-weight: 600; line-height: 1.25; white-space: normal; }
+.booking-mode-switch button { flex: 1 1 0; min-width: 0; min-height: 42px; padding: 7px 8px; border-radius: 10px; color: var(--muted); background: transparent; font-size: var(--text-small); font-weight: 400; line-height: 1.3; white-space: normal; }
 .booking-mode-switch button:hover { color: var(--white); }
-.booking-mode-switch button.active { color: #111; background: var(--gold); }
+.booking-mode-switch button.active { color: #111; background: var(--gold); font-weight: 600; }
 .booking-tabs-refresh { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 20px; color: var(--muted-light); background: transparent; font-size: 10px; font-weight: 600; }
 .customer-requests { min-width: 0; }
 .lead-customer-note { margin: 0; color: var(--muted-light); font-size: 10.5px; line-height: 1.5; }
@@ -648,7 +673,9 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
      the amount moves above it and the sentence below shrinks a notch. */
   .customer-requests .lead-card-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
   .customer-requests .lead-countdown { font-size: 11.5px; }
-  .booking-mode-switch button { min-height: 38px; font-size: 11.5px; }
+  /* Two long labels in half the screen each: the switch keeps its height
+     flexible so a wrapped label is never clipped. */
+  .booking-mode-switch button { min-height: 42px; padding: 7px 6px; font-size: 11.5px; }
 }
 .booking-card { display: flex; min-height: 143px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
 /* The date rail. This rule used to read `flex: nolex` — not a value, so the
@@ -3710,9 +3737,11 @@ h1, h2, h3 { text-wrap: balance; }
 .guest-mobile-nav .guest-nav-login { color: var(--gold); }
 .guest-mobile-nav .guest-nav-login > svg:first-child { border-color: rgba(241, 185, 108, .32); }
 @media (max-width: 1023px) {
-  /* The bar floats ~62px tall over the content; keep the last row (and the
-     footer) above it, on top of the device's home indicator. */
-  .guest-content { padding-bottom: calc(96px + var(--safe-bottom)); }
+  /* The guest shell scrolls inside `.guest-content`, so its own padding — not
+     the page's — decides whether the last row and the footer sit behind the
+     floating bar. It follows the measured `--nav-clear` for the same reason the
+     signed-in screens do. */
+  .guest-content { padding-bottom: max(calc(96px + var(--safe-bottom)), calc(var(--nav-clear) + 8px)); }
 }
 
 /* ── Clearance for the floating bottom bar ──────────────────────────────────
@@ -3741,4 +3770,37 @@ h1, h2, h3 { text-wrap: balance; }
   .schedule-total { flex-direction: column; align-items: stretch; gap: 10px; }
   .sticky-continue .btn,
   .schedule-total .btn { width: 100%; justify-content: center; }
+}
+
+/* ── Type scale across the breakpoints ──────────────────────────────────────
+   The phone sizes are tuned for a thumb's width; the same numbers read as fine
+   print on a laptop. Only the small print steps up with the viewport — headings
+   already scale — so no screen changes its layout, just its legibility. Weights
+   stay in the two the theme allows (400 / 600). */
+@media (min-width: 1024px) {
+  /* One step up on the same four names: the phone's fine print is right in the
+     hand and too small on a laptop, and every rule that reads a token follows
+     without being restyled. */
+  :root { --text-micro: 11px; --text-fine: 12px; --text-small: 13px; --text-body: 15px; }
+  .salon-status, .salon-distance { min-height: 24px; padding: 0 10px; font-size: var(--text-fine); }
+  .salon-type { font-size: 10px; }
+  .salon-address { font-size: 12px; }
+  .salon-card .salon-hours-copy, .card-book-button { font-size: 11.5px; }
+  .booking-tabs button { min-height: 36px; padding: 0 13px; }
+  .booking-label { font-size: 9px; }
+  .booking-title-row p { font-size: 12px; }
+  .booking-details { font-size: 11px; }
+  .booking-mode-switch button { min-height: 44px; }
+  .page-header-leading h1 { font-size: clamp(25px, 1.9vw, 30px); }
+}
+
+/* A 320–360px phone: the tab bar, the filter chips and the switch all shrink a
+   notch rather than clip. Nothing here removes a feature — only the padding
+   that a thumb does not need. */
+@media (max-width: 380px) {
+  .mobile-nav { padding: 7px 4px 6px; }
+  .mobile-nav button { gap: 4px; padding: 2px 1px; font-size: 9px; }
+  .mobile-nav button > svg:first-child { width: 17px; height: 17px; padding: 6px; }
+  .booking-tabs button { padding: 0 9px; font-size: 10px; }
+  .booking-mode-switch button { font-size: 11px; }
 }
