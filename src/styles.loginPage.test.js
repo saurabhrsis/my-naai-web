@@ -54,3 +54,48 @@ describe('login page — the card and its header', () => {
     expect(small).toContain('.auth-form-wrap { padding: 16px; border-radius: 22px; }');
   });
 });
+
+// "make Customer and Salon partner button circular like My booking and booking
+// request tabs in customer side". The switch used to be a grey panel with a
+// solid gold rectangle in it — a different shape and a different weight of
+// gold from the two tab pills the customer already knows. It is now the same
+// control as `.booking-mode-switch`: two equal 999px pills, the chosen one lit
+// with a gold hairline and gold wash.
+describe('login page — the role pills', () => {
+  it('is a bare row of two equal pills, not a filled panel', () => {
+    const wrap = rule('.role-switch');
+    expect(wrap).toContain('display: flex');
+    expect(wrap).toContain('gap: 8px');
+    expect(wrap).not.toContain('background: var(--panel)');
+    expect(wrap).toContain('background: transparent');
+    expect(wrap).toContain('border: 0');
+  });
+
+  it('makes each role button a circular pill that splits the row evenly', () => {
+    const button = rule('.role-switch button');
+    expect(button).toContain('border-radius: 999px');
+    expect(button).toContain('flex: 1 1 0');
+    expect(button).toContain('min-height: 44px');
+    expect(button).toContain('border: 1px solid var(--line)');
+    expect(button).toContain('color: var(--muted)');
+    // Long labels wrap inside the pill rather than being clipped.
+    expect(button).toContain('white-space: normal');
+  });
+
+  it('lights the chosen pill the same way the customer tabs do', () => {
+    const active = rule('.role-switch button.active');
+    expect(active).toContain('border-color: rgba(241, 185, 108, .55)');
+    expect(active).toContain('color: var(--gold)');
+    expect(active).toContain('background: var(--gold-wash)');
+    expect(active).toContain('font-weight: 600');
+    // The old look filled the pill solid gold with black text.
+    expect(active).not.toContain('background: var(--gold)');
+    expect(active).not.toContain('color: #111');
+  });
+
+  it('tightens the pills rather than wraps a word on a narrow phone', () => {
+    expect(css).toContain('@media (max-width: 420px)');
+    expect(css).toContain('.role-switch button { gap: 5px; padding: 7px 9px; font-size: 11.5px; }');
+    expect(css).toContain('.role-switch button svg { width: 14px; height: 14px; }');
+  });
+});

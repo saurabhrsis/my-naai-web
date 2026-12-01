@@ -319,9 +319,22 @@ img { display: block; max-width: 100%; }
 .auth-form-wrap h1 { margin: 12px 0 9px; font-size: clamp(27px, 7.4vw, 38px); line-height: 1.05; letter-spacing: -.05em; }
 .registration-card h1 { margin: 13px 0 9px; font-size: clamp(29px, 8vw, 43px); line-height: 1.03; letter-spacing: -.05em; }
 .auth-subtitle { max-width: 370px; margin: 0 0 26px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 23px; padding: 5px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
-.role-switch button { min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; }
-.role-switch button.active { color: #111; background: var(--gold); }
+/* The Customer / Salon partner switch is the same control as the My bookings
+   and Booking requests tabs on the customer side: two equal circular-border
+   pills, the chosen one lit in gold and nothing behind them. It used to be a
+   grey panel with a solid gold block inside, which read as a different control
+   from a different app sitting in the middle of the login card. */
+.role-switch { display: flex; gap: 8px; margin: 0 0 20px; padding: 0; border: 0; background: transparent; }
+.role-switch button { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: transparent; font-size: var(--text-small); font-weight: 400; line-height: 1.3; text-align: center; white-space: normal; transition: border-color .15s, color .15s, background .15s; }
+.role-switch button:hover { border-color: rgba(255, 255, 255, .22); color: var(--white); }
+.role-switch button.active { border-color: rgba(241, 185, 108, .55); color: var(--gold); background: var(--gold-wash); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(241, 185, 108, .12); }
+.role-switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* Two long labels inside one narrow card (320-420px): the pills give back a
+   little padding and a step of type instead of wrapping a word. */
+@media (max-width: 420px) {
+  .role-switch button { gap: 5px; padding: 7px 9px; font-size: 11.5px; }
+  .role-switch button svg { width: 14px; height: 14px; }
+}
 .phone-input { min-height: 48px; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .phone-input:focus-within { border-color: var(--gold); }
 .phone-input span { padding: 0 13px; color: var(--gold); font-weight: 600; font-size: 13px; border-right: 1px solid var(--line); }
@@ -2856,6 +2869,9 @@ img.image-fallback-tile {
 
 /* "Show more" for a server-paginated catalog. */
 .shop-load-more { display: flex; justify-content: center; margin: 18px 0 4px; }
+/* The infinite-scroll tripwire: one pixel of nothing under the grid. It has to
+   be a real box (not `display: none`) for IntersectionObserver to see it. */
+.shop-load-sentinel { height: 1px; width: 100%; }
 .shop-header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; justify-content: flex-end; }
 /* The cart / orders shortcuts share the heading's line and are centred with
    it at every width — the generic phone header rule aligns to flex-start (for
