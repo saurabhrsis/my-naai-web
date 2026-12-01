@@ -173,6 +173,109 @@ describe('coming back to the services list', () => {
   });
 });
 
+// "In the booking request flow, in the service list, add an option to search —
+// we have a lot of services." The list is filtered in place: ticks live outside
+// the filtered list, so a service that a search hides stays chosen.
+describe('searching the services', () => {
+  const bigSalon = () => ({
+    ...makeSalon(),
+    services: [
+      { serviceId: 'q1', name: 'Haircut', price: 300, durationMinutes: 30 },
+      { serviceId: 'q2', name: 'Beard trim', price: 150, durationMinutes: 15 },
+      { serviceId: 'q3', name: 'Hair spa (Loreal/Matrix)', price: 900, durationMinutes: 45, description: 'Deep conditioning ritual' },
+      { serviceId: 'q4', name: 'Global hair colour', price: 2400, durationMinutes: 90, description: 'Ammonia-free' },
+      { serviceId: 'q5', name: 'Facial clean-up', price: 700, durationMinutes: 40 },
+    ],
+  });
+  const type = async (input, value) => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    await act(async () => { setter.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })); });
+    await flush();
+  };
+  const cards = container => Array.from(container.querySelectorAll('.select-service-card')).map(node => node.textContent.replace(/\s+/g, ' '));
+
+  it('offers a search box on the service list and narrows it as you type', async () => {
+    const salon = bigSalon();
+    const { container } = await render(<ServicesScreen params={{ salon, salonId: salon.salonId }} navigate={vi.fn()} notify={vi.fn()} />);
+    const input = container.querySelector('.service-search input');
+    expect(input).not.toBeNull();
+    expect(input.getAttribute('aria-label')).toBe('Search services');
+    expect(cards(container)).toHaveLength(5);
+
+    await type(input, 'spa');
+    expect(cards(container)).toHaveLength(1);
+    expect(cards(container)[0]).toContain('Hair spa');
+    expect(container.querySelector('.service-search-meta').textContent).toContain('1 of 5 services');
+  });
+
+  it('matches the description and every word of a longer query', async () => {
+    const salon = bigSalon();
+    const { container } = await render(<ServicesScreen params={{ salon, salonId: salon.salonId }} navigate={vi.fn()} notify={vi.fn()} />);
+    const input = container.querySelector('.service-search input');
+
+    // The word is nowhere in the name — only in the description.
+    await type(input, 'conditioning');
+    expect(cards(container).map(text => text.slice(0, 20))).toEqual([expect.stringContaining('Hair spa')]);
+
+    // Two words, both must land (one in the name, one in the description).
+    await type(input, 'hair spa');
+    expect(cards(container)).toHaveLength(1);
+
+    // A looser word finds more: "Haircut", "Hair spa" and "Global hair colour".
+    await type(input, 'hair');
+    expect(cards(container)).toHaveLength(3);
+  });
+
+  it('keeps a ticked service ticked while the list narrows around it', async () => {
+    const salon = bigSalon();
+    const navigate = vi.fn();
+    const { container } = await render(<ServicesScreen params={{ salon, salonId: salon.salonId }} navigate={navigate} notify={vi.fn()} />);
+    await act(async () => { byText('Haircut', container).click(); });
+    await flush();
+    expect(container.textContent).toContain('1 selected');
+
+    // "Haircut" does not match "spa", so its card leaves the screen — the
+    // selection (and the running total) must not.
+    await type(container.querySelector('.service-search input'), 'spa');
+    expect(cards(container)).toHaveLength(1);
+    expect(container.textContent).toContain('1 selected · ₹ 300');
+
+    // …and it is still in the hand-over: a hidden tick is still a tick.
+    await act(async () => { byText('Choose a time', container).click(); });
+    expect(navigate.mock.calls.at(-1)[0]).toBe('schedule');
+    expect(navigate.mock.calls.at(-1)[1].selectedServices.map(item => item.serviceId)).toEqual(['q1']);
+  });
+
+  it('says so when nothing matches, and puts the whole list back', async () => {
+    const salon = bigSalon();
+    const { container } = await render(<ServicesScreen params={{ salon, salonId: salon.salonId }} navigate={vi.fn()} notify={vi.fn()} />);
+    const input = container.querySelector('.service-search input');
+
+    await type(input, 'zzz');
+    expect(cards(container)).toHaveLength(0);
+    expect(container.textContent).toContain('No service matches');
+    expect(container.textContent).toContain('zzz');
+
+    await act(async () => { byText('Clear search', container).click(); });
+    await flush();
+    expect(input.value).toBe('');
+    expect(cards(container)).toHaveLength(5);
+    // …and the count line goes away with the query.
+    expect(container.querySelector('.service-search-meta')).toBeNull();
+  });
+
+  it('clears the query from the × in the field', async () => {
+    const salon = bigSalon();
+    const { container } = await render(<ServicesScreen params={{ salon, salonId: salon.salonId }} navigate={vi.fn()} notify={vi.fn()} />);
+    await type(container.querySelector('.service-search input'), 'beard');
+    expect(cards(container)).toHaveLength(1);
+
+    await act(async () => { container.querySelector('.service-search button[aria-label="Clear service search"]').click(); });
+    await flush();
+    expect(cards(container)).toHaveLength(5);
+  });
+});
+
 describe('the schedule opened from a URL', () => {
   it('resolves the chosen services from their ids, with the salon’s own names and prices', async () => {
     const salon = makeSalon();
