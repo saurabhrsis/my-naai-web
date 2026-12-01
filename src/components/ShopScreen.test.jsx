@@ -323,6 +323,77 @@ describe('ShopScreen', () => {
     expect(layer?.body).toMatch(/filter:\s*blur\(/);
   });
 
+  // "Redesign the product card — our users are on mobile." Two per row IS the
+  // shop on a phone, so the card is a fixed column of reserved rows: square
+  // photo, two name lines, one brand line, one price line, one ADD. Nothing the
+  // API sends can move a row, so a pair of cards always bottoms out level.
+  it('reserves all five rows of the phone card', () => {
+    const phone = selector => shopCssRules().filter(rule => rule.context.includes('max-width: 639px') && rule.selector === selector).pop();
+    const expectPhone = (selector, pattern) => {
+      const rule = phone(selector);
+      expect(rule, selector).toBeTruthy();
+      expect(rule.body, selector).toMatch(pattern);
+    };
+
+    // The grid's rows share one height, and every card fills its row.
+    expectPhone('.shop-grid', /grid-auto-rows:\s*1fr/);
+    expectPhone('.shop-card', /height:\s*100%/);
+    expectPhone('.shop-card-media', /aspect-ratio:\s*1\s*\/\s*1/);
+    expectPhone('.shop-card-body h3', /min-height:\s*2\.6em/);
+    expectPhone('.shop-card-body h3', /font-size:\s*13px/);
+    // A long MRP ellipsises instead of wrapping the price onto a second line.
+    expectPhone('.shop-card-price-row', /flex-wrap:\s*nowrap/);
+    expectPhone('.shop-card-price-row', /min-height:\s*22px/);
+    expectPhone('.shop-card-price-row s', /text-overflow:\s*ellipsis/);
+    // One full-width 34px action, whatever it holds.
+    expectPhone('.shop-card-action > .shop-add-button', /min-height:\s*34px/);
+    expectPhone('.shop-card-action > .shop-stepper', /min-height:\s*34px/);
+    // A thumb presses the card in; the whole card is the target.
+    expectPhone('.shop-card:active', /scale\(\.985\)/);
+  });
+
+  it('opens the product from anywhere on the card, except from its controls', async () => {
+    const onOpen = vi.fn();
+    const onAdd = vi.fn();
+    const { container } = await render(
+      <ShopProductCard
+        product={{ id: 'p1', name: 'Beard Oil', image: 'oil.jpg', price: 199, mrp: 249, category: 'beard', rating: 4.5, available: true }}
+        qty={0}
+        onAdd={onAdd}
+        onSetQty={vi.fn()}
+        onOpen={onOpen}
+      />
+    );
+    const body = container.querySelector('.shop-card-body');
+
+    await act(async () => { body.click(); });
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    // The name opens it once, not twice: it has no handler of its own.
+    await act(async () => { container.querySelector('.shop-card h3').click(); });
+    expect(onOpen).toHaveBeenCalledTimes(2);
+
+    // ADD is a control inside the card: it adds, and never also navigates.
+    await act(async () => { container.querySelector('.shop-add-button').click(); });
+    expect(onAdd).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledTimes(2);
+  });
+
+  it('quiets a sold-out photo without fading the name, price or control', async () => {
+    const rules = shopCssRules();
+    // The card itself is no longer faded — only the picture, so the copy keeps
+    // full contrast and the "Out of stock" pill explains it.
+    expect(rules.some(rule => rule.selector === '.shop-card.out-of-stock' && /opacity/.test(rule.body))).toBe(false);
+    const image = rules.find(rule => rule.selector === '.shop-card.out-of-stock .shop-card-image');
+    expect(image?.body).toMatch(/opacity:\s*\.5/);
+
+    // The pill is centred on the photo, where the rating pill (bottom-right)
+    // cannot land on top of it.
+    const veil = rules.find(rule => rule.selector === '.shop-stock-veil');
+    expect(veil?.body).toMatch(/inset:\s*50% auto auto 50%/);
+    expect(veil?.body).toMatch(/translate\(-50%,\s*-50%\)/);
+  });
+
   it('loads every catalog page, not just the first 20 products', async () => {
     const pageOne = [{ productId: 'p1', productName: 'Page One Oil', price: 100, isAvailable: true }];
     const pageTwo = [{ productId: 'p2', productName: 'Page Two Wax', price: 200, isAvailable: true }];

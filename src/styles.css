@@ -2687,7 +2687,6 @@ img.image-fallback-tile {
 
 .shop-card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; transition: transform .2s ease, border-color .2s, box-shadow .2s; }
 .shop-card:hover { transform: translateY(-3px); border-color: rgba(46, 204, 113, .42); box-shadow: 0 18px 36px rgba(0, 0, 0, .42); }
-.shop-card.out-of-stock { opacity: .6; }
 /* The photo box is a touch shorter than square (0.88 × its width). At the
    4–5 column widths a full square made the card ~40px taller than the name,
    price and ADD underneath actually need, so a row of four filled the
@@ -2723,7 +2722,16 @@ img.image-fallback-tile {
 .shop-off-badge.inline { position: static; display: inline-block; margin-left: 0; vertical-align: middle; }
 .shop-card-rating { position: absolute; z-index: 2; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 8px; background: rgba(11, 11, 11, .66); color: #eafff2; font-size: 10px; font-weight: 600; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .shop-card-rating svg { color: var(--shop-yellow); fill: var(--shop-yellow); }
-.shop-stock-veil { position: absolute; inset: auto 8px 8px; padding: 4px 9px; border-radius: 9px; background: rgba(10, 10, 10, .84); color: var(--muted-light); font-size: 10px; font-weight: 600; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* A sold-out product used to fade the WHOLE card to 60% — the name, the price
+   and the ADD chip were as faint as the photo, which read as a broken card
+   rather than as "sold out". Only the picture goes quiet now; the copy stays at
+   full contrast, and the "Out of stock" pill says why. */
+.shop-card.out-of-stock .shop-card-image { opacity: .5; filter: saturate(.35); }
+.shop-card.out-of-stock .shop-card-backdrop { opacity: .5; }
+/* Centred on the photo, not parked along its bottom edge: the bottom-right
+   corner belongs to the rating pill, and the two used to land on top of each
+   other on any sold-out product that had a rating. */
+.shop-stock-veil { position: absolute; z-index: 2; inset: 50% auto auto 50%; transform: translate(-50%, -50%); padding: 5px 11px; border-radius: 999px; background: rgba(10, 10, 10, .86); color: var(--muted-light); font-size: 10px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 18px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .shop-card-body { display: flex; flex-direction: column; gap: 3px; flex: 1; padding: 10px 11px 11px; }
 .shop-card-body h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--white); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
 .shop-card-body h3:hover { color: var(--shop-green-soft); }
@@ -2794,51 +2802,67 @@ img.image-fallback-tile {
   .shop-select-shell select { height: 38px; padding: 0 19px 0 9px; font-size: 10.5px; }
   .shop-select-caret { right: 6px; }
 
-  .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  /* Card media is square on a phone now, so the loading placeholder is
-     ~17px taller too — otherwise the grid jumps when the photos arrive. */
-  .skeleton-card.shop-skeleton { min-height: 240px; }
+  .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; grid-auto-rows: 1fr; }
+  .skeleton-card.shop-skeleton { min-height: 268px; }
 
-  .shop-card { flex-direction: column; border-radius: 14px; }
-  .shop-card:hover { transform: none; box-shadow: none; }
+  /* ── The product card, on a phone ────────────────────────────────────────
+     Two per row IS the shop on a phone, so the card is a fixed column of
+     reserved rows rather than whatever the data happens to fill:
+
+       photo   square (an uploaded product shot is square — no bands)
+       name    2 lines @ 13/1.3, weight 600  ≈ 34px
+       brand   one 9px uppercase line        ≈ 12px
+       price   one 22px line, MRP ellipsised
+       action  a 34px full-width ADD / stepper
+       padding 9 + 10, gaps 3 / 7 / 8
+
+     Every row is reserved, so a row of two cards bottoms out level whether the
+     product is called "Wax" or "Keratin Repair Shampoo For Coloured Hair", and
+     whether or not it carries an MRP. */
+  .shop-card { height: 100%; border-radius: 15px; border-color: rgba(255, 255, 255, .075); transition: transform .12s ease; -webkit-tap-highlight-color: transparent; }
+  .shop-card:hover { transform: none; }
+  /* A thumb has no hover: the card presses in a hair under the finger, which
+     is also the cue that the whole card opens the product. */
+  .shop-card:active { transform: scale(.985); }
 
   /* Square on a phone. The catalog's uploads are square product shots, and a
      25:22 frame left a band on each side of every one of them; 1:1 shows the
      photo at full width with no band at all (and a portrait upload loses less
-     to the matte). Cards grow ~13px, which the two-up grid absorbs. */
+     to the matte). The photo is still `contain`ed, so nothing is ever cut. */
   .shop-card-media { width: 100%; flex: none; aspect-ratio: 1 / 1; }
-  .shop-card-image { padding: 6px; }
-
-  /* Details hero: square on a phone so a square product shot fills the width
-     instead of sitting in a wide letterbox. The photo is still `contain`ed, so
-     an odd aspect ratio is shown whole. */
-  .shop-detail-hero { aspect-ratio: 1 / 1; max-height: none; }
-  .shop-detail-hero-image { padding: 8px; }
-
-  /* At 320px each card is only ~143px wide, so the name, price and rating
-     each get one step down in type to stay on their own rows. */
-  .shop-card-body { gap: 3px; padding: 8px 9px 9px; }
-  .shop-card-body h3 { font-size: 12.5px; line-height: 1.3; min-height: 2.6em; }
-  .shop-card-salon { font-size: 8.5px; letter-spacing: .05em; }
-  .shop-card-price-row { padding-top: 5px; gap: 3px 5px; }
-  .shop-card-price-row strong { font-size: 13.5px; }
-  .shop-card-price-row s { font-size: 10px; }
-  .shop-rating { padding: 2px 5px; font-size: 9px; }
-  .shop-rating svg { width: 9px; height: 9px; }
-  .shop-off-badge { top: 6px; left: 6px; padding: 2.5px 6px; font-size: 9px; }
-  .shop-card-rating { right: 6px; bottom: 6px; padding: 2px 5px; font-size: 9px; }
+  .shop-card-image { padding: 8px; }
+  .shop-off-badge { top: 7px; left: 7px; display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 7px; font-size: 9.5px; letter-spacing: .01em; }
+  .shop-card-rating { right: 7px; bottom: 7px; display: inline-flex; align-items: center; gap: 2px; min-height: 20px; padding: 0 6px; border-radius: 7px; font-size: 9.5px; }
   .shop-card-rating svg { width: 9px; height: 9px; }
+  /* Centred on the photo and clear of the rating pill in the corner. */
+  .shop-stock-veil { padding: 5px 10px; font-size: 9.5px; }
+
+  .shop-card-body { gap: 0; padding: 9px 10px 10px; }
+  .shop-card-body h3 { font-size: 13px; line-height: 1.3; min-height: 2.6em; letter-spacing: -.005em; }
+  .shop-card-salon { margin-top: 3px; font-size: 9px; letter-spacing: .05em; }
+  /* Price and MRP never wrap onto a second line: a long MRP ellipsises, so the
+     action row below can never move. */
+  .shop-card-price-row { flex-wrap: nowrap; min-height: 22px; padding-top: 7px; gap: 5px; }
+  .shop-card-price-row strong { font-size: 15px; letter-spacing: -.01em; }
+  .shop-card-price-row s { min-width: 0; overflow: hidden; font-size: 10px; text-overflow: ellipsis; }
 
   /* Full-width ADD / stepper: at 320px a fixed 104px stepper plus its own
      padding overflowed the card body and pushed the plus button out. */
-  .shop-card-action { padding-top: 7px; }
+  .shop-card-action { margin-top: 0; padding-top: 8px; }
   .shop-card-action > .shop-add-button,
   .shop-card-action > .shop-stepper,
   .shop-card-action > .shop-stock-chip { flex: 1; }
-  .shop-card-action > .shop-add-button { min-width: 0; min-height: 32px; padding: 0 10px; font-size: 11.5px; letter-spacing: .08em; }
-  .shop-card-action > .shop-stepper { width: 100%; min-height: 32px; }
-  .shop-card-action > .shop-stepper button { flex: 0 0 30px; }
-  .shop-card-action > .shop-stock-chip { padding: 6px 8px; font-size: 10px; text-align: center; }
+  /* A filled green ADD (the details page keeps its outline): at arm's length on
+     a phone the button has to be the loudest thing in the card after the photo,
+     and it is the only control a shopper presses repeatedly. */
+  .shop-card-action > .shop-add-button { position: relative; min-width: 0; min-height: 34px; padding: 0 10px; border-width: 1px; border-radius: 11px; color: #06170d; background: linear-gradient(180deg, var(--shop-green-soft), var(--shop-green)); border-color: rgba(53, 217, 117, .55); font-size: 12px; font-weight: 600; letter-spacing: .09em; box-shadow: 0 10px 18px -12px rgba(35, 180, 92, .95); }
+  .shop-card-action > .shop-add-button:active { transform: scale(.97); }
+  /* A 34px pill is right for the card, a thumb wants 44px: the hit area grows
+     five pixels past the pill on each side without moving a single row. */
+  .shop-card-action > .shop-add-button::after { content: ''; position: absolute; inset: -5px 0; }
+  .shop-card-action > .shop-stepper { width: 100%; min-height: 34px; border-width: 1px; border-radius: 11px; }
+  .shop-card-action > .shop-stepper button { flex: 0 0 32px; }
+  .shop-card-action > .shop-stock-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 8px; border-style: solid; border-radius: 11px; font-size: 10px; text-align: center; }
 }
 
 /* Two columns at 320–380px leaves a ~120px text column. One more type step
@@ -2846,9 +2870,16 @@ img.image-fallback-tile {
    image's "% off" badge already carries the discount, so the inline copy is
    dropped rather than wrapping the rating onto a third line. */
 @media (max-width: 380px) {
-  .shop-card-body { padding: 7px 8px 8px; }
-  .shop-card-body h3 { font-size: 12px; }
-  .shop-card-price-row strong { font-size: 13px; }
+  /* One more step down on a 320px screen — the same five rows, a touch
+     tighter, so the two cards still fit the fold. */
+  .shop-card-body { padding: 8px 9px 9px; }
+  .shop-card-body h3 { font-size: 12.5px; min-height: 2.6em; }
+  .shop-card-price-row strong { font-size: 14px; }
+  .shop-card-salon { font-size: 8.5px; }
+  .shop-off-badge { top: 6px; left: 6px; padding: 0 6px; font-size: 9px; }
+  .shop-card-rating { right: 6px; bottom: 6px; padding: 0 5px; font-size: 9px; }
+  .shop-card-action > .shop-add-button { font-size: 11.5px; letter-spacing: .07em; }
+  .shop-card-action > .shop-stepper button { flex: 0 0 30px; }
   /* Three 30%-wide selects on one line: the caret keeps its gutter and the
      label gets the rest of the width instead of clipping. */
   .shop-select-shell select { height: 36px; padding: 0 17px 0 8px; font-size: 10px; }

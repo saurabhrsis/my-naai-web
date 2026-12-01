@@ -100,8 +100,15 @@ export function ShopQuantityControl({ qty, onAdd, onSet, disabled = false, small
 export function ShopProductCard({ product, qty, onAdd, onSetQty, onOpen }) {
   const off = discountPercent(product);
   const imageUrl = getFileUrl(product.image);
+  // The picture and the name open the product; so does the card itself, except
+  // for the taps that land on a real control (ADD, the stepper, the photo
+  // button). On a phone the body's padding is the largest target on the card.
+  const openFromCard = event => {
+    if (event.target.closest('button')) return;
+    onOpen?.(product);
+  };
   return (
-    <article className={cx('shop-card', !product.available && 'out-of-stock')}>
+    <article className={cx('shop-card', !product.available && 'out-of-stock')} onClick={openFromCard}>
       <button type="button" className="shop-card-media" onClick={() => onOpen?.(product)} aria-label={`View ${product.name}`}>
         {/* The photo is shown whole, so an upload that is not the frame's ratio
             leaves a band on two sides. That band used to be the card's black
@@ -120,7 +127,10 @@ export function ShopProductCard({ product, qty, onAdd, onSetQty, onOpen }) {
         {!product.available && <span className="shop-stock-veil">Out of stock</span>}
       </button>
       <div className="shop-card-body">
-        <h3 onClick={() => onOpen?.(product)}>{product.name}</h3>
+        {/* The name is a target like the rest of the card: the article's own
+            handler opens the product, so the title needs no handler of its own
+            (which would have fired twice). */}
+        <h3 title={product.name}>{product.name}</h3>
         <p className="shop-card-salon">{categoryLabel(product.category)}{product.salonName ? ` · ${product.salonName}` : ''}</p>
         <div className="shop-card-price-row">
           <strong>{formatCurrency(product.price)}</strong>
