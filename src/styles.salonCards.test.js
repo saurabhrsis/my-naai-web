@@ -90,3 +90,29 @@ describe('open/closed and distance live under the name, not over the photo', () 
     expect(phone).toMatch(/\.salon-status, \.salon-distance, \.salon-kind \{[^}]*min-height: 20px[^}]*font-size: 9\.5px/);
   });
 });
+
+// "Salon type in the card is cutting, hiding; km is not showing on the card."
+// The type used to be an uppercase line above the name, which the phone card
+// had no room for, so it was hidden there. It is a chip on the photo now, and a
+// card that cannot work out a distance offers the one tap that produces one.
+describe('the salon type and the distance a phone card can show', () => {
+  it('keeps the uppercase line on wide screens and moves the type onto the photo', () => {
+    // Hidden by default: the desktop card already reads "MALE SALON" above the
+    // name, so the chip would say it twice.
+    expect(body('.salon-type-badge')).toContain('display: none');
+    const phone = css.slice(css.indexOf('min-height: 144px'));
+    expect(phone).toMatch(/\.salon-type-badge \{[^}]*position: absolute[^}]*top: 8px; left: 8px/);
+    // Above the photo (z-index 1) and under nothing it needs to be read past.
+    expect(phone).toMatch(/\.salon-type-badge \{[^}]*z-index: 2/);
+  });
+
+  it('offers a locate chip in place of a distance it does not have', () => {
+    const chip = body('.salon-locate');
+    expect(chip).toContain('border-radius: 999px');
+    expect(chip).toContain('color: var(--gold)');
+    expect(chip).toContain('white-space: nowrap');
+    // Same row height as the pills beside it, so the meta row never shifts.
+    expect(css.indexOf('min-height: 144px')).toBeGreaterThan(-1);
+    expect(css.slice(css.indexOf('min-height: 144px'))).toMatch(/\.salon-locate \{[^}]*min-height: 20px/);
+  });
+});

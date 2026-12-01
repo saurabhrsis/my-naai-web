@@ -182,14 +182,26 @@ describe('distance and status', () => {
     }
   });
 
-  it('names who the salon is for when no distance is published', async () => {
+  it('offers location where a distance cannot be worked out yet', async () => {
     await mount();
 
     const node = card('no-distance');
-    // No distance pill, but the row is not left half empty either.
+    // No kilometre figure to print — so the row carries the one-tap fix that
+    // turns every card in the list into one, never a blank half-row.
     expect(node.querySelector('.salon-distance')).toBeNull();
     expect(node.querySelector('.salon-status').textContent).toBe('Open now');
-    expect(node.querySelector('.salon-kind').textContent).toBe('Unisex salon');
+    expect(node.querySelector('.salon-locate').textContent).toBe('Near me');
+    expect(node.querySelector('.salon-locate').getAttribute('aria-label')).toBe('Use my location to see the distance');
+  });
+
+  it('puts the salon type on the photo, where the phone card can afford it', async () => {
+    await mount();
+
+    for (const salon of SALONS) {
+      // "MEN" / "WOMEN" / "UNISEX" — the chip the phone card shows in place of
+      // the uppercase line it has no room for.
+      expect(card(salon.salonId).querySelector('.salon-type-badge').textContent, salon.salonId).toBe('UNISEX');
+    }
   });
 
   it('disables the button on a closed salon, and says why', async () => {
