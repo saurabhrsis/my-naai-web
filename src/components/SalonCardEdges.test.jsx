@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import React from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -47,7 +48,17 @@ const SALONS = [
   },
   { ...SALON_SHAPE, salonId: 'closed', salonName: 'Closed For The Day', isOpen: false },
   { ...SALON_SHAPE, salonId: 'no-distance', salonName: 'No Distance', distance: 0 },
+  {
+    ...SALON_SHAPE,
+    salonId: 'broken-photo',
+    salonName: 'Broken Photo Salon',
+    imageUrl: 'https://cdn.example.invalid/broken.jpg',
+  },
 ];
+
+// The client's own salon interior, shipped with the app. Every place a salon
+// photo can be missing points here.
+const DEFAULT_SALON_PHOTO = '/assets/brand/default-salon.jpg';
 
 let container;
 let root;
@@ -159,12 +170,26 @@ describe('distance and status', () => {
     expect(card('long-address').querySelector('.salon-distance-copy').textContent).toBe('< 0.1 km');
   });
 
-  it('drops the distance pill (and keeps the status) when there is no distance', async () => {
+  it('always reads in km, however far away the salon is', async () => {
+    await mount();
+
+    for (const salon of SALONS) {
+      if (!salon.distance) continue;
+      const copy = card(salon.salonId).querySelector('.salon-distance-copy').textContent;
+      // One compact label: "12.4 km", "0.4 km", "< 0.1 km" — never a bare
+      // number and never metres.
+      expect(copy, salon.salonId).toMatch(/^(< 0\.1|\d+(\.\d)?) km$/);
+    }
+  });
+
+  it('names who the salon is for when no distance is published', async () => {
     await mount();
 
     const node = card('no-distance');
+    // No distance pill, but the row is not left half empty either.
     expect(node.querySelector('.salon-distance')).toBeNull();
     expect(node.querySelector('.salon-status').textContent).toBe('Open now');
+    expect(node.querySelector('.salon-kind').textContent).toBe('Unisex salon');
   });
 
   it('disables the button on a closed salon, and says why', async () => {
@@ -178,6 +203,32 @@ describe('distance and status', () => {
     expect(cta.textContent).toBe('Closed');
     // The open ones are still bookable.
     expect(card('long-name').querySelector('.card-book-button').disabled).toBe(false);
+  });
+});
+
+describe('the client’s default salon photo', () => {
+  it('ships as a real file, so no card can render a broken frame', () => {
+    expect(existsSync(`${process.cwd()}/public${DEFAULT_SALON_PHOTO}`)).toBe(true);
+  });
+
+  it('fills the photo frame of a salon that has not uploaded one', async () => {
+    await mount();
+
+    const image = card('short-name').querySelector('img.salon-card-image');
+    expect(image.getAttribute('src')).toBe(DEFAULT_SALON_PHOTO);
+    // A photograph fills its frame: it is not letterboxed like the old monogram.
+    expect(image.className).not.toContain('image-fallback-tile');
+  });
+
+  it('replaces a photo that fails to load instead of leaving the frame blank', async () => {
+    await mount();
+
+    const image = card('broken-photo').querySelector('img.salon-card-image');
+    expect(image.getAttribute('src')).toBe('https://cdn.example.invalid/broken.jpg');
+    await act(async () => { image.dispatchEvent(new Event('error')); });
+    await flush();
+
+    expect(card('broken-photo').querySelector('img.salon-card-image').getAttribute('src')).toBe(DEFAULT_SALON_PHOTO);
   });
 });
 

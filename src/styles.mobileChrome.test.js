@@ -25,7 +25,7 @@ const body = selector => {
 const root = css.slice(css.indexOf(':root'), css.indexOf(':root') + 2600);
 // The card's phone rules live in the app-feed block; later 639px blocks only
 // touch other screens, so slice from the one that introduces the 146px card.
-const phone = css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('height: 140px')));
+const phone = css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('min-height: 144px')));
 const bottomPinned = css.slice(css.search(/@media \(max-width: 1023px\) \{\s*\.app-shell:not/));
 const rule = selector => {
   const match = new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`, 'm').exec(css);
@@ -43,13 +43,16 @@ describe('a long salon name can never hide the card buttons', () => {
   });
 
   it('reserves room for every line inside the fixed phone card', () => {
-    // 9px padding top and bottom + a reserved two-line name (34) + an 18px pill
-    // row + a 13.5px address line + the 32px footer + three 3px gaps ≈ 107px,
-    // inside the 140px box: the footer can never land outside the card, and a
-    // one-word name cannot leave a hole in the middle of it.
-    const card = /\.salon-card \{[^}]*height: 140px[^}]*\}/.exec(phone);
+    // 10px padding top and bottom + a reserved two-line name (36) + a 20px pill
+    // row + a 15px address line + the 34px footer + three 4px gaps ≈ 137px,
+    // inside the 144px box: the footer can never land outside the card, and a
+    // one-word name cannot leave a hole in the middle of it. The box is a
+    // `min-height`, so a phone rendering larger text grows the card instead of
+    // clipping the button.
+    const card = /\.salon-card \{[^}]*min-height: 144px[^}]*\}/.exec(phone);
     expect(card).not.toBeNull();
-    expect(phone).toMatch(/\.card-book-button \{[^}]*min-height: 32px/);
+    expect(card[0]).not.toMatch(/[^-]height: 144px/);
+    expect(phone).toMatch(/\.card-book-button \{[^}]*min-height: 34px/);
     expect(phone).toMatch(/\.salon-card-footer \{ flex: none; margin-top: auto; \}/);
   });
 
@@ -57,13 +60,13 @@ describe('a long salon name can never hide the card buttons', () => {
     const title = /\.salon-card h3 \{[^}]*\}/.exec(phone);
     expect(title[0]).toContain('-webkit-line-clamp: 2');
     // Two lines are reserved, so short-name cards keep the same rhythm.
-    expect(title[0]).toContain('min-height: 2.44em');
+    expect(title[0]).toContain('min-height: 2.5em');
     expect(title[0]).toContain('word-break: break-word');
   });
 
   it('gives the phone Book now a filled gold pill, not a squeezed outline', () => {
     const cta = /\.card-book-button \{[^}]*\}/.exec(phone)[0];
-    expect(cta).toContain('min-height: 32px');
+    expect(cta).toContain('min-height: 34px');
     expect(cta).toContain('linear-gradient(180deg, var(--gold-soft), var(--gold))');
     expect(cta).toContain('border-radius: 999px');
   });
@@ -172,11 +175,12 @@ describe('tab names are whole at every width', () => {
   it('keeps the small print legible on a large screen, and inside the bar on a small one', () => {
     // The type-scale block is the last 1024px section in the file.
     const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
-    expect(desktopSource).toContain('.salon-status, .salon-distance { min-height: 24px;');
+    expect(desktopSource).toContain('.salon-status, .salon-distance, .salon-kind { min-height: 24px;');
     expect(desktopSource).toContain('.booking-tabs button { min-height: 36px;');
     expect(css).toContain('.mobile-nav { padding: 8px 6px 7px; }');
-    // …and the Male/Female filter stays beside the search box even here.
-    expect(css).toContain('.home-search-row .gender-toggle { padding: 2px; }');
+    // …and the Male/Female filter stays beside the search box even here, at the
+    // same height as the field.
+    expect(css).toContain('.home-search-row .gender-toggle { padding: 3px; }');
   });
 });
 
@@ -245,13 +249,49 @@ describe('page titles on a phone', () => {
 // while the lazy loader waited (now a sheen that the image covers), and a
 // one-word salon name left its slack in the middle of the body (now two lines
 // are reserved, so every card's rows line up).
+// "Searchbar and gender filter make properly for mobile devices — perfectly its
+// size and alignment." The two controls are one line: the field takes the
+// remaining width, the male/female switch keeps its own, and both are the same
+// 46px tall pill so neither sits on a different baseline.
+describe('the mobile search row is one 46px line', () => {
+  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('min-height: 144px')));
+
+  it('gives the field and the gender switch the same height and radius', () => {
+    const block = phoneBlock();
+    const field = /\.home-search-row \.search-field \{([^}]*)\}/.exec(block)[1];
+    const toggle = /\.home-search-row \.gender-toggle \{([^}]*)\}/.exec(block)[1];
+    expect(field).toContain('height: 46px');
+    expect(field).toContain('min-height: 46px');
+    expect(field).toContain('border-radius: 999px');
+    expect(field).toContain('min-width: 0');
+    expect(toggle).toContain('height: 46px');
+    expect(toggle).toContain('border-radius: 999px');
+    // The switch never shrinks, and never wraps onto a second line.
+    expect(toggle).toContain('flex: none');
+    expect(block).toMatch(/\.home-search-row \{[^}]*flex-wrap: nowrap[^}]*align-items: center/);
+  });
+
+  it('centres two equal icon buttons inside the switch', () => {
+    const button = /\.gender-toggle button \{([^}]*)\}/.exec(phoneBlock())[1];
+    expect(button).toContain('min-width: 40px');
+    // 3px padding × 2 + 2px gap + 38px button = the field's 46px.
+    expect(button).toContain('min-height: 38px');
+  });
+
+  it('keeps the search icon and placeholder inside the shorter field', () => {
+    const block = phoneBlock();
+    expect(block).toContain('.search-field input::placeholder { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; }');
+    expect(/\.home-search-row \.search-field \{([^}]*)\}/.exec(block)[1]).toContain('padding: 0 14px');
+  });
+});
+
 describe('every salon card fills its frame the same way', () => {
-  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('height: 140px')));
+  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('min-height: 144px')));
 
   it('reserves two name lines so short names do not leave a hole', () => {
     const block = phoneBlock();
     const title = /\.salon-card h3 \{([^}]*)\}/.exec(block);
-    expect(title[1]).toContain('min-height: 2.44em');
+    expect(title[1]).toContain('min-height: 2.5em');
     expect(title[1]).toContain('-webkit-line-clamp: 2');
   });
 
@@ -273,7 +313,7 @@ describe('every salon card fills its frame the same way', () => {
 // closed salon. Each of those rows is bounded below — none of them may push the
 // Book button out of the card.
 describe('the card bounds every value it prints', () => {
-  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('height: 140px')));
+  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('min-height: 144px')));
 
   it('wraps a name with no spaces instead of overflowing its line', () => {
     const title = /\.salon-card h3 \{([^}]*)\}/.exec(phoneBlock());
