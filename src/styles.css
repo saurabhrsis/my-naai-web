@@ -494,7 +494,10 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    "For you" button): one tap changes which salons the list shows. */
 .gender-toggle { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .gender-toggle-label { padding: 0 2px 0 9px; color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
-.gender-toggle button { min-height: 39px; padding: 0 13px; border-radius: 10px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 600; }
+.gender-toggle button { position: relative; min-width: 42px; min-height: 39px; display: inline-flex; align-items: center; justify-content: center; padding: 0 13px; border-radius: 10px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 600; }
+.gender-toggle button svg { flex: none; }
+/* One tap target, one mark: the hit area is the whole pill, not the glyph. */
+.gender-toggle button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .gender-toggle button.active { color: #111; background: var(--gold); box-shadow: 0 2px 10px rgba(241, 185, 108, .22); }
 .home-search-row { display: flex; align-items: stretch; gap: 8px; margin-bottom: 15px; }
 .search-field { min-width: 0; flex: 1; min-height: 48px; display: flex; align-items: center; gap: 9px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; color: #7e8887; background: var(--card); }
@@ -596,8 +599,11 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .salon-status .status-dot { width: 5px; height: 5px; }
 .salon-status.open .status-dot { box-shadow: 0 0 0 3px rgba(110, 209, 158, .14); }
 .salon-status.closed .status-dot { box-shadow: 0 0 0 3px rgba(242, 123, 116, .14); }
-.salon-distance { color: var(--muted-light); background: rgba(255, 255, 255, .045); }
-.salon-distance svg { color: var(--gold); }
+.salon-distance { max-width: 54%; color: var(--muted-light); background: rgba(255, 255, 255, .045); }
+.salon-distance svg { flex: none; color: var(--gold); }
+/* "12.4 km" and a long label both fit: the number ellipsises instead of pushing
+   the status pill out of the card. */
+.salon-distance-copy { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .salon-type { display: block; color: #8e9695; font-size: 9px; letter-spacing: .12em; font-weight: 600; }
 .salon-card h3 { overflow: hidden; margin: 5px 0 0; font-size: 16px; line-height: 1.15; letter-spacing: -.025em; text-overflow: ellipsis; white-space: nowrap; }
 .rating { display: inline-flex; align-items: center; gap: 3px; color: var(--gold); font-size: 11px; white-space: nowrap; }
@@ -3396,9 +3402,10 @@ img.image-fallback-tile {
      has its status row, address and button on the same line: the short-name
      cards used to look half empty because the slack landed in the middle of the
      body. */
-  .salon-card h3 { display: -webkit-box; overflow: hidden; min-height: 2.44em; margin: 0; font-size: 14px; line-height: 1.22; white-space: normal; word-break: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .salon-card h3 { display: -webkit-box; overflow: hidden; min-height: 2.44em; margin: 0; font-size: 14px; line-height: 1.22; white-space: normal; word-break: break-word; overflow-wrap: anywhere; hyphens: auto; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .salon-card-rating { display: inline-flex; align-items: center; flex: none; gap: 3px; color: var(--gold); font-size: 10.5px; font-weight: 600; }
-  .salon-address { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.35; }
+  .salon-address { min-width: 0; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.35; }
+  .salon-address span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
   .salon-address span { -webkit-line-clamp: 1; }
   .salon-address svg { color: var(--gold); }
   .salon-card-footer { flex: none; margin-top: auto; }

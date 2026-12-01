@@ -84,7 +84,10 @@ const waitFor = async (predicate, timeout = 2000) => {
 };
 
 const cardNames = () => Array.from(container.querySelectorAll('.salon-card h3')).map(node => node.textContent);
-const metaText = index => container.querySelectorAll('.salon-card-meta')[index].textContent.replace(/\s+/g, ' ').trim();
+// The status and the distance are separate pills (the gap is CSS, not a space
+// character), so they are read separately rather than glued into one string.
+const statusText = index => container.querySelectorAll('.salon-status')[index].textContent;
+const distanceText = index => container.querySelectorAll('.salon-distance-copy')[index].textContent;
 
 beforeEach(() => {
   localStorage.clear();
@@ -125,10 +128,12 @@ describe('phone home — the whole list', () => {
     await mount();
 
     // The distance is just the distance: "0.4 km", not "0.4 km away".
-    expect(metaText(0)).toBe('Open now 0.4 km');
-    expect(metaText(0)).not.toContain('away');
+    expect(statusText(0)).toBe('Open now');
+    expect(distanceText(0)).toBe('0.4 km');
+    expect(distanceText(0)).not.toContain('away');
     // A closed salon is red and read as closed, not as "open now".
-    expect(metaText(1)).toBe('Closed 1.2 km');
+    expect(statusText(1)).toBe('Closed');
+    expect(distanceText(1)).toBe('1.2 km');
     const statuses = Array.from(container.querySelectorAll('.salon-card .salon-status'));
     expect(statuses[0].classList.contains('open')).toBe(true);
     expect(statuses[1].classList.contains('closed')).toBe(true);
@@ -235,7 +240,8 @@ describe('open/closed is the salon\'s real status', () => {
     });
     await mount();
 
-    expect(metaText(0)).toBe('Open now 0.4 km');
+    expect(statusText(0)).toBe('Open now');
+    expect(distanceText(0)).toBe('0.4 km');
     const cta = container.querySelector('.card-book-button');
     expect(cta.disabled).toBe(false);
     expect(cta.textContent).toBe('Book now');
@@ -250,7 +256,8 @@ describe('open/closed is the salon\'s real status', () => {
     api.userSalonListPublic.mockResolvedValue({ status: 'SUCCESS', data: { salons: [onHoliday] } });
     await mount();
 
-    expect(metaText(0)).toBe('Closed 0.4 km');
+    expect(statusText(0)).toBe('Closed');
+    expect(distanceText(0)).toBe('0.4 km');
     const cta = container.querySelector('.card-book-button');
     expect(cta.disabled).toBe(true);
     expect(cta.textContent).toBe('Closed');
@@ -268,7 +275,8 @@ describe('open/closed is the salon\'s real status', () => {
     api.userSalonListPublic.mockResolvedValue({ status: 'SUCCESS', data: { salons: [onBreak] } });
     await mount();
 
-    expect(metaText(0)).toBe('On break 0.4 km');
+    expect(statusText(0)).toBe('On break');
+    expect(distanceText(0)).toBe('0.4 km');
     expect(container.querySelector('.card-book-button').disabled).toBe(true);
   });
 });
