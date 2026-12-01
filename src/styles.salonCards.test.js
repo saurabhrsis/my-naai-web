@@ -69,7 +69,7 @@ describe('salon cards are one size', () => {
 describe('open/closed and distance live under the name, not over the photo', () => {
   it('has a metadata row with a status pill and a distance pill', () => {
     expect(body('.salon-card-meta')).toContain('display: flex');
-    const pill = body('.salon-status, .salon-distance, .salon-kind');
+    const pill = body('.salon-status, .salon-distance');
     expect(pill).toContain('border-radius: 999px');
     expect(pill).toContain('inset 0 0 0 1px var(--line)');
   });
@@ -88,7 +88,7 @@ describe('open/closed and distance live under the name, not over the photo', () 
 
   it('shrinks the row on a phone so the fixed-height card still fits', () => {
     const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
-    expect(phone).toMatch(/\.salon-status, \.salon-distance, \.salon-kind \{[^}]*min-height: 20px[^}]*font-size: 9\.5px/);
+    expect(phone).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 20px[^}]*font-size: 9\.5px/);
   });
 });
 
@@ -107,13 +107,14 @@ describe('the salon type and the distance a phone card can show', () => {
     expect(phone).toMatch(/\.salon-type-badge \{[^}]*z-index: 2/);
   });
 
-  it('offers a locate chip in place of a distance it does not have', () => {
-    const chip = body('.salon-locate');
-    expect(chip).toContain('border-radius: 999px');
-    expect(chip).toContain('color: var(--gold)');
-    expect(chip).toContain('white-space: nowrap');
-    // Same row height as the pills beside it, so the meta row never shifts.
-    expect(css.indexOf('min-height: 144px')).toBeGreaterThan(-1);
-    expect(css.slice(css.indexOf('min-height: 144px'))).toMatch(/\.salon-locate \{[^}]*min-height: 20px/);
+  it('leaves the distance space empty instead of filling it', () => {
+    // "If location is not accessible then don't show anything in that space":
+    // no "Near me" chip and no salon-type stand-in — the meta row is the status
+    // pill and, when there is a figure, the km.
+    expect(css).not.toContain('.salon-locate');
+    expect(css).not.toContain('.salon-kind');
+    const pill = body('.salon-status, .salon-distance');
+    expect(pill).toContain('border-radius: 999px');
+    expect(body('.salon-distance')).toContain('max-width: 54%');
   });
 });

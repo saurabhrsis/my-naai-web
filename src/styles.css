@@ -588,7 +588,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    far away it was. As a row they read at every width: a green "Open now" (red
    "Closed"), and the distance with the gold pin that says what it is. */
 .salon-card-meta { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
-.salon-status, .salon-distance, .salon-kind {
+.salon-status, .salon-distance {
   display: inline-flex; align-items: center; gap: 5px;
   min-height: 21px; padding: 0 8px; border-radius: 999px;
   font-size: 9.5px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
@@ -604,14 +604,6 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 /* "12.4 km" and a long label both fit: the number ellipsises instead of pushing
    the status pill out of the card. */
 .salon-distance-copy { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* No distance published: the row carries who the salon is for instead of an
-   empty half. */
-.salon-kind { max-width: 54%; overflow: hidden; text-overflow: ellipsis; color: var(--muted); background: rgba(255, 255, 255, .035); }
-/* With no location there is no distance to print: the row offers the fix
-   instead of a blank half. Gold, because it is the one thing on the card a
-   customer can act on. */
-.salon-locate { display: inline-flex; align-items: center; gap: 4px; min-height: 21px; padding: 0 8px; border-radius: 999px; color: var(--gold); background: rgba(241, 185, 108, .1); box-shadow: inset 0 0 0 1px rgba(241, 185, 108, .28); font-size: 9.5px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
-.salon-locate:disabled { opacity: .6; cursor: progress; }
 .salon-type { display: block; color: #8e9695; font-size: 9px; letter-spacing: .12em; font-weight: 600; }
 /* The salon's type ("MEN" / "WOMEN" / "UNISEX") as a chip on the photo. It is
    hidden at desktop widths, where the same fact is already the uppercase line
@@ -3479,9 +3471,6 @@ img.image-fallback-tile {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
-  /* Capped like the distance pill: at 320px the status pill and this one share
-     a 144px row, and a long label must ellipsise rather than push it out. */
-  .salon-locate { min-height: 20px; max-width: 58%; padding: 0 8px; overflow: hidden; font-size: 9.5px; text-overflow: ellipsis; }
   /* Sized for a thumbnail, not for a full-height photo: 22px keeps a third of
      the 96px picture clear. */
   .bookmark-button { top: 6px; right: 6px; width: 22px; height: 22px; }
@@ -3500,7 +3489,7 @@ img.image-fallback-tile {
 
   /* One row of pills: status, then either the distance or the salon type. */
   .salon-card-meta { flex: none; flex-wrap: nowrap; gap: 5px; margin-top: 0; }
-  .salon-status, .salon-distance, .salon-kind { min-height: 20px; padding: 0 8px; font-size: 9.5px; }
+  .salon-status, .salon-distance { min-height: 20px; padding: 0 8px; font-size: 9.5px; }
 
   .salon-address { min-width: 0; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.35; }
   .salon-address span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
@@ -3911,7 +3900,7 @@ h1, h2, h3 { text-wrap: balance; }
      hand and too small on a laptop, and every rule that reads a token follows
      without being restyled. */
   :root { --text-micro: 11px; --text-fine: 12px; --text-small: 13px; --text-body: 15px; }
-  .salon-status, .salon-distance, .salon-kind { min-height: 24px; padding: 0 10px; font-size: var(--text-fine); }
+  .salon-status, .salon-distance { min-height: 24px; padding: 0 10px; font-size: var(--text-fine); }
   .salon-type { font-size: 10px; }
   .salon-address { font-size: 12px; }
   .salon-card .salon-hours-copy, .card-book-button { font-size: 11.5px; }

@@ -61,7 +61,7 @@ describe('phone home = the app screen', () => {
     expect(block).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid var\(--gold\)[^}]*border-radius:\s*999px/);
     // Open/closed and distance are still on the phone card — as the compact
     // metadata row, not as chips laid over the photo.
-    expect(block).toMatch(/\.salon-status, \.salon-distance, \.salon-kind \{[^}]*min-height: 20px/);
+    expect(block).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 20px/);
   });
 
   it('gives the bottom bar the app’s circular icons', () => {
