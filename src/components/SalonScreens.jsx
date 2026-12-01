@@ -422,7 +422,25 @@ export function SalonQueueScreen({ session, navigate, notify }) {
 // that?" about yesterday's queue — the name alone is not enough to dial.
 function HistoryCardItem({ item = {} }) {
   const mobile = customerMobileFrom(item);
-  return <article className="history-card"><div className="history-avatar">{getInitials(item.userName || 'Guest')}</div><div className="history-copy"><div className="history-heading"><h3>{item.userName || 'Guest'}</h3><span>{formatDate(item.bookingDate)}</span></div><p>{item.services || item.serviceNames || 'Salon service'}</p><div><span><UserRound size={13} /> {item.barberName || 'Any specialist'}</span><span><Clock3 size={13} /> {formatTime(item.bookingTime)}</span>{mobile && <a className="history-phone" href={mobile.tel} aria-label={`Call ${item.userName || 'the customer'} on ${mobile.display}`}><Phone size={13} /> {mobile.display}</a>}</div></div><CheckCircle2 className="history-check" size={19} /></article>;
+  // The same card anatomy as the queue and the requests: who, when, what was
+  // done, and the number to call — instead of a single crowded row.
+  return (
+    <article className="history-card">
+      <div className="history-top">
+        <div className="history-avatar">{getInitials(item.userName || 'Guest')}</div>
+        <div className="history-who">
+          <h3>{item.userName || 'Guest'}</h3>
+          <span className="history-when"><CalendarDays size={12} aria-hidden="true" /> {formatDate(item.bookingDate)}{item.bookingTime ? ` · ${formatTime(item.bookingTime)}` : ''}</span>
+        </div>
+        <StatusPill tone="completed" dot>Completed</StatusPill>
+      </div>
+      <div className="history-facts">
+        <span className="history-fact"><Scissors size={13} aria-hidden="true" /><em>Service</em><strong>{item.services || item.serviceNames || 'Salon service'}</strong></span>
+        <span className="history-fact"><UserRound size={13} aria-hidden="true" /><em>Specialist</em><strong>{item.barberName || 'Any specialist'}</strong></span>
+        {mobile && <a className="history-phone" href={mobile.tel} aria-label={`Call ${item.userName || 'the customer'} on ${mobile.display}`}><Phone size={13} aria-hidden="true" /> {mobile.display}</a>}
+      </div>
+    </article>
+  );
 }
 
 export function SalonHistoryScreen({ notify }) {

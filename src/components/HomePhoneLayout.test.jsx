@@ -110,7 +110,7 @@ afterEach(() => {
 });
 
 describe('phone home — the whole list', () => {
-  it('renders every salon, in the API order, with the running count', async () => {
+  it('renders every salon, in the API order, with no running count', async () => {
     setPhone(true);
     await mount();
 
@@ -120,7 +120,9 @@ describe('phone home — the whole list', () => {
     const head = container.querySelector('.home-app-section-head');
     expect(head.querySelector('h2').textContent).toBe('Salons near you');
     expect(head.querySelector('button')).toBeNull();
-    expect(head.querySelector('.result-count').textContent).toBe('5 places');
+    // No "5 places" counter in the heading: the list itself says what is there.
+    expect(head.querySelector('.result-count')).toBeNull();
+    expect(head.textContent).toBe('Salons near you');
   });
 
   it('shows open/closed and the distance on the card', async () => {

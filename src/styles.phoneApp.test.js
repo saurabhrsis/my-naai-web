@@ -48,9 +48,11 @@ describe('phone home = the app screen', () => {
   });
 
   it('shows the whole list — nothing is held back behind a View All', () => {
-    // The phone heading carries the running count instead.
+    // The heading is the words and nothing else: the running "15 places"
+    // counter was removed on request, so neither the markup nor a rule for it
+    // survives on the phone heading.
     const block = phoneBlock();
-    expect(block).toMatch(/\.home-app-section-head \.result-count\s*\{\s*flex:\s*none/);
+    expect(block).not.toContain('.home-app-section-head .result-count');
     expect(block).not.toContain('is-preview');
     expect(css).not.toContain('.salon-grid.is-preview');
   });

@@ -834,7 +834,7 @@ describe('Guest browsing flow', () => {
     expect(container.textContent).toContain('every salon we found near you');
   });
 
-  it('reads the page metadata when the API sends it (total in the header count)', async () => {
+  it('pages on the metadata the API sends, without a count in the heading', async () => {
     userSalonListPublic.mockResolvedValue({
       status: 'SUCCESS',
       data: {
@@ -848,9 +848,12 @@ describe('Guest browsing flow', () => {
     await mount();
     await flush();
 
-    // 20 on screen, 25 in the city: the heading says so instead of pretending
-    // the first page is everything.
-    expect(container.textContent).toContain('20 of 25 places');
+    // The salon list no longer carries a running "20 of 25 places" counter —
+    // reported from the device as a number to decode before the list itself.
+    // What is left is the honest affordance: 20 on screen, and a button that
+    // says there are more.
+    expect(container.textContent).not.toContain('places');
+    expect(container.querySelector('.home-app-section-head .result-count')).toBeNull();
     expect(buttonByText('Load more salons')).not.toBeNull();
   });
 
