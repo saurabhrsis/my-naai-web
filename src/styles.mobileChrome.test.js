@@ -25,7 +25,7 @@ const body = selector => {
 const root = css.slice(css.indexOf(':root'), css.indexOf(':root') + 2600);
 // The card's phone rules live in the app-feed block; later 639px blocks only
 // touch other screens, so slice from the one that introduces the 146px card.
-const phone = css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('height: 146px')));
+const phone = css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('height: 140px')));
 const bottomPinned = css.slice(css.search(/@media \(max-width: 1023px\) \{\s*\.app-shell:not/));
 const rule = selector => {
   const match = new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`, 'm').exec(css);
@@ -43,10 +43,11 @@ describe('a long salon name can never hide the card buttons', () => {
   });
 
   it('reserves room for every line inside the fixed phone card', () => {
-    // 9px padding top and bottom + two 14px lines (34) + an 18px pill row + a
-    // 13.5px address line + the 32px footer + three 3px gaps ≈ 107px, inside
-    // the 146px box: the footer can no longer land outside the card.
-    const card = /\.salon-card \{[^}]*height: 146px[^}]*\}/.exec(phone);
+    // 9px padding top and bottom + a reserved two-line name (34) + an 18px pill
+    // row + a 13.5px address line + the 32px footer + three 3px gaps ≈ 107px,
+    // inside the 140px box: the footer can never land outside the card, and a
+    // one-word name cannot leave a hole in the middle of it.
+    const card = /\.salon-card \{[^}]*height: 140px[^}]*\}/.exec(phone);
     expect(card).not.toBeNull();
     expect(phone).toMatch(/\.card-book-button \{[^}]*min-height: 32px/);
     expect(phone).toMatch(/\.salon-card-footer \{ flex: none; margin-top: auto; \}/);
@@ -55,6 +56,8 @@ describe('a long salon name can never hide the card buttons', () => {
   it('lets the name wrap to two lines but never to three', () => {
     const title = /\.salon-card h3 \{[^}]*\}/.exec(phone);
     expect(title[0]).toContain('-webkit-line-clamp: 2');
+    // Two lines are reserved, so short-name cards keep the same rhythm.
+    expect(title[0]).toContain('min-height: 2.44em');
     expect(title[0]).toContain('word-break: break-word');
   });
 
@@ -171,9 +174,9 @@ describe('tab names are whole at every width', () => {
     const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
     expect(desktopSource).toContain('.salon-status, .salon-distance { min-height: 24px;');
     expect(desktopSource).toContain('.booking-tabs button { min-height: 36px;');
-    const small = /@media \(max-width: 380px\) \{\s*\.mobile-nav \{[^}]*\}/.exec(css);
-    expect(small).not.toBeNull();
-    expect(small[0]).toContain('padding: 8px 6px 7px');
+    expect(css).toContain('.mobile-nav { padding: 8px 6px 7px; }');
+    // …and the Male/Female filter stays beside the search box even here.
+    expect(css).toContain('.home-search-row .gender-toggle { padding: 2px; }');
   });
 });
 
@@ -234,5 +237,33 @@ describe('page titles on a phone', () => {
     const header = /\.page-header \{([^}]*)\}/.exec(mobileHeadings());
     expect(header[1]).toContain('align-items: flex-start');
     expect(/\.page-header-action \{[^}]*flex: none/.test(mobileHeadings())).toBe(true);
+  });
+});
+
+// "Salon cards are not looking properly, some showing blank or empty space, some
+// full content." Two causes, both fixed at the frame: the photo frame was empty
+// while the lazy loader waited (now a sheen that the image covers), and a
+// one-word salon name left its slack in the middle of the body (now two lines
+// are reserved, so every card's rows line up).
+describe('every salon card fills its frame the same way', () => {
+  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('height: 140px')));
+
+  it('reserves two name lines so short names do not leave a hole', () => {
+    const block = phoneBlock();
+    const title = /\.salon-card h3 \{([^}]*)\}/.exec(block);
+    expect(title[1]).toContain('min-height: 2.44em');
+    expect(title[1]).toContain('-webkit-line-clamp: 2');
+  });
+
+  it('shows a loading sheen in the photo frame, under the image', () => {
+    expect(css).toMatch(/\.salon-card-image-wrap::before \{[^}]*animation: salon-photo-wait/);
+    expect(css).toMatch(/@keyframes salon-photo-wait/);
+    // The image sits above the sheen, so a loaded photo hides it completely.
+    expect(phoneBlock()).toMatch(/\.salon-card-image \{ position: relative; z-index: 1; \}/);
+  });
+
+  it('fits the search placeholder into the narrower field', () => {
+    expect(phoneBlock()).toContain('.search-field input::placeholder { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; }');
+    expect(css).toContain('.search-field input::placeholder { font-size: 12px; }');
   });
 });

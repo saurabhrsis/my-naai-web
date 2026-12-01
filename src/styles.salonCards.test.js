@@ -45,7 +45,7 @@ describe('salon cards are one size', () => {
 
   it('fixes the card height on a phone, where the image used to set it', () => {
     const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
-    const card = /\.salon-card \{[^}]*height: 146px[^}]*\}/.exec(phone);
+    const card = /\.salon-card \{[^}]*height: 140px[^}]*\}/.exec(phone);
     expect(card).not.toBeNull();
     // Same two-column card as the app's list, with the photo filling its column.
     expect(card[0]).toContain('grid-template-columns: 108px minmax(0, 1fr)');
