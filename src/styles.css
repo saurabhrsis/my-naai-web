@@ -3612,17 +3612,40 @@ img.image-fallback-tile {
   .home-app-hero-copy p { max-width: 26ch; margin: 6px 0 0; color: var(--muted-light); font-size: 11.5px; font-weight: 400; line-height: 1.45; }
   .home-app-hero-cta { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 15px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 11.5px; font-weight: 600; }
 
+  /* ── The four quick actions ──────────────────────────────────────────────
+     Salon Booking / Grooming / Beauty Care / MyNaai Shop are one-tap doers,
+     not tabs. They used to be drawn as tabs — a gold wash, gold words and a
+     filled icon circle marked one of them "active", and the mark moved with
+     the Male / Female filter, so the row re-lit itself every time it was used.
+     Now nothing in the row holds a state: all four are the same card before,
+     during and after the tap, and only the momentary press moves.
+     Every tile is the same height and every label owns two lines, so the four
+     icon circles sit on one line whatever the words are. */
   .home-app-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .home-app-tiles button { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 5px 11px; border: 1px solid var(--line); border-radius: 16px; color: var(--muted-light); background: var(--card); font-size: 10px; font-weight: 600; line-height: 1.25; text-align: center; transition: border-color .15s, background .15s, color .15s; }
-  /* The lit tile: gold hairline, gold wash, gold words, and the icon circle
-     filled in. "Salon Booking" is always lit (it is the list you are on);
-     Grooming / Beauty Care light up with the Male / Female filter they drive. */
-  .home-app-tiles button.is-active,
-  .home-app-tiles button[aria-pressed="true"] { border-color: rgba(241,185,108,.55); background: linear-gradient(180deg, rgba(241,185,108,.14), rgba(241,185,108,.03)); color: var(--gold); box-shadow: inset 0 0 0 1px rgba(241,185,108,.12); }
-  .home-app-tiles button:active { transform: scale(.98); }
+  .home-app-tiles button {
+    min-width: 0; min-height: 92px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 13px 5px 12px;
+    border: 1px solid rgba(255, 255, 255, .09); border-radius: 16px;
+    color: var(--muted-light);
+    background: linear-gradient(180deg, #171717, var(--card) 78%);
+    font-size: 10px; font-weight: 600; line-height: 1.25; text-align: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color .15s, transform .12s, box-shadow .15s;
+  }
+  /* Two lines are reserved for the words ("Salon Booking" and "MyNaai Shop"
+     take both, "Grooming" one) so the icons line up across the row. */
+  .home-app-tile-label { display: -webkit-box; min-height: 2.5em; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .home-app-tiles button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* The tap is momentary: the tile dips and warms while the finger is on it,
+     and is exactly as it was the moment the list underneath changes. */
+  .home-app-tiles button:active { transform: scale(.97); border-color: rgba(241, 185, 108, .45); background: linear-gradient(180deg, #1b1a17, var(--card) 78%); }
   .home-app-tile-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(241,185,108,.28); border-radius: 50%; color: var(--gold); background: var(--gold-wash); transition: border-color .15s, background .15s, color .15s; }
-  .home-app-tiles button.is-active .home-app-tile-icon,
-  .home-app-tiles button[aria-pressed="true"] .home-app-tile-icon { border-color: var(--gold); color: #111; background: var(--gold); box-shadow: 0 6px 14px -8px rgba(241,185,108,.9); }
+  @media (hover: hover) {
+    .home-app-tiles button:hover { border-color: rgba(241, 185, 108, .3); }
+    .home-app-tiles button:hover .home-app-tile-icon { border-color: rgba(241, 185, 108, .55); }
+  }
 
   /* ── Salons near you ──────────────────────────────────────────────────── */
   .home-salons-band { padding: 14px 12px; border-radius: 20px; }
