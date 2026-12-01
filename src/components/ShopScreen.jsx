@@ -323,11 +323,21 @@ export function useShopCatalog(notify, { guest = false, filters = DEFAULT_SHOP_F
 
   // "Load more" asks for the NEXT page of the same query. Without server-side
   // filtering there is nothing to ask for — the whole catalog is already here.
+  // A ref as well as the state, because the scroll observer can fire twice in
+  // one frame (two entries, or a page that still leaves the sentinel in view):
+  // `loadingMore` is only true from the next render on, and the second call
+  // would ask for the same page again.
+  const loadingMoreRef = useRef(false);
   const loadMore = useCallback(async () => {
-    if (loadingMore || !pages.serverFiltered || pages.page >= pages.totalPages) return;
+    if (loadingMoreRef.current || loadingMore || !pages.serverFiltered || pages.page >= pages.totalPages) return;
+    loadingMoreRef.current = true;
+    const request = requestRef.current;
     setLoadingMore(true);
     try {
       const { result } = await readWithDoors(doors, { ...query, page: pages.page + 1 });
+      // The shopper changed a facet while this page was in flight: `load()`
+      // owns the grid now, so appending the old shelf would mix two queries.
+      if (requestRef.current !== request) return;
       setProducts(current => {
         const seen = new Set(current.map(item => String(item.id)));
         const extra = result.rows.map(normalizeShopProduct).filter(item => !seen.has(String(item.id)));
@@ -335,8 +345,9 @@ export function useShopCatalog(notify, { guest = false, filters = DEFAULT_SHOP_F
       });
       setPages(current => ({ ...current, page: result.page, totalPages: result.totalPages, total: result.total }));
     } catch (err) {
-      notify?.('error', getErrorMessage(err, 'The next page could not be loaded.'));
+      if (requestRef.current === request) notify?.('error', getErrorMessage(err, 'The next page could not be loaded.'));
     } finally {
+      loadingMoreRef.current = false;
       setLoadingMore(false);
     }
   }, [doors, loadingMore, notify, pages.page, pages.serverFiltered, pages.totalPages, query]);
@@ -471,6 +482,25 @@ export function ShopScreen({ session, navigate, notify }) {
   const loaded = products.length;
   const countDescribesGrid = visible.length === loaded;
   const remaining = Math.max(0, pages.total - loaded);
+  const canLoadMore = serverFiltered && pages.page < pages.totalPages;
+
+  // Infinite scroll. The shelf used to end in a "Show more products" button,
+  // which meant a shopper had to stop, aim and tap in the middle of browsing.
+  // A sentinel just below the grid asks for the next page 500px before it is
+  // reached, so the catalog arrives while the thumb is still moving. The button
+  // stays underneath as the manual fallback (and for a browser without
+  // IntersectionObserver, where it is the only way to page).
+  const loadMoreRef = useRef(null);
+  useEffect(() => {
+    if (!canLoadMore || loadingMore) return undefined;
+    const node = loadMoreRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) loadMore();
+    }, { rootMargin: '500px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [canLoadMore, loadingMore, loadMore]);
 
   return (
     <div className="screen shop-screen">
@@ -567,14 +597,17 @@ export function ShopScreen({ session, navigate, notify }) {
               <ShopProductCard key={product.id} product={product} qty={qtyFor(product.id)} onAdd={handleAdd} onSetQty={handleSetQty} onOpen={openProduct} />
             ))}
           </div>
-          {serverFiltered && pages.page < pages.totalPages && (
-            <div className="shop-load-more">
-              <Button variant="secondary" onClick={loadMore} disabled={loadingMore}>
-                {loadingMore
-                  ? <><RefreshCw size={15} className="spin" /> Loading more…</>
-                  : <>Show more products{countDescribesGrid && remaining > 0 ? ` (${remaining})` : ''}</>}
-              </Button>
-            </div>
+          {canLoadMore && (
+            <>
+              <div className="shop-load-sentinel" ref={loadMoreRef} aria-hidden="true" />
+              <div className="shop-load-more">
+                <Button variant="secondary" onClick={loadMore} disabled={loadingMore}>
+                  {loadingMore
+                    ? <><RefreshCw size={15} className="spin" /> Loading more…</>
+                    : <>Show more products{countDescribesGrid && remaining > 0 ? ` (${remaining})` : ''}</>}
+                </Button>
+              </div>
+            </>
           )}
         </>
       ) : (

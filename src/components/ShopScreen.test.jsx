@@ -1245,6 +1245,104 @@ describe('the shop for customers and website visitors', () => {
     expect(buttonsContaining('Show more products', container)).toHaveLength(0);
   });
 
+  // "In shop Tab, add infinite scroll so that it load the product on scroll."
+  // The catalog pages behind a sentinel at the foot of the grid, observed 500px
+  // early, so the next page is already in the grid by the time the shopper gets
+  // there. jsdom has no IntersectionObserver, so the stub below stands in for the
+  // browser and lets the test say "the shopper scrolled this far".
+  it('loads the next page by itself as the shopper scrolls, with no tap', async () => {
+    const page = n => ({
+      status: 'SUCCESS',
+      data: {
+        products: [{ productId: `sc${n}`, productName: `Shelf item ${n}`, price: 100 * n, rating: 4.5, isAvailable: true }],
+        pagination: {
+          page: n, limit: 1, totalProducts: 3, totalPages: 3,
+          applied: { searchString: '', category: '', gender: '', priceRange: '', sort: 'popular' },
+        },
+      },
+    });
+    shopProductList.mockImplementation(({ page: n }) => Promise.resolve(page(n)));
+
+    const observers = [];
+    class FakeIntersectionObserver {
+      constructor(callback, options) {
+        this.callback = callback;
+        this.options = options;
+        this.targets = [];
+        observers.push(this);
+      }
+      observe(node) { this.targets.push(node); }
+      disconnect() { this.targets = []; }
+      unobserve() {}
+      // The browser tells the callback which boxes entered the viewport.
+      enter() { this.callback(this.targets.map(target => ({ target, isIntersecting: true })), this); }
+    }
+    const hadObserver = 'IntersectionObserver' in globalThis;
+    const previous = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = FakeIntersectionObserver;
+    try {
+      const { container } = await render(<ShopScreen session={SESSION} navigate={vi.fn()} notify={vi.fn()} />);
+      // Nothing has happened yet: one page, one card.
+      expect(shopProductList).toHaveBeenCalledTimes(1);
+      expect(container.querySelectorAll('.shop-card')).toHaveLength(1);
+
+      const sentinel = container.querySelector('.shop-load-sentinel');
+      expect(sentinel).toBeTruthy();
+      // The sentinel sits BELOW the cards, after the grid, so it is a promise of
+      // more rather than something above the fold that pages on load.
+      const grid = container.querySelector('.shop-grid');
+      expect(grid.compareDocumentPosition(sentinel) & 4).toBe(4);
+      // It watches for the edge 500px early — the page arrives before the thumb.
+      expect(observers).toHaveLength(1);
+      expect(observers[0].options.rootMargin).toBe('500px 0px');
+      expect(observers[0].targets).toContain(sentinel);
+
+      // Scrolling the sentinel into view fetches page 2 with no click anywhere.
+      await act(async () => { observers[observers.length - 1].enter(); });
+      await flush();
+      expect(shopProductList).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
+      expect(container.querySelectorAll('.shop-card')).toHaveLength(2);
+
+      // And again, for page 3.
+      await act(async () => { observers[observers.length - 1].enter(); });
+      await flush();
+      expect(shopProductList).toHaveBeenLastCalledWith(expect.objectContaining({ page: 3 }));
+      expect(container.querySelectorAll('.shop-card')).toHaveLength(3);
+      // Last page reached: the sentinel and the fallback button both go, so
+      // nothing keeps asking the API for a page that does not exist.
+      expect(container.querySelector('.shop-load-sentinel')).toBeNull();
+      expect(buttonsContaining('Show more products', container)).toHaveLength(0);
+    } finally {
+      if (hadObserver) globalThis.IntersectionObserver = previous;
+      else delete globalThis.IntersectionObserver;
+    }
+  });
+
+  it('keeps the button as the fallback when the browser cannot observe', async () => {
+    // No IntersectionObserver in the environment (old browser, or jsdom): the
+    // shop must still reach every product, through the button, and must not
+    // throw on render.
+    expect('IntersectionObserver' in globalThis).toBe(false);
+    const page = n => ({
+      status: 'SUCCESS',
+      data: {
+        products: [{ productId: `fb${n}`, productName: `Fallback item ${n}`, price: 100, rating: 4.5, isAvailable: true }],
+        pagination: {
+          page: n, limit: 1, totalProducts: 2, totalPages: 2,
+          applied: { searchString: '', category: '', gender: '', priceRange: '', sort: 'popular' },
+        },
+      },
+    });
+    shopProductList.mockImplementation(({ page: n }) => Promise.resolve(page(n)));
+    const { container } = await render(<ShopScreen session={SESSION} navigate={vi.fn()} notify={vi.fn()} />);
+    // The sentinel is still in the DOM (CSS only, no behaviour without the API).
+    expect(container.querySelector('.shop-load-sentinel')).toBeTruthy();
+    const more = buttonsContaining('Show more products', container)[0];
+    await act(async () => { more.click(); });
+    await flush();
+    expect(container.querySelectorAll('.shop-card')).toHaveLength(2);
+  });
+
   // Reported from the shop, with a screenshot: pick a category after the first
   // load and only 2 products appear, yet the button underneath still says "Show
   // more products (88)" — eight times over. The total came from the server's
