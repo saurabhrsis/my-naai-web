@@ -219,7 +219,7 @@ describe('the schedule opened from a URL', () => {
     await flush();
     await act(async () => { byText('Review & confirm', container).click(); });
     await flush();
-    await act(async () => { byText('Send booking request', container).click(); });
+    await act(async () => { byText('Send request', container).click(); });
     await flush();
 
     expect(createBookingRequest).toHaveBeenCalledTimes(1);

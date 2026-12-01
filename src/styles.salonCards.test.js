@@ -45,10 +45,10 @@ describe('salon cards are one size', () => {
 
   it('fixes the card height on a phone, where the image used to set it', () => {
     const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
-    const card = /\.salon-card \{[^}]*height: 132px[^}]*\}/.exec(phone);
+    const card = /\.salon-card \{[^}]*height: 146px[^}]*\}/.exec(phone);
     expect(card).not.toBeNull();
     // Same two-column card as the app's list, with the photo filling its column.
-    expect(card[0]).toContain('grid-template-columns: 106px minmax(0, 1fr)');
+    expect(card[0]).toContain('grid-template-columns: 108px minmax(0, 1fr)');
     expect(phone).toMatch(/\.salon-card-image-wrap \{[^}]*min-height: 0[^}]*aspect-ratio: auto/);
     // The body is clipped to the box instead of growing it.
     expect(phone).toMatch(/\.salon-card-body \{[^}]*height: 100%[^}]*overflow: hidden/);

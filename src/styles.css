@@ -69,6 +69,13 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+  /* The floating bottom bar's footprint: its own height (icon circle + label +
+     padding), the gap it sits above the device edge, and the breathing room a
+     control needs under it. Every sticky action bar, the cart bar and the page's
+     bottom padding hang off this pair, so the bar can never again bury a button
+     that was written against an older, shorter nav. */
+  --nav-height: 66px;
+  --nav-clear: calc(var(--nav-height) + max(9px, var(--safe-bottom)) + 12px);
   /* Full-height surfaces. `100vh` first so browsers without small-viewport units
      (iOS Safari < 15.4, Chrome < 108, older Android WebView) still get a
      full-height page; `100svh` overrides where supported and keeps the iOS
@@ -335,7 +342,7 @@ img { display: block; max-width: 100%; }
    device's safe area: with a flat 95px the last row of every screen — Logout on
    Account — sat underneath the nav bar on iPhones and gesture-bar Androids.
    The side padding does the same for a landscape notch. */
-.workspace-content { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 17px max(15px, var(--safe-right)) calc(100px + var(--safe-bottom)) max(15px, var(--safe-left)); }
+.workspace-content { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1600px; margin: 0 auto; padding: 17px max(15px, var(--safe-right)) max(calc(100px + var(--safe-bottom)), var(--nav-clear)) max(15px, var(--safe-left)); }
 /* Sticky, and padded by the device's top safe area. In an installed PWA the web
    view draws under the status bar (iPhone with `black-translucent`, Android with
    edge-to-edge), which used to cut the app name and the notification bell in
@@ -539,7 +546,10 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 /* The body is the flexible half of the card: it takes whatever height the row
    settled on, and the footer sits on its floor (never floating mid-card). */
 .salon-card-body { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding: 14px; }
-.salon-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+/* Only the copy may give way: the heading, the metadata row and the footer
+   keep their height, so a long salon name can never push the card's buttons
+   out of the card. */
+.salon-card-heading { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .salon-card-heading > div:first-child { min-width: 0; }
 
 /* Open/closed and distance — one metadata row under the salon's name.
@@ -548,7 +558,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    had to be hidden, so a customer could not see whether a salon was open or how
    far away it was. As a row they read at every width: a green "Open now" (red
    "Closed"), and the distance with the gold pin that says what it is. */
-.salon-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.salon-card-meta { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
 .salon-status, .salon-distance {
   display: inline-flex; align-items: center; gap: 5px;
   min-height: 21px; padding: 0 8px; border-radius: 999px;
@@ -568,12 +578,12 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .rating b { color: var(--white); font-size: 11px; }
 .rating small { color: var(--muted); font-size: 9px; }
 .rating-light b, .rating-light small { color: var(--white); }
-.salon-address { display: flex; align-items: flex-start; gap: 6px; width: 100%; margin: 10px 0 14px; padding: 0; color: var(--gold); background: transparent; text-align: left; font-size: 11px; line-height: 1.35; }
+.salon-address { flex: 0 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: flex-start; gap: 6px; width: 100%; margin: 10px 0 14px; padding: 0; color: var(--gold); background: transparent; text-align: left; font-size: 11px; line-height: 1.35; }
 .salon-address svg { flex: none; margin-top: 1px; }
 /* Two lines of address at most: a long one used to make its card taller than
    its neighbours in the same row. */
 .salon-address span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.salon-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.salon-card-footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
 .wait-copy, .salon-hours-copy { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
 .salon-card .salon-hours-copy { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .salon-card-cta { display: flex; align-items: center; gap: 7px; flex: none; }
@@ -828,7 +838,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .sticky-continue > div, .schedule-total > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .sticky-continue span, .schedule-total span { color: var(--muted); font-size: 10px; }
 .sticky-continue small, .schedule-total strong { color: var(--white); font-size: 12px; }
-.sticky-continue .btn, .schedule-total .btn { min-height: 42px; padding: 0 13px; font-size: 11px; }
+.sticky-continue .btn, .schedule-total .btn { flex: none; min-height: 42px; padding: 0 15px; font-size: 11px; }
 .selection-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; padding: 12px; border-radius: 13px; background: var(--gold-wash); color: var(--gold); font-size: 11px; }
 .selection-summary span { display: inline-flex; align-items: center; gap: 6px; }
 .selection-summary strong { color: var(--white); font-size: 10px; }
@@ -931,8 +941,14 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .booking-review-pay p { margin: 3px 0 0; color: var(--muted-light); font-size: 11.5px; line-height: 1.5; }
 .booking-review-fineprint { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--muted); font-size: 10.5px; line-height: 1.5; }
 .booking-review-fineprint svg { flex: none; margin-top: 1px; color: var(--green); }
-.booking-review-actions { display: flex; gap: 8px; width: 100%; }
-.booking-review-actions .btn { flex: 1; }
+/* The checkout's two actions. A 50/50 split with a long label ("Send booking
+   request") wrapped the primary to two lines and left it looking like a
+   paragraph inside a pill. Back takes only the width it needs; the primary owns
+   the rest, on one line, at a comfortable 44px. */
+.booking-review-actions { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+.booking-review-actions .btn { min-width: 0; min-height: 44px; }
+.booking-review-actions .btn-secondary { flex: 0 0 auto; padding: 0 18px; }
+.booking-review-actions .btn:not(.btn-secondary) { flex: 1 1 auto; }
 @media (max-width: 380px) {
   .booking-review-facts { grid-template-columns: minmax(0, 1fr); }
 }
@@ -3309,32 +3325,37 @@ img.image-fallback-tile {
 
   /* The card turns on its side: photo left, details right, Book Now along the
      bottom — the layout of the app's salon list. */
-  /* One FIXED card height on a phone: every card in the list is exactly the
-     same size, so the list reads as a list instead of a ragged stack whose
-     height followed the photo (the image used to stretch to whatever the text
-     block happened to be). Anything longer than the box is clamped below. */
-  .salon-card { display: grid; grid-template-columns: 106px minmax(0, 1fr); height: 132px; align-items: stretch; border-radius: 16px; }
-  .salon-card:hover { transform: none; border-color: var(--line); box-shadow: none; }
+  /* One FIXED card height on a phone, with a reserved line for each part of the
+     card: two clamped lines for the name, 18px for the status row, one line for
+     the address, and the footer's 32px held no matter how long the name is.
+     132px was not enough for that sum once the open/closed + distance row moved
+     onto the card, so the body overflowed and the footer — pinned with
+     `margin-top: auto` — was clipped in half, cutting the Book now button.
+     Every child is now `flex: none` and the box is 146px: the sum fits with
+     room to spare, and the card still reads as one uniform list. */
+  .salon-card { display: grid; grid-template-columns: 108px minmax(0, 1fr); height: 146px; align-items: stretch; border-radius: 16px; background: linear-gradient(165deg, #151515, var(--card) 62%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
+  .salon-card:hover { transform: none; border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
   .salon-card-image-wrap { height: 100%; min-height: 0; aspect-ratio: auto; }
-  /* The meta row is compact in the 132px card: same row, tighter chips. */
-  .salon-card-meta { gap: 5px; margin-top: 0; }
+  /* The meta row is compact inside the fixed card, and the pills stay on one
+     line (a wrapped distance would eat the slack the footer needs). */
+  .salon-card-meta { flex-wrap: nowrap; gap: 5px; margin-top: 0; }
   .salon-status, .salon-distance { min-height: 18px; padding: 0 7px; font-size: 9px; }
   .bookmark-button { top: 8px; right: 8px; width: 26px; height: 26px; }
   .bookmark-button svg { width: 14px; height: 14px; }
-  .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 3px; padding: 10px 11px 10px 12px; overflow: hidden; }
+  .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 3px; padding: 9px 11px 9px 12px; overflow: hidden; }
   .salon-type { display: none; }
   .salon-card-heading { align-items: flex-start; }
-  .salon-card h3 { display: -webkit-box; overflow: hidden; margin: 0; font-size: 14px; line-height: 1.2; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .salon-card h3 { display: -webkit-box; overflow: hidden; margin: 0; font-size: 14px; line-height: 1.22; white-space: normal; word-break: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .salon-card-rating { display: inline-flex; align-items: center; flex: none; gap: 3px; color: var(--gold); font-size: 10.5px; font-weight: 600; }
   .salon-address { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.35; }
   .salon-address span { -webkit-line-clamp: 1; }
   .salon-address svg { color: var(--gold); }
-  .salon-card-footer { margin-top: auto; }
+  .salon-card-footer { flex: none; margin-top: auto; }
   .salon-card .salon-hours-copy,
   .salon-card .card-share-button { display: none; }
   .salon-card-cta { width: 100%; }
-  .card-book-button { width: 100%; min-height: 30px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 11px; font-weight: 600; }
-  .card-book-button.disabled { border-color: var(--line); color: var(--muted); background: transparent; }
+  .card-book-button { width: 100%; min-height: 32px; padding: 0 14px; border: 1px solid var(--gold); border-radius: 999px; color: #16110a; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); font-size: 11px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 8px 20px -12px rgba(241, 185, 108, .95); }
+  .card-book-button.disabled { border-color: var(--line); color: var(--muted); background: transparent; box-shadow: none; }
 
   /* ── Profile (Account) screen ─────────────────────────────────────────── */
   .customer-profile-card { padding: 20px 16px; border-radius: 20px; background: linear-gradient(160deg, rgba(241,185,108,.07), rgba(255,255,255,.02)), var(--card); }
@@ -3692,4 +3713,32 @@ h1, h2, h3 { text-wrap: balance; }
   /* The bar floats ~62px tall over the content; keep the last row (and the
      footer) above it, on top of the device's home indicator. */
   .guest-content { padding-bottom: calc(96px + var(--safe-bottom)); }
+}
+
+/* ── Clearance for the floating bottom bar ──────────────────────────────────
+   The nav floats over the page, so a control pinned to the bottom of a screen
+   that ALSO has the bar has to sit above it. Those offsets were hand-written
+   per screen ("8px here, 66px there") from before the tabs got their icon
+   circles; once the bar grew they left the cart bar and the sticky booking
+   actions half buried under it. One token now (`--nav-clear`), measured from
+   the bar itself.
+
+   `utility-shell` is the screens the shell draws WITHOUT the bar (services,
+   schedule, editors, detail) — there the sticky actions stay on the floor of
+   the screen, which is where they belong. Only the shop primary route and the
+   shell chrome need the lift. */
+@media (max-width: 1023px) {
+  .app-shell:not(.utility-shell) .sticky-continue,
+  .app-shell:not(.utility-shell) .schedule-total,
+  .app-shell:not(.utility-shell) .service-editor-actions,
+  .app-shell:not(.utility-shell) .editor-actions { bottom: var(--nav-clear); }
+  .shop-cart-bar,
+  .shop-cart-footer,
+  .guest-content .shop-cart-footer { bottom: calc(var(--nav-height) + max(9px, var(--safe-bottom)) + 6px); }
+}
+@media (max-width: 380px) {
+  .sticky-continue,
+  .schedule-total { flex-direction: column; align-items: stretch; gap: 10px; }
+  .sticky-continue .btn,
+  .schedule-total .btn { width: 100%; justify-content: center; }
 }
