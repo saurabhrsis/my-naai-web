@@ -88,11 +88,19 @@ function leadFromNotification(item = {}) {
 function LeadCard({ lead, now, busy, onAnswer, onOpen }) {
   const view = leadView(lead, now);
   const services = lead.services.length ? lead.services : [];
+  const requested = lead.createdAt > 0
+    ? new Date(lead.createdAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
+  // The same ticket the customer sees on their side of the same request: header
+  // row (who, when, state), the services, the money and the time it came in as
+  // labelled facts, the clock as a gold pill — then one action row. Details is
+  // a bordered button now: the old one was a hairline at 10% white that read as
+  // plain text on a phone, and the salon could not tell it was tappable.
   return (
     <article className={cx('lead-card', `lead-${view.state}`)}>
       <header className="lead-card-top">
         <div className="lead-card-who">
-          <span className="lead-avatar" aria-hidden="true"><UserRound size={15} /></span>
+          <span className="lead-avatar" aria-hidden="true"><UserRound size={16} /></span>
           <div>
             <strong>{lead.customerName}</strong>
             <small>
@@ -113,45 +121,52 @@ function LeadCard({ lead, now, busy, onAnswer, onOpen }) {
         </ul>
       )}
 
-      <footer className="lead-card-foot">
-        <div className="lead-meta">
-          {lead.amount > 0 && <strong>{formatCurrency(lead.amount)}</strong>}
-          {view.canAnswer && (
-            <span className="lead-countdown"><Timer size={12} aria-hidden="true" /> Answer in {view.countdown}</span>
+      {(lead.amount > 0 || requested) && (
+        <dl className="lead-facts">
+          {lead.amount > 0 && (
+            <div className="lead-fact total"><dt>Total</dt><dd>{formatCurrency(lead.amount)}</dd></div>
           )}
-          {view.state === LEAD_STATE.autoCancelled && (
-            <span className="lead-closed-note"><AlarmClock size={12} aria-hidden="true" /> {bookingWindowMissed} — cancelled automatically</span>
+          {requested && (
+            <div className="lead-fact"><dt>Requested</dt><dd className="lead-requested-at">{requested}</dd></div>
           )}
-          {view.state === LEAD_STATE.cancelled && (
-            <span className="lead-closed-note"><CircleSlash size={12} aria-hidden="true" /> The customer withdrew this request</span>
-          )}
-        </div>
-        <div className="lead-actions">
-          {/* Details is always here and is always READ-ONLY: it opens the
-              request's facts, never the live-answer screen. The answer lives
-              beside it, on the card. */}
-          <button type="button" className="lead-open" onClick={() => onOpen(lead)}>Details <ArrowRight size={13} /></button>
-          {lead.customerPhone && (
-            <a className="lead-icon-button" href={`tel:${lead.customerPhone}`} aria-label={`Call ${lead.customerName}`}>
-              <Phone size={14} />
-            </a>
-          )}
-          {/* Accept / Reject exist only while the request can still be
-              answered. A request from last month — accepted, rejected or
-              auto-cancelled — gets no actions at all, so the salon can never
-              be offered a button the server will refuse. */}
-          {view.canAnswer && (
-            <>
-              <button type="button" className="lead-answer reject" disabled={Boolean(busy)} onClick={() => onAnswer(lead, 'REJECT')}>
-                {busy === 'REJECT' ? <RefreshCw size={14} className="spin" /> : <X size={14} />} Reject
-              </button>
-              <button type="button" className="lead-answer accept" disabled={Boolean(busy)} onClick={() => onAnswer(lead, 'ACCEPT')}>
-                {busy === 'ACCEPT' ? <RefreshCw size={14} className="spin" /> : <Check size={14} />} Accept
-              </button>
-            </>
-          )}
-        </div>
-      </footer>
+        </dl>
+      )}
+
+      {view.canAnswer && (
+        <p className="lead-countdown"><Timer size={12} aria-hidden="true" /> Answer in {view.countdown}</p>
+      )}
+      {view.state === LEAD_STATE.autoCancelled && (
+        <p className="lead-closed-note"><AlarmClock size={12} aria-hidden="true" /> {bookingWindowMissed} — cancelled automatically</p>
+      )}
+      {view.state === LEAD_STATE.cancelled && (
+        <p className="lead-closed-note"><CircleSlash size={12} aria-hidden="true" /> The customer withdrew this request</p>
+      )}
+
+      <div className="lead-actions">
+        {/* Details is always here and is always READ-ONLY: it opens the
+            request's facts, never the live-answer screen. The answer lives
+            beside it, on the card. */}
+        <button type="button" className="lead-open" onClick={() => onOpen(lead)}>Details <ArrowRight size={14} /></button>
+        {lead.customerPhone && (
+          <a className="lead-icon-button" href={`tel:${lead.customerPhone}`} aria-label={`Call ${lead.customerName}`}>
+            <Phone size={15} />
+          </a>
+        )}
+        {/* Accept / Reject exist only while the request can still be
+            answered. A request from last month — accepted, rejected or
+            auto-cancelled — gets no actions at all, so the salon can never
+            be offered a button the server will refuse. */}
+        {view.canAnswer && (
+          <>
+            <button type="button" className="lead-answer reject" disabled={Boolean(busy)} onClick={() => onAnswer(lead, 'REJECT')}>
+              {busy === 'REJECT' ? <RefreshCw size={14} className="spin" /> : <X size={14} />} Reject
+            </button>
+            <button type="button" className="lead-answer accept" disabled={Boolean(busy)} onClick={() => onAnswer(lead, 'ACCEPT')}>
+              {busy === 'ACCEPT' ? <RefreshCw size={14} className="spin" /> : <Check size={14} />} Accept
+            </button>
+          </>
+        )}
+      </div>
     </article>
   );
 }
