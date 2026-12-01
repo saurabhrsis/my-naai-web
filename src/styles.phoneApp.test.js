@@ -57,11 +57,11 @@ describe('phone home = the app screen', () => {
 
   it('turns the salon card on its side with a bordered Book Now', () => {
     const block = phoneBlock();
-    expect(block).toMatch(/\.salon-card\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*108px minmax\(0, 1fr\)/);
+    expect(block).toMatch(/\.salon-card\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*104px minmax\(0, 1fr\)/);
     expect(block).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid var\(--gold\)[^}]*border-radius:\s*999px/);
     // Open/closed and distance are still on the phone card — as the compact
     // metadata row, not as chips laid over the photo.
-    expect(block).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 18px/);
+    expect(block).toMatch(/\.salon-status, \.salon-distance, \.salon-kind \{[^}]*min-height: 20px/);
   });
 
   it('gives the bottom bar the app’s circular icons', () => {

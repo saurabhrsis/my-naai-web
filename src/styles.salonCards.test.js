@@ -45,14 +45,18 @@ describe('salon cards are one size', () => {
 
   it('fixes the card height on a phone, where the image used to set it', () => {
     const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
-    const card = /\.salon-card \{[^}]*height: 140px[^}]*\}/.exec(phone);
+    const card = /\.salon-card \{[^}]*min-height: 144px[^}]*\}/.exec(phone);
     expect(card).not.toBeNull();
+    // A minimum, not a fixed height: a phone rendering larger text grows the
+    // card instead of clipping the button off the bottom.
+    expect(card[0]).not.toMatch(/[^-]height: 144px/);
     // Same two-column card as the app's list, with the photo filling its column.
-    expect(card[0]).toContain('grid-template-columns: 108px minmax(0, 1fr)');
+    expect(card[0]).toContain('grid-template-columns: 104px minmax(0, 1fr)');
     expect(phone).toMatch(/\.salon-card-image-wrap \{[^}]*min-height: 0[^}]*aspect-ratio: auto/);
     // The body is clipped to the box instead of growing it.
     expect(phone).toMatch(/\.salon-card-body \{[^}]*height: 100%[^}]*overflow: hidden/);
-    expect(phone).toMatch(/\.salon-address span \{\s*-webkit-line-clamp: 1/);
+    // One ellipsised line, however long the address the API sends.
+    expect(phone).toMatch(/\.salon-address span \{[^}]*white-space: nowrap[^}]*text-overflow: ellipsis/);
   });
 });
 
@@ -64,7 +68,7 @@ describe('salon cards are one size', () => {
 describe('open/closed and distance live under the name, not over the photo', () => {
   it('has a metadata row with a status pill and a distance pill', () => {
     expect(body('.salon-card-meta')).toContain('display: flex');
-    const pill = body('.salon-status, .salon-distance');
+    const pill = body('.salon-status, .salon-distance, .salon-kind');
     expect(pill).toContain('border-radius: 999px');
     expect(pill).toContain('inset 0 0 0 1px var(--line)');
   });
@@ -83,6 +87,6 @@ describe('open/closed and distance live under the name, not over the photo', () 
 
   it('shrinks the row on a phone so the fixed-height card still fits', () => {
     const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
-    expect(phone).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 18px[^}]*font-size: 9px/);
+    expect(phone).toMatch(/\.salon-status, \.salon-distance, \.salon-kind \{[^}]*min-height: 20px[^}]*font-size: 9\.5px/);
   });
 });

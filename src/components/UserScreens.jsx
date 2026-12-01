@@ -98,7 +98,7 @@ import { ASK_CHOICES, alertsPromptFallback, canAskForAlerts, promptsAvailable, r
 import { PermissionSheet } from './PermissionUI';
 import { BuzzerTestCard } from './BuzzerTestCard';
 
-const USER_FALLBACK_IMAGE = '/assets/brand/mynaai-mark.png';
+const USER_FALLBACK_IMAGE = '/assets/brand/default-salon.jpg';
 // On-brand placeholders for catalog items and specialists without an uploaded
 // photo. The old defaults were stock pictures (an advert with a film roll, one
 // specific barber's face repeated for every specialist), which looked like
@@ -109,7 +109,10 @@ const PERSON_PLACEHOLDER = '/assets/brand/person-placeholder.svg';
 // Salon cards without an uploaded photo show an on-brand scissors tile instead
 // of the app logo — a list of identical logo tiles read as branding, not as a
 // missing salon photo.
-const SALON_PLACEHOLDER = '/assets/brand/salon-placeholder.svg';
+// The salon the customer sees when the salon has not uploaded a photo: the
+// client's own interior shot, so an empty slot still looks like a salon instead
+// of a grey box with a monogram.
+const SALON_PLACEHOLDER = '/assets/brand/default-salon.jpg';
 
 function getList(response, keys = []) {
   if (Array.isArray(response?.data)) return response.data;
@@ -417,6 +420,10 @@ function SalonCard({ salon, saved, now, priority = false, onSelect, onBook, onSh
   const hoursLabel = salonHoursLabel(salon.businessHours);
   const status = getSalonStatus(salon.businessHours, salon.isOpen, now);
   const isOpen = status.isOpen;
+  // The meta row always carries two facts: how the salon is doing, and either
+  // how far away it is or who it is for. A card with no distance used to show a
+  // lone pill and half a row of nothing.
+  const kindLabel = salon.genderType === 'MALE' ? "Men's salon" : salon.genderType === 'FEMALE' ? "Women's salon" : 'Unisex salon';
   const statusLabel = isOpen ? 'Open now' : (status.reason === 'break' ? 'On break' : 'Closed');
   return (
     <article className="salon-card" onClick={() => onSelect(salon)}>
@@ -436,7 +443,9 @@ function SalonCard({ salon, saved, now, priority = false, onSelect, onBook, onSh
             gold pin that says "this is how far it is". */}
         <div className="salon-card-meta">
           <span className={cx('salon-status', isOpen ? 'open' : 'closed')}><i className="status-dot" aria-hidden="true" />{statusLabel}</span>
-          {distanceLabel && <span className="salon-distance"><Navigation size={11} aria-hidden="true" /><span className="salon-distance-copy">{distanceLabel}</span></span>}
+          {distanceLabel
+            ? <span className="salon-distance"><Navigation size={11} aria-hidden="true" /><span className="salon-distance-copy">{distanceLabel}</span></span>
+            : <span className="salon-kind">{kindLabel}</span>}
         </div>
         <button className="salon-address" onClick={openMap}><MapPin size={14} /> <span>{salon.address}</span></button>
         <div className="salon-card-footer">

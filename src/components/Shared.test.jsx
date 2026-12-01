@@ -51,6 +51,20 @@ describe('ImageWithFallback', () => {
     expect(renderImage({ src: '', fallback: '/assets/naai/ad2.jpg' }).className).not.toContain('image-fallback-tile');
   });
 
+  it('swaps a broken photo for the fallback and keeps it filling the frame', () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => { root.render(<ImageWithFallback src="broken.jpg" fallback="/assets/brand/default-salon.jpg" alt="Salon" />); });
+    const img = container.querySelector('img');
+    act(() => { img.dispatchEvent(new Event('error')); });
+    const swapped = container.querySelector('img');
+    expect(swapped.getAttribute('src')).toBe('/assets/brand/default-salon.jpg');
+    expect(swapped.className).not.toContain('image-fallback-tile');
+    act(() => { root.unmount(); });
+    container.remove();
+  });
+
   it('loads images lazily but lets a caller opt out', () => {
     expect(renderImage({ src: 'a.jpg' }).getAttribute('loading')).toBe('lazy');
     expect(renderImage({ src: 'a.jpg', loading: 'eager' }).getAttribute('loading')).toBe('eager');

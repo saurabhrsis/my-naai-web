@@ -588,7 +588,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    far away it was. As a row they read at every width: a green "Open now" (red
    "Closed"), and the distance with the gold pin that says what it is. */
 .salon-card-meta { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
-.salon-status, .salon-distance {
+.salon-status, .salon-distance, .salon-kind {
   display: inline-flex; align-items: center; gap: 5px;
   min-height: 21px; padding: 0 8px; border-radius: 999px;
   font-size: 9.5px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
@@ -604,6 +604,9 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 /* "12.4 km" and a long label both fit: the number ellipsises instead of pushing
    the status pill out of the card. */
 .salon-distance-copy { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* No distance published: the row carries who the salon is for instead of an
+   empty half. */
+.salon-kind { max-width: 54%; overflow: hidden; text-overflow: ellipsis; color: var(--muted); background: rgba(255, 255, 255, .035); }
 .salon-type { display: block; color: #8e9695; font-size: 9px; letter-spacing: .12em; font-weight: 600; }
 .salon-card h3 { overflow: hidden; margin: 5px 0 0; font-size: 16px; line-height: 1.15; letter-spacing: -.025em; text-overflow: ellipsis; white-space: nowrap; }
 .rating { display: inline-flex; align-items: center; gap: 3px; color: var(--gold); font-size: 11px; white-space: nowrap; }
@@ -3329,14 +3332,17 @@ img.image-fallback-tile {
   /* One line: the search field does the work, and the Male/Female filter rides
      beside it as a compact segmented pill. It used to take a whole row of its
      own above the box, which pushed the promo card down for two words. */
-  .home-search-row { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
-  .home-search-row .search-field { order: 1; flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 0 12px; border-radius: 13px; }
-  .home-search-row .gender-toggle { order: 2; flex: none; margin-left: 0; gap: 2px; padding: 3px; border-radius: 999px; }
+  /* Both controls are exactly 46px tall and share the same pill radius, so the
+     row reads as one piece of furniture: the field on the left, the male/female
+     switch on the right. */
+  .home-search-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .home-search-row .search-field { order: 1; flex: 1 1 auto; min-width: 0; height: 46px; min-height: 46px; gap: 8px; padding: 0 14px; border-radius: 999px; }
+  .home-search-row .gender-toggle { order: 2; flex: none; height: 46px; align-items: center; margin-left: 0; gap: 2px; padding: 3px; border-radius: 999px; }
   .gender-toggle-label { display: none; }
-  .gender-toggle button { min-height: 38px; padding: 0 12px; border-radius: 999px; font-size: 11px; }
+  .gender-toggle button { min-width: 40px; min-height: 38px; padding: 0 11px; border-radius: 999px; font-size: 11px; }
   /* The placeholder has to fit the narrower field: one smaller step, and it
      ellipses instead of running under the clear button. */
-  .search-field input { font-size: 13px; text-overflow: ellipsis; }
+  .search-field input { height: auto; font-size: 13px; text-overflow: ellipsis; }
   .search-field input::placeholder { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; }
 
   .home-app-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 17px 18px; border: 1px solid rgba(241,185,108,.24); border-radius: 18px; background: linear-gradient(150deg, #1c1c1c, #0c0c0c 68%); }
@@ -3365,17 +3371,31 @@ img.image-fallback-tile {
 
   .salon-grid { gap: 10px; }
 
-  /* The card turns on its side: photo left, details right, Book Now along the
-     bottom — the layout of the app's salon list. */
-  /* One FIXED card height on a phone, with a reserved line for each part of the
-     card: two clamped lines for the name, 18px for the status row, one line for
-     the address, and the footer's 32px held no matter how long the name is.
-     132px was not enough for that sum once the open/closed + distance row moved
-     onto the card, so the body overflowed and the footer — pinned with
-     `margin-top: auto` — was clipped in half, cutting the Book now button.
-     Every child is now `flex: none` and the box is 146px: the sum fits with
-     room to spare, and the card still reads as one uniform list. */
-  .salon-card { display: grid; grid-template-columns: 108px minmax(0, 1fr); height: 140px; align-items: stretch; border-radius: 16px; background: linear-gradient(165deg, #151515, var(--card) 62%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
+  /* ── The salon card, on a phone ──────────────────────────────────────────
+     Photo on the left, details on the right, one full-width action. Every row
+     inside the body is a reserved height, so the cards read as one column no
+     matter what the API sends:
+
+       name     2 lines @ 14.5/1.25  ≈ 36px   (clamped, never smaller)
+       meta     one 20px pill row
+       address  one 11px line        ≈ 15px
+       footer   a 34px button
+       gaps     3 × 4px              = 12px
+       padding  10 + 10              = 20px
+       ─────────────────────────────────────
+       total                         ≈ 137px, in a 144px box.
+
+     `min-height` rather than `height`: a phone that renders larger text grows
+     the card instead of clipping the button, which is the failure this box has
+     had twice. */
+  .salon-card {
+    display: grid; grid-template-columns: 104px minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 144px;
+    border-radius: 16px;
+    background: linear-gradient(165deg, #161616, var(--card) 62%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
   .salon-card:hover { transform: none; border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
   .salon-card-image-wrap { height: 100%; min-height: 0; aspect-ratio: auto; isolation: isolate; }
   /* The lazy loader leaves the photo frame empty until the image is near the
@@ -3389,30 +3409,33 @@ img.image-fallback-tile {
     animation: salon-photo-wait 1.8s linear infinite;
   }
   .salon-card-image { position: relative; z-index: 1; }
-  /* The meta row is compact inside the fixed card, and the pills stay on one
-     line (a wrapped distance would eat the slack the footer needs). */
-  .salon-card-meta { flex-wrap: nowrap; gap: 5px; margin-top: 0; }
-  .salon-status, .salon-distance { min-height: 18px; padding: 0 7px; font-size: 9px; }
   .bookmark-button { top: 8px; right: 8px; width: 26px; height: 26px; }
   .bookmark-button svg { width: 14px; height: 14px; }
-  .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 3px; padding: 9px 11px 9px 12px; overflow: hidden; }
+
+  .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; overflow: hidden; }
   .salon-type { display: none; }
-  .salon-card-heading { align-items: flex-start; }
-  /* Two lines are reserved even for a one-word name, so every card in the list
-     has its status row, address and button on the same line: the short-name
-     cards used to look half empty because the slack landed in the middle of the
-     body. */
-  .salon-card h3 { display: -webkit-box; overflow: hidden; min-height: 2.44em; margin: 0; font-size: 14px; line-height: 1.22; white-space: normal; word-break: break-word; overflow-wrap: anywhere; hyphens: auto; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .salon-card-rating { display: inline-flex; align-items: center; flex: none; gap: 3px; color: var(--gold); font-size: 10.5px; font-weight: 600; }
-  .salon-address { min-width: 0; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.35; }
+  .salon-card-heading { flex: none; align-items: flex-start; gap: 6px; }
+  .salon-card h3 {
+    display: -webkit-box; overflow: hidden; min-height: 2.5em; margin: 0;
+    font-size: 14.5px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em;
+    white-space: normal; word-break: break-word; overflow-wrap: anywhere;
+    -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  }
+  .salon-card-rating { display: inline-flex; align-items: center; flex: none; gap: 3px; color: var(--gold); font-size: 11px; font-weight: 600; }
+
+  /* One row of pills: status, then either the distance or the salon type. */
+  .salon-card-meta { flex: none; flex-wrap: nowrap; gap: 5px; margin-top: 0; }
+  .salon-status, .salon-distance, .salon-kind { min-height: 20px; padding: 0 8px; font-size: 9.5px; }
+
+  .salon-address { min-width: 0; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.35; }
   .salon-address span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
-  .salon-address span { -webkit-line-clamp: 1; }
-  .salon-address svg { color: var(--gold); }
+  .salon-address svg { flex: none; color: var(--gold); }
+
   .salon-card-footer { flex: none; margin-top: auto; }
   .salon-card .salon-hours-copy,
   .salon-card .card-share-button { display: none; }
   .salon-card-cta { width: 100%; }
-  .card-book-button { width: 100%; min-height: 32px; padding: 0 14px; border: 1px solid var(--gold); border-radius: 999px; color: #16110a; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); font-size: 11px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 8px 20px -12px rgba(241, 185, 108, .95); }
+  .card-book-button { width: 100%; min-height: 34px; padding: 0 14px; border: 1px solid var(--gold); border-radius: 999px; color: #16110a; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); font-size: 11.5px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 8px 20px -12px rgba(241, 185, 108, .95); }
   .card-book-button.disabled { border-color: var(--line); color: var(--muted); background: transparent; box-shadow: none; }
 
   /* ── Profile (Account) screen ─────────────────────────────────────────── */
@@ -3813,7 +3836,7 @@ h1, h2, h3 { text-wrap: balance; }
      hand and too small on a laptop, and every rule that reads a token follows
      without being restyled. */
   :root { --text-micro: 11px; --text-fine: 12px; --text-small: 13px; --text-body: 15px; }
-  .salon-status, .salon-distance { min-height: 24px; padding: 0 10px; font-size: var(--text-fine); }
+  .salon-status, .salon-distance, .salon-kind { min-height: 24px; padding: 0 10px; font-size: var(--text-fine); }
   .salon-type { font-size: 10px; }
   .salon-address { font-size: 12px; }
   .salon-card .salon-hours-copy, .card-book-button { font-size: 11.5px; }
@@ -3830,8 +3853,10 @@ h1, h2, h3 { text-wrap: balance; }
    that a thumb does not need. */
 @media (max-width: 380px) {
   /* The filter stays beside the box even here: smaller words, not a new row. */
-  .home-search-row .gender-toggle { padding: 2px; }
-  .gender-toggle button { min-height: 36px; padding: 0 9px; font-size: 10.5px; }
+  /* The switch keeps its 3px frame so it stays exactly as tall as the field:
+     shrinking the padding here put the two controls on different baselines. */
+  .home-search-row .gender-toggle { padding: 3px; }
+  .gender-toggle button { min-width: 36px; min-height: 38px; padding: 0 9px; font-size: 10.5px; }
   .search-field input::placeholder { font-size: 12px; }
   .mobile-nav { padding: 8px 6px 7px; }
   .mobile-nav button { gap: 4px; padding: 1px; font-size: 9px; }

@@ -13,7 +13,7 @@
 // carries the gold logo instead of a small mark on a black tile.
 // Bumping the name is what makes an INSTALLED app fetch the new artwork — the
 // old cache would otherwise keep serving the retired icons from disk forever.
-const CACHE_NAME = 'mynaai-shell-v25';
+const CACHE_NAME = 'mynaai-shell-v26';
 // The LARGE icon the phone draws — the artwork on transparency, not the plated
 // app icon: at 64dp a black tile with a small monogram reads as a dark smudge,
 // while the mark itself is bright on a white card and on a dark one. The badge
@@ -36,6 +36,7 @@ const APP_SHELL = [
   '/favicon.ico',
   '/assets/brand/mynaai-mark.png',
   '/assets/brand/mynaai-logo.png',
+  '/assets/brand/default-salon.jpg',
   '/assets/my_naai.png',
   '/assets/new_background.jpeg',
   '/assets/audio/buzzer.wav',
