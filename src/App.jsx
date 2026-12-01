@@ -464,7 +464,25 @@ function AppRoot() {
     setRoute({ name: nextRoute, params: nextParams });
     window.history.replaceState({}, '', routeToPath(nextRoute, nextParams));
   }, []);
-  const logout = useCallback(() => { clearDeviceTokenSync(); clearSession(); resetLiveUpdatesSocket(); setSession(null); setRoute({ name: 'home', params: {} }); window.history.replaceState({}, '', '/'); }, []);
+  // Sign-out, in the order that makes it stick.
+  //
+  // `clearSession()` writes the signed-out tombstone and drops the local keys
+  // synchronously, then deletes the IndexedDB and CacheStorage mirrors. The
+  // screen switches to the public site immediately (a logout must never look
+  // like it did nothing while a cache delete runs), and the returned promise is
+  // awaited so the mirrors are gone before this callback resolves. The tombstone
+  // is what guarantees a half-finished delete cannot sign the user back in on
+  // the next launch — see SIGNED_OUT_KEY in lib/session.js.
+  const logout = useCallback(async () => {
+    clearDeviceTokenSync();
+    const cleared = clearSession();
+    resetLiveUpdatesSocket();
+    setSession(null);
+    setRoute({ name: 'home', params: {} });
+    window.history.replaceState({}, '', '/');
+    // A refused storage API must not surface as an unhandled rejection.
+    await Promise.resolve(cleared).catch(() => {});
+  }, []);
   // The expired-subscription paywall's own sign-out. It clears exactly what a
   // normal logout clears, but lands on the LOGIN PAGE instead of the public
   // home: a partner locked out by an expired plan has to be able to sign back
@@ -473,14 +491,15 @@ function AppRoot() {
   // link. `clearSession()` fires `mynaai:session-expired`, whose listener
   // routes to the app home; the route is set AFTER it (same React batch), so
   // the login page is what renders.
-  const logoutToLogin = useCallback(() => {
+  const logoutToLogin = useCallback(async () => {
     clearDeviceTokenSync();
-    clearSession();
+    const cleared = clearSession();
     resetLiveUpdatesSocket();
     setSession(null);
     const next = { name: 'login', params: { role: 'SALON' } };
     setRoute(next);
     window.history.replaceState({}, '', routeToPath(next.name, next.params));
+    await Promise.resolve(cleared).catch(() => {});
   }, []);
   const updateSessionUser = useCallback((user, sessionPatch = {}) => setSession(current => {
     if (!current) return current;
@@ -635,6 +654,18 @@ export function GuestShell({ route, navigate, showBuzzerCheck = false, notify: n
     { name: 'partner', label: 'Salon partner' },
     { name: 'contact', label: 'Contact' },
   ];
+  // The signed-out bottom bar. A visitor on a phone had no navigation at all
+  // below the header: the site links fold into a hamburger and the only other
+  // control is the Login pill, so the website read as a page rather than an app
+  // — while the signed-in side has had a floating bar for years. Same four
+  // slots, same circular icons, with Login as the gold one. About/Contact stay
+  // in the hamburger.
+  const guestTabs = [
+    { name: 'home', label: 'Home', icon: HomeIcon },
+    { name: 'shop', label: 'Shop', icon: ShoppingBag },
+    { name: 'partner', label: 'Partner', icon: Store },
+    { name: 'login', label: 'Login', icon: CircleUserRound },
+  ];
   const goToSitePage = name => { setMenuOpen(false); guestNavigate(name); };
   // A dropdown that outlives the tap is a trap: close it on navigation (any
   // route change, including back/forward), on Escape, and on any tap outside
@@ -696,6 +727,25 @@ export function GuestShell({ route, navigate, showBuzzerCheck = false, notify: n
           reach before an account exists — no login wall on iOS. */}
       {showBuzzerCheck && route.name !== 'partner' && <div className="guest-buzzer-test"><BuzzerTestCard notify={notify} /></div>}
     </main>
+    {/* Phones and tablets only — the CSS hides .mobile-nav from 1024px up,
+        where the site links sit inline in the header again. */}
+    <nav className="mobile-nav guest-mobile-nav" aria-label="Site navigation">
+      {guestTabs.map(tab => {
+        const active = tab.name === 'login' ? route.name === 'login' : currentPage === tab.name;
+        return (
+          <button
+            key={tab.name}
+            type="button"
+            className={cx(active && 'active', tab.name === 'login' && 'guest-nav-login')}
+            aria-current={active ? 'page' : undefined}
+            onClick={() => goToSitePage(tab.name)}
+          >
+            <tab.icon size={20} />
+            <span>{tab.label}</span>
+          </button>
+        );
+      })}
+    </nav>
     {toast && <div className="toast-position"><div className={cx('toast', `toast-${toast.type || 'info'}`)} role="status"><span className="toast-mark">{toast.type === 'error' ? '!' : '✓'}</span><span>{toast.message}</span><button onClick={() => setToast(null)} aria-label="Dismiss"><X size={15} /></button></div></div>}
   </div>;
 }

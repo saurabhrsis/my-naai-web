@@ -25,8 +25,17 @@ import { api } from '../lib/api';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 // The page waits on the browser's location answer before drawing the list, so
-// one microtask tick is not enough — settle on a short timer instead.
+// one microtask tick is not enough. Poll for the list instead of guessing a
+// delay: the first mount in a cold test run can take longer than the rest.
 const flush = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
+const waitFor = async (predicate, timeout = 2000) => {
+  const started = Date.now();
+  while (Date.now() - started < timeout) {
+    if (predicate()) return true;
+    await flush();
+  }
+  return Boolean(predicate());
+};
 
 let container;
 let root;
@@ -53,7 +62,7 @@ const mount = async () => {
   await act(async () => {
     root.render(<HomeScreen session={{ userId: 'user-1', user: { fullName: 'Saurabh' } }} navigate={navigate} notify={() => {}} />);
   });
-  await flush();
+  await waitFor(() => container.querySelector('.salon-card') || container.querySelector('.empty-state'));
 };
 
 const cardNames = () => Array.from(container.querySelectorAll('.salon-card h3')).map(node => node.textContent);

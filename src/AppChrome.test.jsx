@@ -591,3 +591,82 @@ describe('An expired subscription leaves the rest of the portal open', () => {
     expect(localStorage.getItem('mynaaiUser')).toBeNull();
   });
 });
+
+// ── The signed-out shell ────────────────────────────────────────────────────
+// A visitor on a phone had no navigation below the header: the site links fold
+// into the hamburger and the Login pill is the only other control. The public
+// website now carries the same floating bottom bar as the signed-in app.
+const currentPath = () => `${window.location.pathname}${window.location.search}`;
+const buttonByText = (scope, text) => Array.from(scope.querySelectorAll('button'))
+  .find(node => node.textContent.trim() === text);
+
+describe('Signed-out bottom bar', () => {
+  const bar = () => container.querySelector('.guest-mobile-nav');
+  const tab = label => Array.from(container.querySelectorAll('.guest-mobile-nav button'))
+    .find(node => node.textContent.trim() === label);
+
+  it('gives a visitor the four app-style tabs', async () => {
+    await mount();
+
+    expect(container.querySelector('.guest-shell')).not.toBeNull();
+    expect(bar()).not.toBeNull();
+    expect(bar().getAttribute('aria-label')).toBe('Site navigation');
+    expect(Array.from(bar().querySelectorAll('button span')).map(node => node.textContent))
+      .toEqual(['Home', 'Shop', 'Partner', 'Login']);
+    // Every tab draws an icon — the bar is icon-over-label like the app's.
+    expect(bar().querySelectorAll('button > svg')).toHaveLength(4);
+    // Login is the gold one, because it is the only one that needs an account.
+    expect(tab('Login').className).toContain('guest-nav-login');
+  });
+
+  it('marks the page you are on', async () => {
+    setPath('/shop');
+    await mount();
+
+    const active = bar().querySelector('button[aria-current="page"]');
+    expect(active).not.toBeNull();
+    expect(active.textContent).toContain('Shop');
+  });
+
+  it('opens the login page from the bar', async () => {
+    await mount();
+
+    await act(async () => { tab('Login').click(); });
+    await flush();
+
+    expect(currentPath()).toBe('/login');
+    expect(container.querySelector('.login-page')).not.toBeNull();
+  });
+});
+
+// ── Logout, end to end ──────────────────────────────────────────────────────
+// "Logout is not working." The mirrors (IndexedDB + CacheStorage) are what an
+// installed app restores from, and they are deleted asynchronously — so logout
+// also writes a synchronous tombstone that the boot lookup honours.
+describe('Signing out', () => {
+  it('clears the session, lands on the public site and leaves the tombstone', async () => {
+    signIn('USER', '/account');
+    await mount();
+
+    const logout = container.querySelector('.customer-logout');
+    expect(logout).not.toBeNull();
+    await act(async () => { logout.click(); });
+    await flush();
+
+    expect(document.querySelector('.confirm-sheet')).not.toBeNull();
+    await act(async () => { buttonByText(document.body, 'Log out').click(); });
+    await flush();
+    await flush();
+
+    // Signed out, on the public home — not still on the account screen.
+    expect(container.querySelector('.guest-shell')).not.toBeNull();
+    expect(container.querySelector('.app-shell')).toBeNull();
+    expect(currentPath()).toBe('/');
+    // Every local key is gone…
+    expect(localStorage.getItem('mynaai')).toBeNull();
+    expect(localStorage.getItem('mynaaiUser')).toBeNull();
+    expect(localStorage.getItem('isLoggedIn')).toBeNull();
+    // …and the tombstone stops a leftover mirror from signing them back in.
+    expect(localStorage.getItem('mynaaiSignedOut')).toBeTruthy();
+  });
+});

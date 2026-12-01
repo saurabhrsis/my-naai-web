@@ -516,17 +516,20 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .location-fallback-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .location-request-note { color: var(--muted-light); font-size: 10px; line-height: 1.4; }
 .location-fallback-notice button { flex: none; align-self: center; }
-.salon-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+/* One row, one height. `grid-auto-rows: 1fr` makes every ROW the same height as
+   the tallest card in the grid, so a long salon name no longer leaves the next
+   row visibly shorter — the "cards are sized by their photo" report. */
+.salon-grid { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; align-items: stretch; gap: 14px; }
 /* Full width at every size — a card that hugs one side of the phone (the
    left-aligned look reported on mobile) usually means the grid item never
    stretched, so it is pinned explicitly here. */
-.salon-card { width: 100%; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--card); transition: transform .22s, border .22s, box-shadow .22s; }
+.salon-card { width: 100%; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--card); transition: transform .22s, border .22s, box-shadow .22s; }
 .salon-card:hover { transform: translateY(-3px); border-color: rgba(241,185,108,.28); box-shadow: 0 12px 30px rgba(0,0,0,.2); }
 /* One 16:10 frame everywhere instead of five hard-coded pixel heights (157 /
    177 / 195 / 205 / 220) that gave the same photo a different crop on every
    breakpoint. The plain `height` stays as the fallback for browsers without
    aspect-ratio support. */
-.salon-card-image-wrap { position: relative; height: 190px; overflow: hidden; background: linear-gradient(155deg, #282828, #181818 60%, #131313); }
+.salon-card-image-wrap { position: relative; flex: none; height: 190px; overflow: hidden; background: linear-gradient(155deg, #282828, #181818 60%, #131313); }
 @supports (aspect-ratio: 16 / 10) {
   .salon-card-image-wrap { height: auto; aspect-ratio: 16 / 10; }
 }
@@ -537,7 +540,9 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .distance-chip { position: absolute; bottom: 11px; left: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 7px; color: #111; background: #f1e8dd; font-size: 10px; font-weight: 600; }
 .bookmark-button { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; color: #eef0eb; background: rgba(8, 8, 8, .55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 .bookmark-button.saved { color: #111; background: var(--gold); border-color: var(--gold); }
-.salon-card-body { padding: 14px; }
+/* The body is the flexible half of the card: it takes whatever height the row
+   settled on, and the footer sits on its floor (never floating mid-card). */
+.salon-card-body { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding: 14px; }
 .salon-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .salon-card-heading > div:first-child { min-width: 0; }
 .salon-type { display: block; color: #8e9695; font-size: 9px; letter-spacing: .12em; font-weight: 600; }
@@ -548,7 +553,10 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .rating-light b, .rating-light small { color: var(--white); }
 .salon-address { display: flex; align-items: flex-start; gap: 6px; width: 100%; margin: 10px 0 14px; padding: 0; color: var(--gold); background: transparent; text-align: left; font-size: 11px; line-height: 1.35; }
 .salon-address svg { flex: none; margin-top: 1px; }
-.salon-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* Two lines of address at most: a long one used to make its card taller than
+   its neighbours in the same row. */
+.salon-address span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.salon-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
 .wait-copy, .salon-hours-copy { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
 .salon-card .salon-hours-copy { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .salon-card-cta { display: flex; align-items: center; gap: 7px; flex: none; }
@@ -3284,21 +3292,26 @@ img.image-fallback-tile {
 
   /* The card turns on its side: photo left, details right, Book Now along the
      bottom — the layout of the app's salon list. */
-  .salon-card { display: grid; grid-template-columns: 106px minmax(0, 1fr); align-items: stretch; border-radius: 16px; }
+  /* One FIXED card height on a phone: every card in the list is exactly the
+     same size, so the list reads as a list instead of a ragged stack whose
+     height followed the photo (the image used to stretch to whatever the text
+     block happened to be). Anything longer than the box is clamped below. */
+  .salon-card { display: grid; grid-template-columns: 106px minmax(0, 1fr); height: 132px; align-items: stretch; border-radius: 16px; }
   .salon-card:hover { transform: none; border-color: var(--line); box-shadow: none; }
-  .salon-card-image-wrap { height: 100%; min-height: 122px; aspect-ratio: auto; }
+  .salon-card-image-wrap { height: 100%; min-height: 0; aspect-ratio: auto; }
   /* The app's card carries the rating, not an open/closed badge or the
      distance chip — those live on the salon's own page. */
   .salon-card-image-wrap .image-overlay-label,
   .salon-card-image-wrap .distance-chip { display: none; }
   .bookmark-button { top: 8px; right: 8px; width: 26px; height: 26px; }
   .bookmark-button svg { width: 14px; height: 14px; }
-  .salon-card-body { display: flex; flex-direction: column; gap: 5px; padding: 11px 11px 11px 12px; }
+  .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 3px; padding: 10px 11px 10px 12px; overflow: hidden; }
   .salon-type { display: none; }
   .salon-card-heading { align-items: flex-start; }
   .salon-card h3 { display: -webkit-box; overflow: hidden; margin: 0; font-size: 14px; line-height: 1.2; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .salon-card-rating { display: inline-flex; align-items: center; flex: none; gap: 3px; color: var(--gold); font-size: 10.5px; font-weight: 600; }
   .salon-address { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.35; }
+  .salon-address span { -webkit-line-clamp: 1; }
   .salon-address svg { color: var(--gold); }
   .salon-card-footer { margin-top: auto; }
   .salon-card .salon-hours-copy,
@@ -3652,4 +3665,17 @@ h1, h2, h3 { text-wrap: balance; }
     transition-duration: .001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── The signed-out shell: bottom bar + clearance ──────────────────────────
+   A visitor on a phone used to have no navigation below the header (the site
+   links fold into the hamburger), so the website read as a page rather than an
+   app while the signed-in side had a floating bar. The guest bar is the same
+   control, with Login as its gold item. */
+.guest-mobile-nav .guest-nav-login { color: var(--gold); }
+.guest-mobile-nav .guest-nav-login > svg:first-child { border-color: rgba(241, 185, 108, .32); }
+@media (max-width: 1023px) {
+  /* The bar floats ~62px tall over the content; keep the last row (and the
+     footer) above it, on top of the device's home indicator. */
+  .guest-content { padding-bottom: calc(96px + var(--safe-bottom)); }
 }

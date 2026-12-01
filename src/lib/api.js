@@ -72,9 +72,15 @@ export function clearSession() {
   // The whole session goes, everywhere it was mirrored: localStorage, the
   // IndexedDB copy the notification worker reads, and the CacheStorage copy an
   // installed app restores from. Anything less leaves a signed-in ghost behind.
-  clearStoredSession();
+  //
+  // `clearStoredSession` writes the synchronous signed-out tombstone and drops
+  // the local keys immediately, then deletes the two async mirrors. The promise
+  // is returned so a logout can wait for the mirrors before it stops caring;
+  // the tombstone is what makes that wait optional rather than load-bearing.
+  const cleared = clearStoredSession();
   try { localStorage.removeItem('FCM_TOKEN'); } catch { /* storage blocked */ }
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('mynaai:session-expired'));
+  return cleared;
 }
 
 export function getServerUrl() {
