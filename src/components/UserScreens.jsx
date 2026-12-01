@@ -374,7 +374,20 @@ async function shareSalon(salon, notify) {
   }
 }
 
-function SalonCard({ salon, saved, onSelect, onBook, onShare, onBookmark, userLocation }) {
+// Open/closed is a reading of the clock, not a property of the salon record. A
+// home page left open past closing time used to keep saying "Open now" until it
+// was reloaded; one tick a minute (one re-render of the list, no requests) keeps
+// every card honest, and flips a card the minute its break starts.
+function useClock(intervalMs = 60000) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), intervalMs);
+    return () => clearInterval(timer);
+  }, [intervalMs]);
+  return now;
+}
+
+function SalonCard({ salon, saved, now, onSelect, onBook, onShare, onBookmark, userLocation }) {
   const calculatedDistance = userLocation ? getDistanceInKm(userLocation.latitude, userLocation.longitude, salon.latitude, salon.longitude) : null;
   const distance = calculatedDistance !== null ? calculatedDistance : normalizeDistanceInKm(salon.distance);
   const distanceLabel = distance === null ? '' : formatDistanceInKm(distance);
@@ -383,8 +396,13 @@ function SalonCard({ salon, saved, onSelect, onBook, onShare, onBookmark, userLo
     if (salon.latitude && salon.longitude) window.open(`https://www.google.com/maps/search/?api=1&query=${salon.latitude},${salon.longitude}`, '_blank', 'noopener,noreferrer');
   };
   // The card used to advertise a waiting time; it now shows when the salon is
-  // open, which is a fact from the salon's own schedule.
+  // open, which is a fact from the salon's own schedule — read fresh on every
+  // render, so a weekly off saved as a day number and a lunch break are both
+  // honoured (see getSalonStatus).
   const hoursLabel = salonHoursLabel(salon.businessHours);
+  const status = getSalonStatus(salon.businessHours, salon.isOpen, now);
+  const isOpen = status.isOpen;
+  const statusLabel = isOpen ? 'Open now' : (status.reason === 'break' ? 'On break' : 'Closed');
   return (
     <article className="salon-card" onClick={() => onSelect(salon)}>
       <div className="salon-card-image-wrap">
@@ -399,15 +417,15 @@ function SalonCard({ salon, saved, onSelect, onBook, onShare, onBookmark, userLo
             colour-coded (green open, red closed), and the distance keeps the
             gold pin that says "this is how far it is". */}
         <div className="salon-card-meta">
-          <span className={cx('salon-status', salon.isOpen ? 'open' : 'closed')}><i className="status-dot" aria-hidden="true" />{salon.isOpen ? 'Open now' : 'Closed'}</span>
-          {distanceLabel && <span className="salon-distance"><Navigation size={11} aria-hidden="true" /> {distanceLabel} away</span>}
+          <span className={cx('salon-status', isOpen ? 'open' : 'closed')}><i className="status-dot" aria-hidden="true" />{statusLabel}</span>
+          {distanceLabel && <span className="salon-distance"><Navigation size={11} aria-hidden="true" /> {distanceLabel}</span>}
         </div>
         <button className="salon-address" onClick={openMap}><MapPin size={14} /> <span>{salon.address}</span></button>
         <div className="salon-card-footer">
           {hoursLabel && <span className="salon-hours-copy"><Clock3 size={16} /> {hoursLabel}</span>}
           <div className="salon-card-cta">
             <button className="card-share-button" aria-label={`Share ${salon.name}`} onClick={event => { event.stopPropagation(); onShare(salon); }}><Share2 size={15} /></button>
-            <button className={cx('card-book-button', !salon.isOpen && 'disabled')} disabled={!salon.isOpen} onClick={event => { event.stopPropagation(); onBook(salon); }}>{salon.isOpen ? 'Book now' : 'Closed'}</button>
+            <button className={cx('card-book-button', !isOpen && 'disabled')} disabled={!isOpen} onClick={event => { event.stopPropagation(); onBook(salon); }}>{isOpen ? 'Book now' : (status.reason === 'break' ? 'On break' : 'Closed')}</button>
           </div>
         </div>
       </div>
@@ -666,6 +684,7 @@ export function HomeScreen({ session, navigate, notify }) {
   // page is fetched as soon as the screen is free, and again if the new page
   // still leaves the sentinel in view.
   const [sentinelVisible, setSentinelVisible] = useState(false);
+  const now = useClock();
   useEffect(() => {
     const node = loadMoreSentinelRef.current;
     if (!node || typeof IntersectionObserver !== 'function') return undefined;
@@ -838,7 +857,7 @@ export function HomeScreen({ session, navigate, notify }) {
           {!loading && !location && <div className="inline-notice location-fallback-notice"><MapPin size={16} /> <span className="location-fallback-copy"><span>Location is off, so this list is not sorted by distance — optional, and browsing works without it.</span>{locationRequestNote && <small className="location-request-note" role="status">{locationRequestNote}</small>}</span><button onClick={enableLocation} disabled={locationBusy}>{locationBusy ? 'Checking…' : 'Use my location'}</button></div>}
         </div>
         {loading ? <div className="salon-grid">{[1, 2, 3, 4].map(item => <SkeletonCard key={item} />)}</div> : visibleSalons.length ? <>
-          <div className="salon-grid">{visibleSalons.map(salon => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} />)}</div>
+          <div className="salon-grid">{visibleSalons.map(salon => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} now={now} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} />)}</div>
           {/* Paging footer: a full-width tap target on phones, an automatic
               next page on scroll (the sentinel above it), and an honest end
               line once every salon the API had has been shown. */}
