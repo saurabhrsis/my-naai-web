@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   SESSION_CACHE,
   SESSION_CACHE_URL,
+  clearLocalSession,
   clearStoredSession,
   persistSession,
   readLocalSession,
@@ -142,5 +143,45 @@ describe('storage that refuses to cooperate', () => {
     // rather than throwing out of the sign-in path.
     await expect(persistSession(SESSION)).resolves.toMatchObject({ token: 'jwt-token' });
     expect(readLocalSession().token).toBe('jwt-token');
+  });
+});
+
+// ── Sign-out that stays signed out ─────────────────────────────────────────
+// "I logged out and it signed me straight back in." The mirrors are deleted
+// asynchronously, so a closed tab (or a suspended iOS web view) can leave the
+// IndexedDB/CacheStorage copy behind — and the next launch of the installed app
+// adopts it. Sign-out therefore writes a synchronous tombstone, and the boot
+// lookup refuses to adopt a mirror while it is set.
+describe('signing out', () => {
+  it('leaves a tombstone so an interrupted cleanup cannot resurrect the session', async () => {
+    await persistSession(SESSION);
+    // Simulate the delete being cut short: only the local keys are gone, the
+    // mirrors are still exactly where the app would look for them.
+    clearLocalSession();
+    expect(localStorage.getItem('mynaai')).toBeNull();
+    expect(localStorage.getItem('mynaaiSignedOut')).toBeTruthy();
+    expect(caches.store.get(`${SESSION_CACHE}|${SESSION_CACHE_URL}`)).toBeTruthy();
+
+    expect(await restoreSession()).toBeNull();
+    // …and nothing was written back into the fast copy either.
+    expect(readLocalSession()).toBeNull();
+  });
+
+  it('is ended by the next successful sign-in', async () => {
+    clearLocalSession();
+    expect(localStorage.getItem('mynaaiSignedOut')).toBeTruthy();
+
+    writeLocalSession(SESSION);
+    expect(localStorage.getItem('mynaaiSignedOut')).toBeNull();
+    expect(readLocalSession().token).toBe('jwt-token');
+  });
+
+  it('is a real logout, not a stale mirror: a fresh device still restores normally', async () => {
+    await persistSession(SESSION);
+    localStorage.clear();
+    // No tombstone on a device that never signed out, so the iOS install case
+    // (browser → installed app) still works.
+    const restored = await restoreSession();
+    expect(restored?.token).toBe('jwt-token');
   });
 });

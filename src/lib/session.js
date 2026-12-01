@@ -44,6 +44,24 @@ export const SESSION_LOGGED_IN_KEY = 'isLoggedIn';
 export const SESSION_NEW_SALON_KEY = 'isNewSalon';
 export const SESSION_KEYS = [SESSION_TOKEN_KEY, SESSION_USER_KEY, SESSION_LOGGED_IN_KEY, SESSION_ROLE_KEY, SESSION_NEW_SALON_KEY];
 
+// The sign-out tombstone.
+//
+// "I logged out and it signed me straight back in."
+//
+// The mirrors below are deleted ASYNCHRONOUSLY (IndexedDB and CacheStorage are
+// both promise-based), and an installed app with an empty localStorage adopts
+// whatever it finds in them on the next launch. Closing the tab, or iOS
+// suspending the web view, in the half-second between the tap and the delete
+// finishing leaves a mirror behind — and the next launch reads it, writes it
+// back into localStorage and the user is signed in again. That is exactly the
+// report: the logout "did nothing".
+//
+// So sign-out also writes this flag SYNCHRONOUSLY, before any cleanup starts.
+// `restoreSession()` refuses to adopt a mirror while it is set, which means a
+// leftover copy can never resurrect a session the user ended, no matter what
+// the delete got up to. The next successful sign-in removes it.
+export const SIGNED_OUT_KEY = 'mynaaiSignedOut';
+
 // CacheStorage: the cross-container channel. The entry is never fetched over the
 // network — it is a synthetic URL we put and read ourselves, so the worker's
 // fetch handler never sees it.
@@ -132,6 +150,9 @@ export function writeLocalSession(session) {
   if (!normalized) return false;
   const store = localStore();
   if (!store) return false;
+  // A real sign-in ends the signed-out state: the mirrors are allowed to be
+  // adopted again (and are rewritten by persistSession straight away).
+  try { store.removeItem(SIGNED_OUT_KEY); } catch { /* storage blocked */ }
   try {
     store.setItem(SESSION_TOKEN_KEY, JSON.stringify({ token: normalized.token }));
     store.setItem(SESSION_USER_KEY, JSON.stringify(normalized.user || {}));
@@ -148,10 +169,30 @@ export function writeLocalSession(session) {
 export function clearLocalSession() {
   const store = localStore();
   if (!store) return;
+  // The tombstone goes down FIRST and in the same synchronous pass as the keys
+  // it protects: from here on no mirror may be adopted, whatever the async
+  // cleanup below manages to delete.
+  try {
+    store.setItem(SIGNED_OUT_KEY, String(Date.now()));
+  } catch {
+    // A browser that refuses writes still gets the key removal below.
+  }
   try {
     SESSION_KEYS.forEach(key => store.removeItem(key));
   } catch {
     // ignore
+  }
+}
+
+// Did this device sign out since the last successful sign-in? Read by the boot
+// lookup so an installed app cannot adopt a mirror the user has ended.
+export function wasSignedOut() {
+  const store = localStore();
+  if (!store) return false;
+  try {
+    return Boolean(store.getItem(SIGNED_OUT_KEY));
+  } catch {
+    return false;
   }
 }
 
@@ -309,6 +350,9 @@ export async function adoptSession(session) {
 // The boot lookup: IndexedDB first (fast, already used by the worker), then the
 // shared cache. Returns null when this really is a device with no session.
 export async function restoreSession() {
+  // A device that signed out must stay signed out, even if the async cleanup
+  // never finished (see SIGNED_OUT_KEY).
+  if (wasSignedOut()) return null;
   const fromIndexedDb = await readIndexedDbSession();
   if (fromIndexedDb) return adoptSession(fromIndexedDb);
   const fromCache = await readCacheSession();
