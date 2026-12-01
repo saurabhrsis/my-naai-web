@@ -3446,7 +3446,18 @@ img.image-fallback-tile {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
   }
   .salon-card:hover { transform: none; border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
-  .salon-card-image-wrap { height: 100%; min-height: 0; aspect-ratio: auto; isolation: isolate; }
+  /* A square thumbnail, not a full-height strip. The photo used to run the whole
+     144px of the card at 104px wide, so a landscape salon shot was cropped to a
+     narrow portrait slice and the picture stood taller than anything else on
+     the card. 96 × 96, inset 8px from the card's edge and centred against the
+     text block, is a third shorter and reads as a framed photo rather than a
+     column. */
+  .salon-card-image-wrap {
+    width: 96px; height: 96px; margin-left: 8px; align-self: center;
+    aspect-ratio: auto; overflow: hidden; border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+    isolation: isolate;
+  }
   /* The lazy loader leaves the photo frame empty until the image is near the
      viewport — on a long list that read as "blank card, full card, blank card".
      A soft sheen behind the photo says "loading", and the image covers it the
@@ -3461,18 +3472,20 @@ img.image-fallback-tile {
   /* The salon's type, on the photo. The bookmark owns the top-right corner, so
      this sits at the top-left, 18px tall and clear of the picture's edge. */
   .salon-type-badge {
-    position: absolute; z-index: 2; top: 8px; left: 8px;
-    display: inline-flex; align-items: center; min-height: 18px; padding: 0 6px;
-    border-radius: 6px; color: var(--gold-soft); background: rgba(8, 8, 8, .66);
-    font-size: 8px; font-weight: 600; letter-spacing: .09em;
+    position: absolute; z-index: 2; top: 6px; left: 6px;
+    display: inline-flex; align-items: center; min-height: 16px; padding: 0 5px;
+    border-radius: 5px; color: var(--gold-soft); background: rgba(8, 8, 8, .7);
+    font-size: 7.5px; font-weight: 600; letter-spacing: .08em;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
   /* Capped like the distance pill: at 320px the status pill and this one share
      a 144px row, and a long label must ellipsise rather than push it out. */
   .salon-locate { min-height: 20px; max-width: 58%; padding: 0 8px; overflow: hidden; font-size: 9.5px; text-overflow: ellipsis; }
-  .bookmark-button { top: 8px; right: 8px; width: 26px; height: 26px; }
-  .bookmark-button svg { width: 14px; height: 14px; }
+  /* Sized for a thumbnail, not for a full-height photo: 22px keeps a third of
+     the 96px picture clear. */
+  .bookmark-button { top: 6px; right: 6px; width: 22px; height: 22px; }
+  .bookmark-button svg { width: 12px; height: 12px; }
 
   .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; overflow: hidden; }
   .salon-type { display: none; }
