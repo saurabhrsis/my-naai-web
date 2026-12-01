@@ -338,9 +338,13 @@ describe('ShopScreen', () => {
     // The grid's rows share one height, and every card fills its row.
     expectPhone('.shop-grid', /grid-auto-rows:\s*1fr/);
     expectPhone('.shop-card', /height:\s*100%/);
-    expectPhone('.shop-card-media', /aspect-ratio:\s*1\s*\/\s*1/);
-    expectPhone('.shop-card-body h3', /min-height:\s*2\.6em/);
+    // 4:3, not square: a square photo made the card as tall as it is wide and
+    // pushed the buying copy into a stripe at the bottom.
+    expectPhone('.shop-card-media', /aspect-ratio:\s*4\s*\/\s*3/);
     expectPhone('.shop-card-body h3', /font-size:\s*13px/);
+    // No reserved second line: a one-line name used to leave a gap the height
+    // of another line between the name and the brand line.
+    expect(phone('.shop-card-body h3').body).not.toMatch(/min-height/);
     // A long MRP ellipsises instead of wrapping the price onto a second line.
     expectPhone('.shop-card-price-row', /flex-wrap:\s*nowrap/);
     expectPhone('.shop-card-price-row', /min-height:\s*22px/);

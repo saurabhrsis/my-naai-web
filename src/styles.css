@@ -607,7 +607,17 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 /* No distance published: the row carries who the salon is for instead of an
    empty half. */
 .salon-kind { max-width: 54%; overflow: hidden; text-overflow: ellipsis; color: var(--muted); background: rgba(255, 255, 255, .035); }
+/* With no location there is no distance to print: the row offers the fix
+   instead of a blank half. Gold, because it is the one thing on the card a
+   customer can act on. */
+.salon-locate { display: inline-flex; align-items: center; gap: 4px; min-height: 21px; padding: 0 8px; border-radius: 999px; color: var(--gold); background: rgba(241, 185, 108, .1); box-shadow: inset 0 0 0 1px rgba(241, 185, 108, .28); font-size: 9.5px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+.salon-locate:disabled { opacity: .6; cursor: progress; }
 .salon-type { display: block; color: #8e9695; font-size: 9px; letter-spacing: .12em; font-weight: 600; }
+/* The salon's type ("MEN" / "WOMEN" / "UNISEX") as a chip on the photo. It is
+   hidden at desktop widths, where the same fact is already the uppercase line
+   above the name, and it is the only place the phone card can show it without
+   spending a row of its own. */
+.salon-type-badge { display: none; }
 .salon-card h3 { overflow: hidden; margin: 5px 0 0; font-size: 16px; line-height: 1.15; letter-spacing: -.025em; text-overflow: ellipsis; white-space: nowrap; }
 .rating { display: inline-flex; align-items: center; gap: 3px; color: var(--gold); font-size: 11px; white-space: nowrap; }
 .rating b { color: var(--white); font-size: 11px; }
@@ -2803,14 +2813,14 @@ img.image-fallback-tile {
   .shop-select-caret { right: 6px; }
 
   .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; grid-auto-rows: 1fr; }
-  .skeleton-card.shop-skeleton { min-height: 268px; }
+  .skeleton-card.shop-skeleton { min-height: 232px; }
 
   /* ── The product card, on a phone ────────────────────────────────────────
      Two per row IS the shop on a phone, so the card is a fixed column of
      reserved rows rather than whatever the data happens to fill:
 
-       photo   square (an uploaded product shot is square — no bands)
-       name    2 lines @ 13/1.3, weight 600  ≈ 34px
+       photo   4:3 (a square shot sits whole inside it, never cropped)
+       name    1–2 lines @ 13/1.3, weight 600
        brand   one 9px uppercase line        ≈ 12px
        price   one 22px line, MRP ellipsised
        action  a 34px full-width ADD / stepper
@@ -2825,11 +2835,13 @@ img.image-fallback-tile {
      is also the cue that the whole card opens the product. */
   .shop-card:active { transform: scale(.985); }
 
-  /* Square on a phone. The catalog's uploads are square product shots, and a
-     25:22 frame left a band on each side of every one of them; 1:1 shows the
-     photo at full width with no band at all (and a portrait upload loses less
-     to the matte). The photo is still `contain`ed, so nothing is ever cut. */
-  .shop-card-media { width: 100%; flex: none; aspect-ratio: 1 / 1; }
+  /* 4:3 on a phone. A square frame made the photo as tall as the card is wide,
+     which left two cards filling a whole phone screen and pushed the buying
+     copy into a stripe at the bottom; three quarters of the width keeps the
+     product large and gives the name, price and ADD room to breathe. The photo
+     is still `contain`ed — a square shot sits whole inside the frame, and the
+     space either side of it carries the photo's own blurred colour. */
+  .shop-card-media { width: 100%; flex: none; aspect-ratio: 4 / 3; }
   .shop-card-image { padding: 8px; }
   .shop-off-badge { top: 7px; left: 7px; display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 7px; font-size: 9.5px; letter-spacing: .01em; }
   .shop-card-rating { right: 7px; bottom: 7px; display: inline-flex; align-items: center; gap: 2px; min-height: 20px; padding: 0 6px; border-radius: 7px; font-size: 9.5px; }
@@ -2838,8 +2850,14 @@ img.image-fallback-tile {
   .shop-stock-veil { padding: 5px 10px; font-size: 9.5px; }
 
   .shop-card-body { gap: 0; padding: 9px 10px 10px; }
-  .shop-card-body h3 { font-size: 13px; line-height: 1.3; min-height: 2.6em; letter-spacing: -.005em; }
-  .shop-card-salon { margin-top: 3px; font-size: 9px; letter-spacing: .05em; }
+  /* No reserved second line any more: a one-line name used to leave a hole the
+     height of another line between the name and the brand. The name still
+     clamps at two lines, so the worst case is bounded — the slack of a short
+     name now lands above the price, where it reads as padding. */
+  .shop-card-body h3 { font-size: 13px; line-height: 1.3; letter-spacing: -.005em; }
+  /* Explicit line-height: at 9px the inherited box clipped the descenders of
+     a long category name instead of ellipsising it cleanly. */
+  .shop-card-salon { margin-top: 3px; font-size: 9px; line-height: 1.4; letter-spacing: .05em; }
   /* Price and MRP never wrap onto a second line: a long MRP ellipsises, so the
      action row below can never move. */
   .shop-card-price-row { flex-wrap: nowrap; min-height: 22px; padding-top: 7px; gap: 5px; }
@@ -2873,7 +2891,7 @@ img.image-fallback-tile {
   /* One more step down on a 320px screen — the same five rows, a touch
      tighter, so the two cards still fit the fold. */
   .shop-card-body { padding: 8px 9px 9px; }
-  .shop-card-body h3 { font-size: 12.5px; min-height: 2.6em; }
+  .shop-card-body h3 { font-size: 12.5px; }
   .shop-card-price-row strong { font-size: 14px; }
   .shop-card-salon { font-size: 8.5px; }
   .shop-off-badge { top: 6px; left: 6px; padding: 0 6px; font-size: 9px; }
@@ -3440,6 +3458,19 @@ img.image-fallback-tile {
     animation: salon-photo-wait 1.8s linear infinite;
   }
   .salon-card-image { position: relative; z-index: 1; }
+  /* The salon's type, on the photo. The bookmark owns the top-right corner, so
+     this sits at the top-left, 18px tall and clear of the picture's edge. */
+  .salon-type-badge {
+    position: absolute; z-index: 2; top: 8px; left: 8px;
+    display: inline-flex; align-items: center; min-height: 18px; padding: 0 6px;
+    border-radius: 6px; color: var(--gold-soft); background: rgba(8, 8, 8, .66);
+    font-size: 8px; font-weight: 600; letter-spacing: .09em;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  /* Capped like the distance pill: at 320px the status pill and this one share
+     a 144px row, and a long label must ellipsise rather than push it out. */
+  .salon-locate { min-height: 20px; max-width: 58%; padding: 0 8px; overflow: hidden; font-size: 9.5px; text-overflow: ellipsis; }
   .bookmark-button { top: 8px; right: 8px; width: 26px; height: 26px; }
   .bookmark-button svg { width: 14px; height: 14px; }
 
