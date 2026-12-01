@@ -172,6 +172,27 @@ describe('tab names are whole at every width', () => {
     expect(Number(/min-height:\s*(\d+)px/.exec(button)[1])).toBeGreaterThanOrEqual(42);
   });
 
+  // "Align Booking Request / My Booking to the new combination — the premium
+  // circular-border button." Two equal pills on the page's own surface, not a
+  // boxed segmented control.
+  it('draws the two booking tabs as equal circular-border pills', () => {
+    const button = body('.booking-mode-switch button');
+    expect(button).toContain('border: 1px solid var(--line)');
+    expect(button).toContain('border-radius: 999px');
+    expect(button).toContain('flex: 1 1 0');
+    expect(button).toContain('min-height: 44px');
+    // The open one is outlined in gold, not filled as a slab.
+    const active = body('.booking-mode-switch button.active');
+    expect(active).toContain('color: var(--gold)');
+    expect(active).toContain('background: var(--gold-wash)');
+    expect(active).toContain('border-color: rgba(241, 185, 108, .55)');
+    expect(active).not.toContain('background: var(--gold);');
+    // No panel around them any more.
+    const switchBox = body('.booking-mode-switch');
+    expect(switchBox).toContain('border: 0');
+    expect(switchBox).toContain('background: transparent');
+  });
+
   it('keeps the small print legible on a large screen, and inside the bar on a small one', () => {
     // The type-scale block is the last 1024px section in the file.
     const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));

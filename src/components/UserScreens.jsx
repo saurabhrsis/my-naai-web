@@ -851,7 +851,10 @@ export function HomeScreen({ session, navigate, notify }) {
         </div>
         <AdCarousel ads={ads} />
         <div className="home-app-tiles" role="group" aria-label="Salon categories">
-          <button type="button" onClick={revealSalons}><span className="home-app-tile-icon"><Scissors size={19} /></span><span>Salon Booking</span></button>
+          {/* The page you are on: always lit, so the row reads "you are browsing
+              salons" and the Male/Female tiles beside it read as the filter they
+              are. */}
+          <button type="button" className="is-active" aria-current="true" onClick={revealSalons}><span className="home-app-tile-icon"><Scissors size={19} /></span><span>Salon Booking</span></button>
           <button type="button" onClick={() => { setGender('male'); revealSalons(); }} aria-pressed={gender === 'male'}><span className="home-app-tile-icon"><Sparkles size={19} /></span><span>Grooming</span></button>
           <button type="button" onClick={() => { setGender('female'); revealSalons(); }} aria-pressed={gender === 'female'}><span className="home-app-tile-icon"><Gem size={19} /></span><span>Beauty Care</span></button>
           <button type="button" onClick={() => navigate('shop')}><span className="home-app-tile-icon"><ShoppingBag size={19} /></span><span>MyNaai Shop</span></button>

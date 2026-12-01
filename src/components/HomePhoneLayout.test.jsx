@@ -174,6 +174,32 @@ describe('phone home — the whole list', () => {
     expect(navigate).toHaveBeenCalledWith('shop');
   });
 
+  it('lights Salon Booking and Grooming on arrival, and moves the light with the filter', async () => {
+    setPhone(true);
+    await mount();
+
+    const tiles = () => Array.from(container.querySelectorAll('.home-app-tiles button'));
+    // "Salon Booking" is the list you are on: always lit, and marked current
+    // rather than pressed (it is not a toggle).
+    expect(tiles()[0].className).toContain('is-active');
+    expect(tiles()[0].getAttribute('aria-current')).toBe('true');
+    // The screen opens on the male filter, so Grooming is the lit one of the
+    // two category tiles — that is the "Salon Booking + Grooming active" the
+    // home page asks for.
+    expect(tiles()[1].getAttribute('aria-pressed')).toBe('true');
+    expect(tiles()[2].getAttribute('aria-pressed')).toBe('false');
+    // The shop tile is a link, never a state.
+    expect(tiles()[3].className).not.toContain('is-active');
+    expect(tiles()[3].getAttribute('aria-pressed')).toBeNull();
+
+    await act(async () => { tiles()[2].click(); });
+    await flush();
+    expect(tiles()[1].getAttribute('aria-pressed')).toBe('false');
+    expect(tiles()[2].getAttribute('aria-pressed')).toBe('true');
+    // …and the page stays lit through all of it.
+    expect(tiles()[0].className).toContain('is-active');
+  });
+
   it('keeps the Male/Female filter on the same line as the search box', async () => {
     setPhone(true);
     await mount();
