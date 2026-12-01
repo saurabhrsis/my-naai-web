@@ -52,7 +52,8 @@ describe('salon cards are one size', () => {
     expect(card[0]).not.toMatch(/[^-]height: 144px/);
     // Same two-column card as the app's list, with the photo filling its column.
     expect(card[0]).toContain('grid-template-columns: 104px minmax(0, 1fr)');
-    expect(phone).toMatch(/\.salon-card-image-wrap \{[^}]*min-height: 0[^}]*aspect-ratio: auto/);
+    // A 96px square thumbnail, centred against the text — not a full-height strip.
+    expect(phone).toMatch(/\.salon-card-image-wrap \{[^}]*width: 96px; height: 96px[^}]*align-self: center/);
     // The body is clipped to the box instead of growing it.
     expect(phone).toMatch(/\.salon-card-body \{[^}]*height: 100%[^}]*overflow: hidden/);
     // One ellipsised line, however long the address the API sends.
@@ -101,7 +102,7 @@ describe('the salon type and the distance a phone card can show', () => {
     // name, so the chip would say it twice.
     expect(body('.salon-type-badge')).toContain('display: none');
     const phone = css.slice(css.indexOf('min-height: 144px'));
-    expect(phone).toMatch(/\.salon-type-badge \{[^}]*position: absolute[^}]*top: 8px; left: 8px/);
+    expect(phone).toMatch(/\.salon-type-badge \{[^}]*position: absolute[^}]*top: 6px; left: 6px/);
     // Above the photo (z-index 1) and under nothing it needs to be read past.
     expect(phone).toMatch(/\.salon-type-badge \{[^}]*z-index: 2/);
   });
