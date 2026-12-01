@@ -1584,6 +1584,31 @@ describe('Login permission flow', () => {
     expect(container.textContent).not.toContain('did not finish');
   });
 
+  it('opens the login card with a header row instead of a blank top-right corner', async () => {
+    // Reported: "Login page showing blank space in right top corner." The form
+    // used to start straight on the black panel with nothing beside it, so the
+    // right of the first line was empty at every width. The card now opens with
+    // its own header row — brand on a phone, role chip on the right — and the
+    // legal line sits outside it.
+    await mount();
+
+    const card = container.querySelector('.login-page .auth-form-wrap');
+    expect(card).not.toBeNull();
+    const head = card.querySelector('.login-card-head');
+    expect(head).not.toBeNull();
+    // Nothing floats above the header row.
+    expect(card.firstElementChild).toBe(head);
+    expect(head.querySelector('.mobile-auth-brand')).not.toBeNull();
+    const chip = head.querySelector('.login-hero-badge');
+    expect(chip).not.toBeNull();
+    expect(chip.textContent).toContain('Customer login');
+    // One chip, in the header — not stacked again under the eyebrow.
+    expect(card.querySelectorAll('.login-hero-badge').length).toBe(1);
+    // The terms line belongs to the panel, under the card.
+    expect(container.querySelector('.auth-form-panel > .auth-legal')).not.toBeNull();
+    expect(card.querySelector('.auth-legal')).toBeNull();
+  });
+
   it('asks in the same tap as Continue with OTP, then sends it', async () => {
     grantOnRequest();
     // Exactly like the real thing: the silent read finds nothing until the user
