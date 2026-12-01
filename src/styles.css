@@ -587,7 +587,10 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .location-fallback-notice button { flex: none; align-self: center; }
 /* One row, one height. `grid-auto-rows: 1fr` makes every ROW the same height as
    the tallest card in the grid, so a long salon name no longer leaves the next
-   row visibly shorter — the "cards are sized by their photo" report. */
+   row visibly shorter — the "cards are sized by their photo" report. This is
+   what the multi-column layouts need, where neighbouring cards are compared
+   across a row; the single-column phone list drops back to `auto` (see the
+   phone block) because there a taller neighbour would only add emptiness. */
 .salon-grid { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; align-items: stretch; gap: 14px; }
 /* Full width at every size — a card that hugs one side of the phone (the
    left-aligned look reported on mobile) usually means the grid item never
@@ -3629,12 +3632,18 @@ img.image-fallback-tile {
   .home-app-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
   .home-app-section-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
 
-  .salon-grid { gap: 10px; }
+  /* One card per row, so there is nothing to line up across columns: every row
+     takes the height of its own card. Equal rows (`1fr`, the base rule) made a
+     salon with a one-line name as tall as the tallest card in the list, and the
+     height it did not need had to go somewhere — first under the name, then
+     above the Book button. Now it does not exist: the card is exactly as tall as
+     the name, the pills, the address and the button it prints. */
+  .salon-grid { gap: 10px; grid-auto-rows: auto; }
 
   /* ── The salon card, on a phone ──────────────────────────────────────────
      Photo on the left, details on the right, one full-width action. Every row
-     inside the body is a reserved height, so the cards read as one column no
-     matter what the API sends:
+     inside the body is a known height, so the card is the sum of what the API
+     sent and nothing more:
 
        name     1–2 lines @ 14.5/1.25 ≈ 18–36px  (clamped at two)
        meta     one 20px pill row
@@ -3643,28 +3652,25 @@ img.image-fallback-tile {
        gaps     3 × 4px              = 12px
        padding  10 + 10              = 20px
        ─────────────────────────────────────
-       total                         ≈ 119–137px, in a 144px box; whatever a
-                                     short name leaves spare stays above the
-                                     pinned Book button, never under the name.
+       the card is that sum         ≈ 119px (one-line name) or 137px (two)
 
-     `min-height` rather than `height`: a phone that renders larger text grows
-     the card instead of clipping the button, which is the failure this box has
-     had twice. */
+     No height and no minimum: the card is a grid whose rows are auto, so it is
+     exactly as tall as the rows above. There is no reserved line and no fixed
+     box for spare height to collect in, which is what kept producing an empty
+     band — under the name first, then above the Book button. */
   .salon-card {
     display: grid; grid-template-columns: 104px minmax(0, 1fr);
     align-items: stretch;
-    min-height: 144px;
     border-radius: 16px;
     background: linear-gradient(165deg, #161616, var(--card) 62%);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
   }
   .salon-card:hover { transform: none; border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
   /* A square thumbnail, not a full-height strip. The photo used to run the whole
-     144px of the card at 104px wide, so a landscape salon shot was cropped to a
+     height of the card at 104px wide, so a landscape salon shot was cropped to a
      narrow portrait slice and the picture stood taller than anything else on
      the card. 96 × 96, inset 8px from the card's edge and centred against the
-     text block, is a third shorter and reads as a framed photo rather than a
-     column. */
+     text block, reads as a framed photo rather than a column. */
   .salon-card-image-wrap {
     width: 96px; height: 96px; margin-left: 8px; align-self: center;
     aspect-ratio: auto; overflow: hidden; border-radius: 12px;

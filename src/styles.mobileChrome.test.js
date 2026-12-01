@@ -25,7 +25,7 @@ const body = selector => {
 const root = css.slice(css.indexOf(':root'), css.indexOf(':root') + 2600);
 // The card's phone rules live in the app-feed block; later 639px blocks only
 // touch other screens, so slice from the one that introduces the 146px card.
-const phone = css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('min-height: 144px')));
+const phone = css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('.home-app-tiles { display: grid')));
 const bottomPinned = css.slice(css.search(/@media \(max-width: 1023px\) \{\s*\.app-shell:not/));
 const rule = selector => {
   const match = new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`, 'm').exec(css);
@@ -42,16 +42,20 @@ describe('a long salon name can never hide the card buttons', () => {
     expect(rule('.salon-address')).toContain('flex: 0 1 auto');
   });
 
-  it('reserves room for every line inside the fixed phone card', () => {
+  it('is exactly as tall as the rows it prints, with no leftover band', () => {
     // 10px padding top and bottom + the name (one or two lines) + a 20px pill
     // row + a 15px address line + the 34px footer + three 4px gaps ≈ 119–137px,
-    // inside the 144px box: the footer can never land outside the card. The box
-    // is a `min-height`, so a phone rendering larger text grows the card instead
-    // of clipping the button, and the height a one-line name does not use stays
-    // above the pinned button rather than under the name.
-    const card = /\.salon-card \{[^}]*min-height: 144px[^}]*\}/.exec(phone);
+    // and the card is that sum — no fixed box for spare height to collect in.
+    // Twice now a one-line name has pushed its unused height somewhere (under
+    // the name, then above the Book button); the row now takes the card's own
+    // height, so there is nowhere for it to go.
+    const card = /\.salon-card \{[^}]*\}/.exec(phone);
     expect(card).not.toBeNull();
-    expect(card[0]).not.toMatch(/[^-]height: 144px/);
+    expect(card[0]).not.toContain('min-height');
+    expect(card[0]).not.toMatch(/[^-]height:/);
+    // One card per row on a phone, so a row no longer takes the height of the
+    // tallest card in the list.
+    expect(phone).toMatch(/\.salon-grid \{[^}]*grid-auto-rows: auto/);
     expect(phone).toMatch(/\.card-book-button \{[^}]*min-height: 34px/);
     expect(phone).toMatch(/\.salon-card-footer \{ flex: none; margin-top: auto; \}/);
   });
@@ -278,7 +282,7 @@ describe('page titles on a phone', () => {
 // remaining width, the male/female switch keeps its own, and both are the same
 // 46px tall pill so neither sits on a different baseline.
 describe('the mobile search row is one 46px line', () => {
-  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('min-height: 144px')));
+  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('.home-app-tiles { display: grid')));
 
   it('gives the field and the gender switch the same height and radius', () => {
     const block = phoneBlock();
@@ -310,7 +314,7 @@ describe('the mobile search row is one 46px line', () => {
 });
 
 describe('every salon card fills its frame the same way', () => {
-  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('min-height: 144px')));
+  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('.home-app-tiles { display: grid')));
 
   it('sizes the name row to the name, so a short one leaves no empty band', () => {
     const block = phoneBlock();
@@ -341,7 +345,7 @@ describe('every salon card fills its frame the same way', () => {
 // closed salon. Each of those rows is bounded below — none of them may push the
 // Book button out of the card.
 describe('the card bounds every value it prints', () => {
-  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('min-height: 144px')));
+  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('.home-app-tiles { display: grid')));
 
   it('wraps a name with no spaces instead of overflowing its line', () => {
     const title = /\.salon-card h3 \{([^}]*)\}/.exec(phoneBlock());

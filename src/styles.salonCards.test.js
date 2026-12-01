@@ -17,10 +17,14 @@ const body = selector => {
 };
 
 describe('salon cards are one size', () => {
-  it('gives every grid row the same height', () => {
+  it('gives every grid row the same height where cards share a row', () => {
+    // The base (one- and multi-column) rule: rows equalise so a long name cannot
+    // make its neighbour look stunted. The single-column phone list opts out —
+    // equal rows there would only add empty height to short-name cards.
     const grid = body('.salon-grid');
     expect(grid).toContain('grid-auto-rows: 1fr');
     expect(grid).toContain('align-items: stretch');
+    expect(css).toMatch(/\.salon-grid \{[^}]*gap: 10px; grid-auto-rows: auto/);
   });
 
   it('makes the card a column with a fixed photo and a flexible body', () => {
@@ -43,13 +47,17 @@ describe('salon cards are one size', () => {
     expect(address[1]).toContain('overflow: hidden');
   });
 
-  it('fixes the card height on a phone, where the image used to set it', () => {
+  it('sizes the phone card to what it prints, not to the tallest card in the list', () => {
     const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
-    const card = /\.salon-card \{[^}]*min-height: 144px[^}]*\}/.exec(phone);
+    const card = /\.salon-card \{[^}]*\}/.exec(phone);
     expect(card).not.toBeNull();
-    // A minimum, not a fixed height: a phone rendering larger text grows the
-    // card instead of clipping the button off the bottom.
-    expect(card[0]).not.toMatch(/[^-]height: 144px/);
+    // No fixed height and no minimum: a phone rendering larger text grows the
+    // card instead of clipping the button off the bottom, and a one-line salon
+    // name leaves no height behind.
+    expect(card[0]).not.toContain('min-height');
+    expect(card[0]).not.toMatch(/[^-]height:/);
+    // One card per row here, so the row follows its own card.
+    expect(phone).toMatch(/\.salon-grid \{[^}]*grid-auto-rows: auto/);
     // Same two-column card as the app's list, with the photo filling its column.
     expect(card[0]).toContain('grid-template-columns: 104px minmax(0, 1fr)');
     // A 96px square thumbnail, centred against the text — not a full-height strip.
@@ -101,7 +109,7 @@ describe('the salon type and the distance a phone card can show', () => {
     // Hidden by default: the desktop card already reads "MALE SALON" above the
     // name, so the chip would say it twice.
     expect(body('.salon-type-badge')).toContain('display: none');
-    const phone = css.slice(css.indexOf('min-height: 144px'));
+    const phone = css.slice(css.indexOf('.home-app-tiles { display: grid'));
     expect(phone).toMatch(/\.salon-type-badge \{[^}]*position: absolute[^}]*top: 6px; left: 6px/);
     // Above the photo (z-index 1) and under nothing it needs to be read past.
     expect(phone).toMatch(/\.salon-type-badge \{[^}]*z-index: 2/);
