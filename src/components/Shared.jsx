@@ -112,11 +112,47 @@ export { getDistanceInKm, normalizeDistanceInKm, formatDistanceInKm, formatCoord
 // to `false` in the database (any salon that was never manually toggled
 // carries the default), and trusting it as a boolean used to make every such
 // salon read CLOSED in the middle of its working hours.
+const WEEK_DAY_NAMES = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+// A weekly off is stored as either its name ("Sunday") or its index (0 = Sunday,
+// the JS `getDay()` order): the partner editor writes `[Number(holiday)]`
+// whenever the value looks numeric. Comparing only names meant a salon whose
+// off-day was saved as `1` still read "Open now" every Monday.
+function isHolidayDay(holidayDays, weekdayName) {
+  const today = String(weekdayName || '').trim().toLowerCase();
+  const todayIndex = WEEK_DAY_NAMES.indexOf(today);
+  return (Array.isArray(holidayDays) ? holidayDays : []).some(day => {
+    if (day === null || day === undefined || day === '') return false;
+    const raw = String(day).trim().toLowerCase();
+    if (raw === today) return true;
+    const numeric = Number(raw);
+    return Number.isFinite(numeric) && Math.trunc(numeric) === numeric && numeric >= 0 && numeric <= 6 && numeric === todayIndex;
+  });
+}
+
+// "HH:MM[:SS]" → minutes past midnight, or null when the value is not a time.
+function clockMinutes(value) {
+  if (!value) return null;
+  const parts = String(value).slice(0, 5).split(':').map(Number);
+  if (parts.length < 2 || parts.some(Number.isNaN)) return null;
+  return parts[0] * 60 + parts[1];
+}
+
+// A window that may run past midnight (20:00 → 02:00) counts as one stretch.
+function withinWindow(currentMinutes, start, end) {
+  const startMinutes = clockMinutes(start);
+  const endMinutes = clockMinutes(end);
+  if (startMinutes === null || endMinutes === null) return false;
+  return endMinutes > startMinutes
+    ? currentMinutes >= startMinutes && currentMinutes < endMinutes
+    : currentMinutes >= startMinutes || currentMinutes < endMinutes;
+}
+
 export function getSalonStatus(businessHours = [], explicitOpen, now = new Date()) {
   const schedule = Array.isArray(businessHours) ? businessHours[0] : businessHours;
   if (!schedule?.openingTime || !schedule?.closingTime) {
-    if (typeof explicitOpen === 'boolean') return explicitOpen ? { isOpen: true, text: 'OPEN NOW', color: GREEN } : { isOpen: false, text: 'CLOSED', color: RED };
-    return { isOpen: false, text: 'CLOSED', color: RED };
+    if (typeof explicitOpen === 'boolean') return explicitOpen ? { isOpen: true, text: 'OPEN NOW', color: GREEN, reason: 'manual' } : { isOpen: false, text: 'CLOSED', color: RED, reason: 'manual' };
+    return { isOpen: false, text: 'CLOSED', color: RED, reason: 'unknown' };
   }
 
   const nowParts = new Intl.DateTimeFormat('en-GB', {
@@ -128,15 +164,15 @@ export function getSalonStatus(businessHours = [], explicitOpen, now = new Date(
   let hourValue = Number(nowParts.find(part => part.type === 'hour')?.value || 0);
   if (hourValue === 24) hourValue = 0;
   const currentMinutes = hourValue * 60 + Number(nowParts.find(part => part.type === 'minute')?.value || 0);
-  const opening = String(schedule.openingTime).slice(0, 5).split(':').map(Number);
-  const closing = String(schedule.closingTime).slice(0, 5).split(':').map(Number);
-  const openingMinutes = opening[0] * 60 + opening[1];
-  const closingMinutes = closing[0] * 60 + closing[1];
-  if ((schedule.holidayDays || []).some(day => String(day).toLowerCase() === String(currentDay).toLowerCase())) return { isOpen: false, text: 'CLOSED · HOLIDAY', color: RED };
-  const isOpen = closingMinutes > openingMinutes
-    ? currentMinutes >= openingMinutes && currentMinutes < closingMinutes
-    : currentMinutes >= openingMinutes || currentMinutes < closingMinutes;
-  return { isOpen, text: isOpen ? 'OPEN NOW' : 'CLOSED', color: isOpen ? GREEN : RED };
+  if (isHolidayDay(schedule.holidayDays, currentDay)) return { isOpen: false, text: 'CLOSED · HOLIDAY', color: RED, reason: 'holiday' };
+  const isOpen = withinWindow(currentMinutes, schedule.openingTime, schedule.closingTime);
+  // The salon publishes a break inside its own opening hours (lunch, a staff
+  // change-over). The door is open but the chair is not, so a booking taken
+  // then is a booking the salon cannot keep — the card must not say "Open now".
+  if (isOpen && withinWindow(currentMinutes, schedule.breakStartTime, schedule.breakEndTime)) {
+    return { isOpen: false, text: 'ON BREAK', color: RED, reason: 'break' };
+  }
+  return { isOpen, text: isOpen ? 'OPEN NOW' : 'CLOSED', color: isOpen ? GREEN : RED, reason: isOpen ? 'open' : 'hours' };
 }
 
 // The salon's own opening hours, as one line ("09:00 am – 09:00 pm"), or '' when

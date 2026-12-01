@@ -124,9 +124,11 @@ describe('phone home — the whole list', () => {
     setPhone(true);
     await mount();
 
-    expect(metaText(0)).toBe('Open now 0.4 km away');
+    // The distance is just the distance: "0.4 km", not "0.4 km away".
+    expect(metaText(0)).toBe('Open now 0.4 km');
+    expect(metaText(0)).not.toContain('away');
     // A closed salon is red and read as closed, not as "open now".
-    expect(metaText(1)).toBe('Closed 1.2 km away');
+    expect(metaText(1)).toBe('Closed 1.2 km');
     const statuses = Array.from(container.querySelectorAll('.salon-card .salon-status'));
     expect(statuses[0].classList.contains('open')).toBe(true);
     expect(statuses[1].classList.contains('closed')).toBe(true);
@@ -175,6 +177,74 @@ describe('phone home — the whole list', () => {
     expect(hero).not.toBeNull();
     expect(hero.textContent).toContain('Your Style.');
     expect(hero.textContent).toContain('Your Choice.');
+  });
+});
+
+describe('open/closed is the salon\'s real status', () => {
+  // The card must read the clock, not a flag the API snapshotted (or defaulted
+  // to false) whenever the salon has published timings.
+  const istMinutesNow = () => {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    let hour = Number(parts.find(part => part.type === 'hour').value);
+    if (hour === 24) hour = 0;
+    return hour * 60 + Number(parts.find(part => part.type === 'minute').value);
+  };
+  const istWeekdayIndex = () => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    .indexOf(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date()));
+  const clock = total => {
+    const minutes = ((Math.round(total) % 1440) + 1440) % 1440;
+    return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:00`;
+  };
+  const withHours = (salon, hours) => ({ ...salon, businessHours: [{ openingTime: hours.open, closingTime: hours.close, holidayDays: [], breakStartTime: null, breakEndTime: null, ...hours }] });
+
+  it('opens a salon the API flagged closed when its published hours say open', async () => {
+    setPhone(true);
+    const now = istMinutesNow();
+    api.userSalonList.mockResolvedValue({
+      status: 'SUCCESS',
+      data: { salons: [withHours({ ...salons[0], isOpen: false }, { open: clock(now - 30), close: clock(now + 30) })] },
+    });
+    api.userSalonListPublic.mockResolvedValue({
+      status: 'SUCCESS',
+      data: { salons: [withHours({ ...salons[0], isOpen: false }, { open: clock(now - 30), close: clock(now + 30) })] },
+    });
+    await mount();
+
+    expect(metaText(0)).toBe('Open now 0.4 km');
+    const cta = container.querySelector('.card-book-button');
+    expect(cta.disabled).toBe(false);
+    expect(cta.textContent).toBe('Book now');
+  });
+
+  it('closes a salon on its weekly off, whether the off-day is a name or a number', async () => {
+    setPhone(true);
+    const now = istMinutesNow();
+    const day = istWeekdayIndex();
+    const onHoliday = withHours({ ...salons[0], isOpen: true }, { open: clock(now - 30), close: clock(now + 30), holidayDays: [day] });
+    api.userSalonList.mockResolvedValue({ status: 'SUCCESS', data: { salons: [onHoliday] } });
+    api.userSalonListPublic.mockResolvedValue({ status: 'SUCCESS', data: { salons: [onHoliday] } });
+    await mount();
+
+    expect(metaText(0)).toBe('Closed 0.4 km');
+    const cta = container.querySelector('.card-book-button');
+    expect(cta.disabled).toBe(true);
+    expect(cta.textContent).toBe('Closed');
+    // …and the pill says why, in words, next to the red dot.
+    expect(container.querySelector('.salon-status').classList.contains('closed')).toBe(true);
+  });
+
+  it('says "On break" during the salon\'s own break, and blocks booking', async () => {
+    setPhone(true);
+    const now = istMinutesNow();
+    const onBreak = withHours({ ...salons[0], isOpen: true }, {
+      open: clock(now - 60), close: clock(now + 60), breakStartTime: clock(now - 5), breakEndTime: clock(now + 5),
+    });
+    api.userSalonList.mockResolvedValue({ status: 'SUCCESS', data: { salons: [onBreak] } });
+    api.userSalonListPublic.mockResolvedValue({ status: 'SUCCESS', data: { salons: [onBreak] } });
+    await mount();
+
+    expect(metaText(0)).toBe('On break 0.4 km');
+    expect(container.querySelector('.card-book-button').disabled).toBe(true);
   });
 });
 
