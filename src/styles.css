@@ -401,12 +401,16 @@ img { display: block; max-width: 100%; }
 .mobile-shell-menu button.active { color: var(--gold); background: var(--gold-wash); }
 .mobile-shell-menu-logout { margin-top: 5px; color: #ff9d95 !important; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px !important; }
 .mobile-shell-menu-logout:hover { background: rgba(242, 123, 116, .1) !important; }
-.mobile-nav { position: fixed; z-index: 40; left: max(10px, var(--safe-left)); right: max(10px, var(--safe-right)); bottom: max(9px, var(--safe-bottom)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 5px 7px; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; background: rgba(19, 19, 19, .94); box-shadow: 0 12px 45px rgba(0,0,0,.5); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.mobile-nav { position: fixed; z-index: 40; left: max(10px, var(--safe-left)); right: max(10px, var(--safe-right)); bottom: max(9px, var(--safe-bottom)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* The bar is a rounded, blurred pane. Its corner radius is 20px, and a control
+     drawn inside 5px of that corner reads as a clipped icon ("cut from the
+     bottom-left") — the padding keeps every tab inside the straight edges. */
+  padding: 9px 9px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; background: rgba(19, 19, 19, .94); box-shadow: 0 12px 45px rgba(0,0,0,.5); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 /* A tab label is one line of small type in a quarter of the screen: it must
    never be cut in half. The button clips its own content and the label ellipses
    if a translation of a label ever outgrows the column (the tab still works —
    it is a grid cell, not text overflow). */
-.mobile-nav button { min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 3px 2px; color: #6f7978; background: transparent; font-size: var(--text-micro); font-weight: 400; line-height: 1.2; letter-spacing: .01em; white-space: nowrap; }
+.mobile-nav button { min-width: 0; overflow: visible; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 2px 2px 3px; color: #6f7978; background: transparent; font-size: var(--text-micro); font-weight: 400; line-height: 1.2; letter-spacing: .01em; white-space: nowrap; }
 .mobile-nav button > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .mobile-nav button > svg:first-child { flex: none; }
 /* The tab you are on is the one that reads bold — one weight apart, not a
@@ -3298,7 +3302,7 @@ img.image-fallback-tile {
 
 /* The app's bottom bar: the icon sits in a circle, the label underneath. */
 .mobile-nav button { gap: 5px; }
-.mobile-nav button > svg:first-child { box-sizing: content-box; width: 19px; height: 19px; padding: 7px; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; background: rgba(255,255,255,.04); }
+.mobile-nav button > svg:first-child { box-sizing: content-box; flex: none; width: 18px; height: 18px; padding: 7px; overflow: visible; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; background: rgba(255,255,255,.04); }
 .mobile-nav button.active > svg:first-child { border-color: rgba(241,185,108,.45); background: var(--gold-wash); }
 
 @media (max-width: 639px) {
@@ -3798,9 +3802,27 @@ h1, h2, h3 { text-wrap: balance; }
    notch rather than clip. Nothing here removes a feature — only the padding
    that a thumb does not need. */
 @media (max-width: 380px) {
-  .mobile-nav { padding: 7px 4px 6px; }
-  .mobile-nav button { gap: 4px; padding: 2px 1px; font-size: 9px; }
+  .mobile-nav { padding: 8px 6px 7px; }
+  .mobile-nav button { gap: 4px; padding: 1px; font-size: 9px; }
   .mobile-nav button > svg:first-child { width: 17px; height: 17px; padding: 6px; }
   .booking-tabs button { padding: 0 9px; font-size: 10px; }
   .booking-mode-switch button { font-size: 11px; }
+}
+
+/* ── Page titles on a phone ────────────────────────────────────────────────
+   "Booking requests", "Customer queue", "Complete salon profile" were set at
+   the desktop 25px with `nowrap` + ellipsis, so beside a header action on a
+   360px screen they ended in "Booking requ…". The title now steps down with the
+   viewport and may use two lines: a heading is read, never truncated. */
+@media (max-width: 639px) {
+  .page-header { align-items: flex-start; gap: 10px; min-height: 44px; margin-bottom: 16px; }
+  .page-header-leading { gap: 10px; }
+  .page-header-leading h1 {
+    display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    font-size: 21px; line-height: 1.18; white-space: normal; text-overflow: clip;
+  }
+  .page-header-action { flex: none; align-items: flex-start; }
+}
+@media (max-width: 380px) {
+  .page-header-leading h1 { font-size: 19px; }
 }
