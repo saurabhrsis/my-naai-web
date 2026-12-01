@@ -327,8 +327,23 @@ function AdCarousel({ ads }) {
   );
 }
 
+// Male / female as marks, not words.
+//
+// "Male" and "Female" are two wide words in a quarter-width control; the icons
+// carry the same meaning in 16px and leave the search box the room it needs. The
+// words are still inside each button for a screen reader (`.sr-only`), so the
+// control reads "Male, toggle button, pressed" exactly as before — only the
+// paint changed. Drawn here rather than imported because the icon set shipped by
+// lucide has no Mars/Venus glyph.
+function GenderMark({ gender }) {
+  const common = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false' };
+  return gender === 'male'
+    ? <svg {...common}><circle cx="10" cy="14" r="5" /><path d="M13.5 10.5 20.5 3.5" /><path d="M15 3.5h5.5V9" /></svg>
+    : <svg {...common}><circle cx="12" cy="9" r="5" /><path d="M12 14v7" /><path d="M9 18h6" /></svg>;
+}
+
 function GenderToggle({ value, onChange }) {
-  return <div className="gender-toggle" role="group" aria-label="Salon for male or female"><span className="gender-toggle-label">Salons for</span><button className={value === 'male' ? 'active' : ''} onClick={() => onChange('male')} aria-pressed={value === 'male'}>Male</button><button className={value === 'female' ? 'active' : ''} onClick={() => onChange('female')} aria-pressed={value === 'female'}>Female</button></div>;
+  return <div className="gender-toggle" role="group" aria-label="Salon for male or female"><span className="gender-toggle-label">Salons for</span><button type="button" className={value === 'male' ? 'active' : ''} onClick={() => onChange('male')} aria-pressed={value === 'male'} aria-label="Male" title="Male"><GenderMark gender="male" /><span className="sr-only">Male</span></button><button type="button" className={value === 'female' ? 'active' : ''} onClick={() => onChange('female')} aria-pressed={value === 'female'} aria-label="Female" title="Female"><GenderMark gender="female" /><span className="sr-only">Female</span></button></div>;
 }
 
 // Every salon has its own route (`#/salon/<id>`) which is what the share
@@ -421,7 +436,7 @@ function SalonCard({ salon, saved, now, priority = false, onSelect, onBook, onSh
             gold pin that says "this is how far it is". */}
         <div className="salon-card-meta">
           <span className={cx('salon-status', isOpen ? 'open' : 'closed')}><i className="status-dot" aria-hidden="true" />{statusLabel}</span>
-          {distanceLabel && <span className="salon-distance"><Navigation size={11} aria-hidden="true" /> {distanceLabel}</span>}
+          {distanceLabel && <span className="salon-distance"><Navigation size={11} aria-hidden="true" /><span className="salon-distance-copy">{distanceLabel}</span></span>}
         </div>
         <button className="salon-address" onClick={openMap}><MapPin size={14} /> <span>{salon.address}</span></button>
         <div className="salon-card-footer">

@@ -267,3 +267,40 @@ describe('every salon card fills its frame the same way', () => {
     expect(css).toContain('.search-field input::placeholder { font-size: 12px; }');
   });
 });
+
+// The card is a fixed box, so every value the API can send is a way to break it:
+// a 70-character name, a one-word name, a paragraph of address, "12.4 km", a
+// closed salon. Each of those rows is bounded below — none of them may push the
+// Book button out of the card.
+describe('the card bounds every value it prints', () => {
+  const phoneBlock = () => css.slice(css.lastIndexOf('@media (max-width: 639px)', css.indexOf('height: 140px')));
+
+  it('wraps a name with no spaces instead of overflowing its line', () => {
+    const title = /\.salon-card h3 \{([^}]*)\}/.exec(phoneBlock());
+    expect(title[1]).toContain('overflow-wrap: anywhere');
+    expect(title[1]).toContain('-webkit-line-clamp: 2');
+  });
+
+  it('gives the address one ellipsised line', () => {
+    const address = /\.salon-address span \{([^}]*)\}/.exec(phoneBlock());
+    expect(address[1]).toContain('white-space: nowrap');
+    expect(address[1]).toContain('text-overflow: ellipsis');
+  });
+
+  it('caps the distance pill and ellipsises the number', () => {
+    expect(body('.salon-distance')).toContain('max-width: 54%');
+    const copy = body('.salon-distance-copy');
+    expect(copy).toContain('overflow: hidden');
+    expect(copy).toContain('text-overflow: ellipsis');
+    expect(copy).toContain('white-space: nowrap');
+  });
+
+  it('draws the male/female filter as a square mark, not a word', () => {
+    const button = body('.gender-toggle button');
+    expect(button).toContain('min-width: 42px');
+    expect(button).toContain('justify-content: center');
+    expect(body('.gender-toggle button svg')).toContain('flex: none');
+    // The icon must not inherit the 11px word sizing.
+    expect(body('.gender-toggle button svg')).not.toContain('font-size');
+  });
+});
