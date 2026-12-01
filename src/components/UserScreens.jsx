@@ -374,29 +374,6 @@ async function shareSalon(salon, notify) {
   }
 }
 
-// The phone layout of the customer home follows the mobile app (see
-// docs/THEME.md): a search line, the promo card, the four category tiles, then
-// "Top Rated Salons". Only the ORDER of that list depends on JavaScript — the
-// styling is pure CSS — so the query here is the same 639px breakpoint the
-// stylesheet uses.
-function usePhoneLayout() {
-  const query = '(max-width: 639px)';
-  const read = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
-  const [phone, setPhone] = useState(read);
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-    const list = window.matchMedia(query);
-    const handle = event => setPhone(Boolean(event?.matches));
-    if (typeof list.addEventListener === 'function') list.addEventListener('change', handle);
-    else if (typeof list.addListener === 'function') list.addListener(handle);
-    return () => {
-      if (typeof list.removeEventListener === 'function') list.removeEventListener('change', handle);
-      else if (typeof list.removeListener === 'function') list.removeListener(handle);
-    };
-  }, []);
-  return phone;
-}
-
 function SalonCard({ salon, saved, onSelect, onBook, onShare, onBookmark, userLocation }) {
   const calculatedDistance = userLocation ? getDistanceInKm(userLocation.latitude, userLocation.longitude, salon.latitude, salon.longitude) : null;
   const distance = calculatedDistance !== null ? calculatedDistance : normalizeDistanceInKm(salon.distance);
@@ -412,15 +389,22 @@ function SalonCard({ salon, saved, onSelect, onBook, onShare, onBookmark, userLo
     <article className="salon-card" onClick={() => onSelect(salon)}>
       <div className="salon-card-image-wrap">
         <ImageWithFallback src={salon.image} fallback={SALON_PLACEHOLDER} alt={salon.name} className="salon-card-image" />
-        <span className="image-overlay-label"><i className={cx('status-dot', salon.isOpen && 'open')} />{salon.isOpen ? 'Open now' : 'Closed'}</span>
-        {distanceLabel && <span className="distance-chip"><Navigation size={11} /> {distanceLabel}</span>}
         <button className={cx('bookmark-button', saved && 'saved')} onClick={event => { event.stopPropagation(); onBookmark(salon.id); }} aria-label={saved ? 'Remove bookmark' : 'Save salon'}>{saved ? <BookmarkCheck size={18} fill="currentColor" /> : <Bookmark size={18} />}</button>
       </div>
       <div className="salon-card-body">
         <div className="salon-card-heading"><div><span className="salon-type">{salon.genderType || 'UNISEX'} SALON</span><h3>{salon.name}</h3></div>{Number(salon.rating) > 0 && <span className="salon-card-rating"><Star size={12} fill="currentColor" aria-hidden="true" /> <span className="sr-only">Rated</span>{(Number(salon.rating) || 0).toFixed(1)}</span>}</div>
+        {/* Open/closed and distance used to be two chips floating on the photo,
+            where they covered the salon and disappeared on the phone layout.
+            They are a metadata row under the name now: readable at every width,
+            colour-coded (green open, red closed), and the distance keeps the
+            gold pin that says "this is how far it is". */}
+        <div className="salon-card-meta">
+          <span className={cx('salon-status', salon.isOpen ? 'open' : 'closed')}><i className="status-dot" aria-hidden="true" />{salon.isOpen ? 'Open now' : 'Closed'}</span>
+          {distanceLabel && <span className="salon-distance"><Navigation size={11} aria-hidden="true" /> {distanceLabel} away</span>}
+        </div>
         <button className="salon-address" onClick={openMap}><MapPin size={14} /> <span>{salon.address}</span></button>
         <div className="salon-card-footer">
-          <span className="salon-hours-copy"><Clock3 size={14} /> {salon.isOpen ? (hoursLabel || 'Open now') : 'Come back later'}</span>
+          {hoursLabel && <span className="salon-hours-copy"><Clock3 size={16} /> {hoursLabel}</span>}
           <div className="salon-card-cta">
             <button className="card-share-button" aria-label={`Share ${salon.name}`} onClick={event => { event.stopPropagation(); onShare(salon); }}><Share2 size={15} /></button>
             <button className={cx('card-book-button', !salon.isOpen && 'disabled')} disabled={!salon.isOpen} onClick={event => { event.stopPropagation(); onBook(salon); }}>{salon.isOpen ? 'Book now' : 'Closed'}</button>
@@ -468,12 +452,9 @@ export function HomeScreen({ session, navigate, notify }) {
   const loadMoreSentinelRef = useRef(null);
   const requestId = useRef(0);
   const isGuest = !session?.userId;
-  // Phone-only home (the app-style feed): "Top Rated Salons" shows the four
-  // best-rated salons with a View All that opens the rest of the page. The
-  // breakpoint matches the CSS below (639px) so the order and the styling can
-  // never disagree.
-  const phoneLayout = usePhoneLayout();
-  const [listExpanded, setListExpanded] = useState(false);
+  // The salon list is the page: every salon the API has is shown, and the next
+  // page arrives while you scroll (see the sentinel below). The ref is what the
+  // category tiles scroll to.
   const salonsRef = useRef(null);
   const revealSalons = () => { salonsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); };
 
@@ -674,19 +655,31 @@ export function HomeScreen({ session, navigate, notify }) {
     setAlertsInviteDismissed(true);
   };
 
-  // Mobile-first infinite scroll: the sentinel sits just under the grid, so the
-  // next page is already arriving by the time a thumb reaches the bottom. The
-  // "Load more salons" button below stays for browsers without
-  // IntersectionObserver (and for anyone who prefers a deliberate tap).
+  // Infinite scroll: the sentinel sits just under the grid, so the next page is
+  // already arriving by the time a thumb reaches the bottom.
+  //
+  // The observer only reports CHANGES, which is why the answer is kept in state
+  // and the request is made from an effect instead: a sentinel that was already
+  // on screen while the first page was loading used to be ignored (the callback
+  // fired once, `loadMore` was busy, and nothing retried) — the list looked
+  // stuck until the reader scrolled away and back. With the flag in state the
+  // page is fetched as soon as the screen is free, and again if the new page
+  // still leaves the sentinel in view.
+  const [sentinelVisible, setSentinelVisible] = useState(false);
   useEffect(() => {
     const node = loadMoreSentinelRef.current;
-    if (!node || !hasMore || typeof IntersectionObserver !== 'function') return undefined;
+    if (!node || typeof IntersectionObserver !== 'function') return undefined;
     const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) loadMore();
-    }, { rootMargin: '400px 0px' });
+      entries.forEach(entry => setSentinelVisible(entry.isIntersecting));
+    }, { rootMargin: '600px 0px' });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasMore, loadMore]);
+  }, [hasMore, loading]);
+
+  useEffect(() => {
+    if (!sentinelVisible || !hasMore || loading || loadingMore) return;
+    loadMore();
+  }, [sentinelVisible, hasMore, loading, loadingMore, loadMore]);
 
   // Shown while alerts are off, and only when there is something honest to say:
   // never asked (the ask itself), or a state this row can explain. 'granted'
@@ -699,14 +692,6 @@ export function HomeScreen({ session, navigate, notify }) {
     const query = search.trim().toLowerCase();
     return salons.filter(salon => !query || `${salon.name} ${salon.address} ${salon.location}`.toLowerCase().includes(query));
   }, [salons, search]);
-
-  // On a phone the list is titled "Top Rated Salons", so it has to be ordered
-  // by rating — the API order is nearest-first. Desktop keeps the API order.
-  const listedSalons = useMemo(() => (
-    phoneLayout
-      ? [...visibleSalons].sort((left, right) => (Number(right.rating) || 0) - (Number(left.rating) || 0))
-      : visibleSalons
-  ), [phoneLayout, visibleSalons]);
 
   // The in-context location ask is made by one labelled tap. Call the native
   // API immediately from that tap; reading permission or frame policy first
@@ -828,14 +813,12 @@ export function HomeScreen({ session, navigate, notify }) {
           distinct website sections instead of one long app feed. */}
       <section className="home-band home-salons-band" aria-label="Salons near you" ref={salonsRef}>
         <div className="section-heading"><div><span className="eyebrow">CURATED FOR YOU</span><h2>Salons near you</h2></div><span className="result-count">{loading ? 'Updating…' : `${visibleSalons.length}${totalSalons && totalSalons > visibleSalons.length ? ` of ${totalSalons}` : ''} places`}</span></div>
-        {/* Phone-only heading, as the app has it: four salons, then View All. */}
+        {/* Phone-only version of the heading above: the same words, the running
+            count instead of "View All" (there is nothing held back any more —
+            the list shows every salon and pages itself as you scroll). */}
         <div className="home-app-section-head">
-          <h2>Top Rated Salons</h2>
-          {visibleSalons.length > 4 && (
-            <button type="button" onClick={() => setListExpanded(value => !value)} aria-expanded={listExpanded}>
-              {listExpanded ? 'Show Less' : 'View All'} <ArrowRight size={15} />
-            </button>
-          )}
+          <h2>Salons near you</h2>
+          <span className="result-count">{loading ? 'Updating…' : `${visibleSalons.length}${totalSalons && totalSalons > visibleSalons.length ? ` of ${totalSalons}` : ''} places`}</span>
         </div>
         {loadError && <div className="inline-notice"><CircleAlert size={16} /> {loadError} <button onClick={() => loadData()}>Try again</button></div>}
         <div className="home-notices">
@@ -855,7 +838,7 @@ export function HomeScreen({ session, navigate, notify }) {
           {!loading && !location && <div className="inline-notice location-fallback-notice"><MapPin size={16} /> <span className="location-fallback-copy"><span>Location is off, so this list is not sorted by distance — optional, and browsing works without it.</span>{locationRequestNote && <small className="location-request-note" role="status">{locationRequestNote}</small>}</span><button onClick={enableLocation} disabled={locationBusy}>{locationBusy ? 'Checking…' : 'Use my location'}</button></div>}
         </div>
         {loading ? <div className="salon-grid">{[1, 2, 3, 4].map(item => <SkeletonCard key={item} />)}</div> : visibleSalons.length ? <>
-          <div className={cx('salon-grid', !listExpanded && 'is-preview')}>{listedSalons.map(salon => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} />)}</div>
+          <div className="salon-grid">{visibleSalons.map(salon => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} />)}</div>
           {/* Paging footer: a full-width tap target on phones, an automatic
               next page on scroll (the sentinel above it), and an honest end
               line once every salon the API had has been shown. */}

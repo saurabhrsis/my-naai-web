@@ -534,10 +534,6 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
   .salon-card-image-wrap { height: auto; aspect-ratio: 16 / 10; }
 }
 .salon-card-image { width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.image-overlay-label { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 8px; color: #e9eeea; background: rgba(8, 8, 8, .62); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); font-size: 9px; font-weight: 600; }
-.image-overlay-label .status-dot { color: var(--red); }
-.image-overlay-label .status-dot.open { color: var(--green); }
-.distance-chip { position: absolute; bottom: 11px; left: 12px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 7px; color: #111; background: #f1e8dd; font-size: 10px; font-weight: 600; }
 .bookmark-button { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; color: #eef0eb; background: rgba(8, 8, 8, .55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 .bookmark-button.saved { color: #111; background: var(--gold); border-color: var(--gold); }
 /* The body is the flexible half of the card: it takes whatever height the row
@@ -545,6 +541,27 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .salon-card-body { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding: 14px; }
 .salon-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .salon-card-heading > div:first-child { min-width: 0; }
+
+/* Open/closed and distance — one metadata row under the salon's name.
+   They used to be two chips floating on the photo: the status pill covered the
+   salon's own picture, and on the phone card (photo left, details right) both
+   had to be hidden, so a customer could not see whether a salon was open or how
+   far away it was. As a row they read at every width: a green "Open now" (red
+   "Closed"), and the distance with the gold pin that says what it is. */
+.salon-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.salon-status, .salon-distance {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 21px; padding: 0 8px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.salon-status { color: var(--green); background: rgba(110, 209, 158, .09); box-shadow: inset 0 0 0 1px rgba(110, 209, 158, .22); }
+.salon-status.closed { color: var(--red); background: rgba(242, 123, 116, .08); box-shadow: inset 0 0 0 1px rgba(242, 123, 116, .2); }
+.salon-status .status-dot { width: 5px; height: 5px; }
+.salon-status.open .status-dot { box-shadow: 0 0 0 3px rgba(110, 209, 158, .14); }
+.salon-status.closed .status-dot { box-shadow: 0 0 0 3px rgba(242, 123, 116, .14); }
+.salon-distance { color: var(--muted-light); background: rgba(255, 255, 255, .045); }
+.salon-distance svg { color: var(--gold); }
 .salon-type { display: block; color: #8e9695; font-size: 9px; letter-spacing: .12em; font-weight: 600; }
 .salon-card h3 { overflow: hidden; margin: 5px 0 0; font-size: 16px; line-height: 1.15; letter-spacing: -.025em; text-overflow: ellipsis; white-space: nowrap; }
 .rating { display: inline-flex; align-items: center; gap: 3px; color: var(--gold); font-size: 11px; white-space: nowrap; }
@@ -3216,7 +3233,7 @@ img.image-fallback-tile {
 
    The app's first screen, top to bottom: the brand lockup with the tagline in
    the top bar, the Male/Female pill, the search line, one promo card, four
-   category tiles, then "Top Rated Salons" (four cards, View All). The markup
+   category tiles, then the salon list — every salon, paged by scrolling. The markup
    for the app-only pieces lives in HomeScreen; these rules decide whether it is
    seen. */
 
@@ -3277,18 +3294,18 @@ img.image-fallback-tile {
   .home-app-tiles button[aria-pressed="true"] { border-color: rgba(241,185,108,.55); color: var(--gold); }
   .home-app-tile-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--gold); background: var(--gold-wash); }
 
-  /* ── Top Rated Salons ─────────────────────────────────────────────────── */
+  /* ── Salons near you ──────────────────────────────────────────────────── */
   .home-salons-band { padding: 14px 12px; border-radius: 20px; }
   /* The website heading ("CURATED FOR YOU / Salons near you") is replaced by
-     the app's short heading with View All. */
+     the app's short heading and the running count. */
   .home-salons-band > .section-heading { display: none; }
-  .home-app-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+  .home-app-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
   .home-app-section-head h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
-  .home-app-section-head button { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--gold); background: transparent; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+  /* The whole list is shown, so the heading carries the running count instead
+     of a "View All" that would have nothing to reveal. */
+  .home-app-section-head .result-count { flex: none; }
 
-  /* Four cards, as the app shows them. View All removes the cap. */
   .salon-grid { gap: 10px; }
-  .salon-grid.is-preview .salon-card:nth-child(n + 5) { display: none; }
 
   /* The card turns on its side: photo left, details right, Book Now along the
      bottom — the layout of the app's salon list. */
@@ -3299,10 +3316,9 @@ img.image-fallback-tile {
   .salon-card { display: grid; grid-template-columns: 106px minmax(0, 1fr); height: 132px; align-items: stretch; border-radius: 16px; }
   .salon-card:hover { transform: none; border-color: var(--line); box-shadow: none; }
   .salon-card-image-wrap { height: 100%; min-height: 0; aspect-ratio: auto; }
-  /* The app's card carries the rating, not an open/closed badge or the
-     distance chip — those live on the salon's own page. */
-  .salon-card-image-wrap .image-overlay-label,
-  .salon-card-image-wrap .distance-chip { display: none; }
+  /* The meta row is compact in the 132px card: same row, tighter chips. */
+  .salon-card-meta { gap: 5px; margin-top: 0; }
+  .salon-status, .salon-distance { min-height: 18px; padding: 0 7px; font-size: 9px; }
   .bookmark-button { top: 8px; right: 8px; width: 26px; height: 26px; }
   .bookmark-button svg { width: 14px; height: 14px; }
   .salon-card-body { height: 100%; display: flex; flex-direction: column; gap: 3px; padding: 10px 11px 10px 12px; overflow: hidden; }
@@ -3624,16 +3640,14 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 /* Chips sit ON something, so they get a hairline of their own instead of
-   dissolving into a photo — and they sit above the photo's scrim. */
-.image-overlay-label,
-.distance-chip,
+   dissolving into what is behind them. */
 .status-pill,
 .catalog-label,
 .stock-label {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
 }
-.image-overlay-label,
-.distance-chip,
+/* The bookmark is the only thing left on the photo: it keeps the scrim below
+   itself (see .salon-card-image-wrap::after). */
 .bookmark-button,
 .stock-label {
   z-index: 1;
