@@ -47,6 +47,36 @@ describe('phone home = the app screen', () => {
     expect(phoneBlock()).toMatch(/\.home-app-tiles\s*\{[^}]*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/);
   });
 
+  // "we don't have to make border active things. make it actionalable only and
+  // UI better and same even when Ui when it take action." The four tiles are
+  // actions, so the stylesheet must not carry a selected/active face for them:
+  // the tap dips the tile for a moment and leaves it exactly as it was.
+  it('gives the four actions one face, with no active state to light up', () => {
+    const block = phoneBlock();
+    expect(block).not.toContain('.home-app-tiles button.is-active');
+    expect(block).not.toContain('.home-app-tiles button[aria-pressed="true"]');
+    expect(css).not.toContain('.home-app-tiles button.is-active');
+
+    const tile = /\.home-app-tiles button \{([^}]*)\}/.exec(block)[1];
+    // A real tap target of a settled height, on the app's surface.
+    expect(tile).toContain('min-height: 92px');
+    expect(tile).toContain('border-radius: 16px');
+    expect(tile).toContain('border: 1px solid rgba(255, 255, 255, .09)');
+    // The press is momentary feedback, not a state that stays.
+    expect(block).toMatch(/\.home-app-tiles button:active \{[^}]*transform: scale\(\.97\)/);
+    expect(block).toMatch(/\.home-app-tiles button:focus-visible \{[^}]*outline: 2px solid var\(--gold\)/);
+    // Two label lines are reserved, so the four icons sit on one line whatever
+    // the words are ("Grooming" is one line, "Salon Booking" two).
+    const label = /\.home-app-tile-label \{([^}]*)\}/.exec(block)[1];
+    expect(label).toContain('min-height: 2.5em');
+    expect(label).toContain('-webkit-line-clamp: 2');
+    // Every tile keeps the same icon treatment — no filled "active" circle.
+    const icon = /\.home-app-tile-icon \{([^}]*)\}/.exec(block)[1];
+    expect(icon).toContain('border-radius: 50%');
+    expect(icon).toContain('background: var(--gold-wash)');
+    expect(block).not.toContain('background: var(--gold);');
+  });
+
   it('shows the whole list — nothing is held back behind a View All', () => {
     // The heading is the words and nothing else: the running "15 places"
     // counter was removed on request, so neither the markup nor a rule for it

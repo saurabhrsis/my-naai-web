@@ -176,30 +176,44 @@ describe('phone home — the whole list', () => {
     expect(navigate).toHaveBeenCalledWith('shop');
   });
 
-  it('lights Salon Booking and Grooming on arrival, and moves the light with the filter', async () => {
+  // "we don't have to make border active things. make it actionalable only and
+  // UI better and same even when Ui when it take action."
+  //
+  // The row used to be drawn as a tab bar: Salon Booking was permanently
+  // "active" and Grooming / Beauty Care lit up with the filter they set, so
+  // using a tile changed how the tile looked. They are actions — the tile is
+  // the same before and after the tap, and the Male / Female switch underneath
+  // is the thing that reports the filter.
+  it('keeps all four actions looking the same before and after a tap', async () => {
     setPhone(true);
     await mount();
 
     const tiles = () => Array.from(container.querySelectorAll('.home-app-tiles button'));
-    // "Salon Booking" is the list you are on: always lit, and marked current
-    // rather than pressed (it is not a toggle).
-    expect(tiles()[0].className).toContain('is-active');
-    expect(tiles()[0].getAttribute('aria-current')).toBe('true');
-    // The screen opens on the male filter, so Grooming is the lit one of the
-    // two category tiles — that is the "Salon Booking + Grooming active" the
-    // home page asks for.
-    expect(tiles()[1].getAttribute('aria-pressed')).toBe('true');
-    expect(tiles()[2].getAttribute('aria-pressed')).toBe('false');
-    // The shop tile is a link, never a state.
-    expect(tiles()[3].className).not.toContain('is-active');
-    expect(tiles()[3].getAttribute('aria-pressed')).toBeNull();
+    const faces = () => tiles().map(tile => tile.className);
+
+    // No selected / current / pressed state anywhere in the row, on arrival or
+    // after using it.
+    for (const tile of tiles()) {
+      expect(tile.className).not.toContain('is-active');
+      expect(tile.getAttribute('aria-current')).toBeNull();
+      expect(tile.getAttribute('aria-pressed')).toBeNull();
+    }
+    const before = faces();
 
     await act(async () => { tiles()[2].click(); });
     await flush();
-    expect(tiles()[1].getAttribute('aria-pressed')).toBe('false');
-    expect(tiles()[2].getAttribute('aria-pressed')).toBe('true');
-    // …and the page stays lit through all of it.
-    expect(tiles()[0].className).toContain('is-active');
+    expect(faces()).toEqual(before);
+    // The filter did move — it is the switch below that says so.
+    expect(container.querySelector('.gender-toggle button:nth-of-type(2)').getAttribute('aria-pressed')).toBe('true');
+
+    await act(async () => { tiles()[1].click(); });
+    await flush();
+    expect(faces()).toEqual(before);
+    expect(container.querySelector('.gender-toggle button:nth-of-type(1)').getAttribute('aria-pressed')).toBe('true');
+    // Still four actions, still the same words.
+    expect(tiles().map(tile => tile.textContent.replace(/\s+/g, ' ').trim())).toEqual([
+      'Salon Booking', 'Grooming', 'Beauty Care', 'MyNaai Shop',
+    ]);
   });
 
   it('keeps the Male/Female filter on the same line as the search box', async () => {

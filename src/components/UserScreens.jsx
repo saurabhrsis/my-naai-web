@@ -850,14 +850,16 @@ export function HomeScreen({ session, navigate, notify }) {
           <button type="button" className="home-app-hero-cta" onClick={revealSalons}>Explore Now <ArrowRight size={15} /></button>
         </div>
         <AdCarousel ads={ads} />
-        <div className="home-app-tiles" role="group" aria-label="Salon categories">
-          {/* The page you are on: always lit, so the row reads "you are browsing
-              salons" and the Male/Female tiles beside it read as the filter they
-              are. */}
-          <button type="button" className="is-active" aria-current="true" onClick={revealSalons}><span className="home-app-tile-icon"><Scissors size={19} /></span><span>Salon Booking</span></button>
-          <button type="button" onClick={() => { setGender('male'); revealSalons(); }} aria-pressed={gender === 'male'}><span className="home-app-tile-icon"><Sparkles size={19} /></span><span>Grooming</span></button>
-          <button type="button" onClick={() => { setGender('female'); revealSalons(); }} aria-pressed={gender === 'female'}><span className="home-app-tile-icon"><Gem size={19} /></span><span>Beauty Care</span></button>
-          <button type="button" onClick={() => navigate('shop')}><span className="home-app-tile-icon"><ShoppingBag size={19} /></span><span>MyNaai Shop</span></button>
+        <div className="home-app-tiles" role="group" aria-label="Quick actions">
+          {/* Four one-tap actions, not a tab bar. Nothing here holds a selected
+              look: Salon Booking jumps to the list, Grooming / Beauty Care set
+              the Male / Female filter (the filter itself says which one is on)
+              and the shop tile opens the shop. All four keep the same face
+              before and after they are used — the tap is the whole of it. */}
+          <button type="button" onClick={revealSalons}><span className="home-app-tile-icon"><Scissors size={19} /></span><span className="home-app-tile-label">Salon Booking</span></button>
+          <button type="button" onClick={() => { setGender('male'); revealSalons(); }}><span className="home-app-tile-icon"><Sparkles size={19} /></span><span className="home-app-tile-label">Grooming</span></button>
+          <button type="button" onClick={() => { setGender('female'); revealSalons(); }}><span className="home-app-tile-icon"><Gem size={19} /></span><span className="home-app-tile-label">Beauty Care</span></button>
+          <button type="button" onClick={() => navigate('shop')}><span className="home-app-tile-icon"><ShoppingBag size={19} /></span><span className="home-app-tile-label">MyNaai Shop</span></button>
         </div>
         <div className="home-search-row"><label className="search-field"><Search size={18} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search salons or areas" aria-label="Search salons" />{search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={15} /></button>}</label><GenderToggle value={gender} onChange={setGender} /></div>
       </section>
