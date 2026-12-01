@@ -324,7 +324,9 @@ describe('every salon card fills its frame the same way', () => {
     // whichever length it is.
     expect(title[1]).not.toContain('min-height');
     expect(block).toMatch(/\.salon-card-meta \{[^}]*margin-top: 0/);
-    expect(block).toMatch(/\.salon-card-body \{[^}]*gap: 4px/);
+    // One small step between each of the four rows — 6px, not the 4px the rows
+    // touched at and not a gap the card has to be padded out to carry.
+    expect(block).toMatch(/\.salon-card-body \{[^}]*gap: 6px/);
   });
 
   it('shows a loading sheen in the photo frame, under the image', () => {
