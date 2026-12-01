@@ -182,16 +182,18 @@ describe('distance and status', () => {
     }
   });
 
-  it('offers location where a distance cannot be worked out yet', async () => {
+  it('shows nothing but the status when no distance can be worked out', async () => {
     await mount();
 
     const node = card('no-distance');
-    // No kilometre figure to print — so the row carries the one-tap fix that
-    // turns every card in the list into one, never a blank half-row.
+    // No kilometre figure to print, and no stand-in either: the space beside the
+    // status pill stays empty rather than carrying a chip that admits the number
+    // is missing.
     expect(node.querySelector('.salon-distance')).toBeNull();
+    expect(node.querySelector('.salon-locate')).toBeNull();
+    expect(node.querySelector('.salon-kind')).toBeNull();
+    expect(node.querySelector('.salon-card-meta').children).toHaveLength(1);
     expect(node.querySelector('.salon-status').textContent).toBe('Open now');
-    expect(node.querySelector('.salon-locate').textContent).toBe('Near me');
-    expect(node.querySelector('.salon-locate').getAttribute('aria-label')).toBe('Use my location to see the distance');
   });
 
   it('puts the salon type on the photo, where the phone card can afford it', async () => {

@@ -405,7 +405,7 @@ function useClock(intervalMs = 60000) {
   return now;
 }
 
-function SalonCard({ salon, saved, now, priority = false, onSelect, onBook, onShare, onBookmark, userLocation, onEnableLocation, locationBusy = false }) {
+function SalonCard({ salon, saved, now, priority = false, onSelect, onBook, onShare, onBookmark, userLocation }) {
   const calculatedDistance = userLocation ? getDistanceInKm(userLocation.latitude, userLocation.longitude, salon.latitude, salon.longitude) : null;
   const distance = calculatedDistance !== null ? calculatedDistance : normalizeDistanceInKm(salon.distance);
   const distanceLabel = distance === null ? '' : formatDistanceInKm(distance);
@@ -420,10 +420,6 @@ function SalonCard({ salon, saved, now, priority = false, onSelect, onBook, onSh
   const hoursLabel = salonHoursLabel(salon.businessHours);
   const status = getSalonStatus(salon.businessHours, salon.isOpen, now);
   const isOpen = status.isOpen;
-  // The meta row always carries two facts: how the salon is doing, and either
-  // how far away it is or who it is for. A card with no distance used to show a
-  // lone pill and half a row of nothing.
-  const kindLabel = salon.genderType === 'MALE' ? "Men's salon" : salon.genderType === 'FEMALE' ? "Women's salon" : 'Unisex salon';
   // The short form rides on the photo (see `.salon-type-badge`), so the salon's
   // type is on every card at every width — the phone card had to hide the
   // uppercase line above the name to keep its rows.
@@ -448,16 +444,11 @@ function SalonCard({ salon, saved, now, priority = false, onSelect, onBook, onSh
             gold pin that says "this is how far it is". */}
         <div className="salon-card-meta">
           <span className={cx('salon-status', isOpen ? 'open' : 'closed')}><i className="status-dot" aria-hidden="true" />{statusLabel}</span>
-          {distanceLabel
-            ? <span className="salon-distance"><Navigation size={11} aria-hidden="true" /><span className="salon-distance-copy">{distanceLabel}</span></span>
-            : onEnableLocation && !userLocation
-              // No location, so no distance can be worked out yet: offer the fix
-              // instead of the blank half-row the card used to show. One tap
-              // turns every card in the list into a km figure.
-              // Two words, not three: at 320px the status pill and this one
-              // share a 144px row, and the full sentence is the accessible name.
-              ? <button type="button" className="salon-locate" aria-label="Use my location to see the distance" title="Use my location" onClick={event => { event.stopPropagation(); onEnableLocation(); }} disabled={locationBusy}><LocateFixed size={11} aria-hidden="true" />{locationBusy ? 'Locating…' : 'Near me'}</button>
-              : <span className="salon-kind">{kindLabel}</span>}
+          {/* The distance, in km, and nothing else. A salon whose distance cannot
+              be worked out (no location, or no pin on the salon) shows no second
+              pill at all: an empty space is quieter than a chip that says the
+              number is missing. */}
+          {distanceLabel && <span className="salon-distance"><Navigation size={11} aria-hidden="true" /><span className="salon-distance-copy">{distanceLabel}</span></span>}
         </div>
         <button className="salon-address" onClick={openMap}><MapPin size={14} /> <span>{salon.address}</span></button>
         <div className="salon-card-footer">
@@ -896,7 +887,7 @@ export function HomeScreen({ session, navigate, notify }) {
           {!loading && !location && <div className="inline-notice location-fallback-notice"><MapPin size={16} /> <span className="location-fallback-copy"><span>Location is off, so this list is not sorted by distance — optional, and browsing works without it.</span>{locationRequestNote && <small className="location-request-note" role="status">{locationRequestNote}</small>}</span><button onClick={enableLocation} disabled={locationBusy}>{locationBusy ? 'Checking…' : 'Use my location'}</button></div>}
         </div>
         {loading ? <div className="salon-grid">{[1, 2, 3, 4].map(item => <SkeletonCard key={item} />)}</div> : visibleSalons.length ? <>
-          <div className="salon-grid">{visibleSalons.map((salon, index) => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} now={now} priority={index < 4} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} onEnableLocation={enableLocation} locationBusy={locationBusy} />)}</div>
+          <div className="salon-grid">{visibleSalons.map((salon, index) => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} now={now} priority={index < 4} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} />)}</div>
           {/* Paging footer: a full-width tap target on phones, an automatic
               next page on scroll (the sentinel above it), and an honest end
               line once every salon the API had has been shown. */}

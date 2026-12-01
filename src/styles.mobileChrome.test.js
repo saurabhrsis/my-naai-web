@@ -175,7 +175,7 @@ describe('tab names are whole at every width', () => {
   it('keeps the small print legible on a large screen, and inside the bar on a small one', () => {
     // The type-scale block is the last 1024px section in the file.
     const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
-    expect(desktopSource).toContain('.salon-status, .salon-distance, .salon-kind { min-height: 24px;');
+    expect(desktopSource).toContain('.salon-status, .salon-distance { min-height: 24px;');
     expect(desktopSource).toContain('.booking-tabs button { min-height: 36px;');
     expect(css).toContain('.mobile-nav { padding: 8px 6px 7px; }');
     // …and the Male/Female filter stays beside the search box even here, at the
