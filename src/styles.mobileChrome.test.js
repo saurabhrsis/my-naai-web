@@ -136,13 +136,20 @@ describe('the booking checkout actions stay one line', () => {
 // you cannot find — so the bar ellipses instead of spilling, the chip row wraps
 // instead of scrolling, and the two-way switch grows with its label.
 describe('tab names are whole at every width', () => {
-  it('never cuts a bottom-bar label in half', () => {
+  it('never cuts a bottom-bar label in half, and never clips the icon', () => {
     const button = body('.mobile-nav button');
-    expect(button).toContain('overflow: hidden');
+    // The BUTTON must not clip: its icon circle (and the selected tab's glow)
+    // was cut at the bar's rounded corner. Only the label gives way.
+    expect(button).toContain('overflow: visible');
     expect(button).toContain('min-width: 0');
     expect(body('.mobile-nav button > span')).toContain('text-overflow: ellipsis');
-    // The icon keeps its size; only the label may give way.
     expect(body('.mobile-nav button > svg:first-child')).toContain('flex: none');
+    // …and the circle it is drawn in is a proper 50% radius, not a clipped box.
+    const iconCircle = css.match(/\.mobile-nav button > svg:first-child \{[^}]*border-radius: 50%;[^}]*\}/);
+    expect(iconCircle).not.toBeNull();
+    expect(iconCircle[0]).toContain('overflow: visible');
+    // The bar's own padding keeps every tab clear of its 20px corner radius.
+    expect(body('.mobile-nav')).toContain('padding: 9px 9px 8px');
   });
 
   it('wraps the filter chips instead of scrolling the last one off the edge', () => {
@@ -166,7 +173,7 @@ describe('tab names are whole at every width', () => {
     expect(desktopSource).toContain('.booking-tabs button { min-height: 36px;');
     const small = /@media \(max-width: 380px\) \{\s*\.mobile-nav \{[^}]*\}/.exec(css);
     expect(small).not.toBeNull();
-    expect(small[0]).toContain('padding: 7px 4px 6px');
+    expect(small[0]).toContain('padding: 8px 6px 7px');
   });
 });
 
@@ -194,5 +201,38 @@ describe('the type scale', () => {
     expect(body('.booking-tabs button')).toContain('font-size: var(--text-fine)');
     expect(body('.booking-tabs button.active')).toContain('font-weight: 600');
     expect(body('.booking-mode-switch button')).toContain('font-size: var(--text-small)');
+  });
+});
+
+// "The heading (tab names) Booking requests, Customer queue in top are not
+// showing fully in mobile device."
+//
+// The page title was set at the desktop 25px with `nowrap` + ellipsis, so beside
+// a header action on a 360px screen it ended in "Booking requ…". A heading is
+// read, never truncated: it steps down with the viewport and may take two lines.
+describe('page titles on a phone', () => {
+  const mobileHeadings = () => css.slice(css.lastIndexOf('@media (max-width: 639px)'));
+
+  it('steps the title down and lets it use two lines', () => {
+    const block = mobileHeadings();
+    const title = /\.page-header-leading h1 \{([^}]*)\}/.exec(block);
+    expect(title).not.toBeNull();
+    expect(title[1]).toContain('font-size: 21px');
+    expect(title[1]).toContain('-webkit-line-clamp: 2');
+    expect(title[1]).toContain('white-space: normal');
+    // …and the desktop ellipsis is turned off, not merely inherited.
+    expect(title[1]).toContain('text-overflow: clip');
+    expect(title[1]).not.toContain('nowrap');
+  });
+
+  it('keeps a smaller step for a 320–360px phone', () => {
+    const small = /@media \(max-width: 380px\) \{\s*\.page-header-leading h1 \{ font-size: 19px; \}/.exec(css);
+    expect(small).not.toBeNull();
+  });
+
+  it('lets the header action keep its own width while the title wraps', () => {
+    const header = /\.page-header \{([^}]*)\}/.exec(mobileHeadings());
+    expect(header[1]).toContain('align-items: flex-start');
+    expect(/\.page-header-action \{[^}]*flex: none/.test(mobileHeadings())).toBe(true);
   });
 });
