@@ -1018,7 +1018,38 @@ export function BookingsScreen({ session, notify, params }) {
   // question — "what did I ask for, and what happened?" — but they are different
   // lists from different tables. `mode` switches between them; the request list
   // is read-only history (see CustomerBookingRequests.jsx).
-  return <div className="screen bookings-screen"><PageHeader title="My bookings" action={<button className="refresh-text-button" onClick={load}><Zap size={15} /> Live updates</button>} /><div className="booking-mode-switch" role="tablist" aria-label="Bookings and requests"><button type="button" role="tab" aria-selected={mode === 'bookings'} className={mode === 'bookings' ? 'active' : ''} onClick={() => setMode('bookings')}>My bookings</button><button type="button" role="tab" aria-selected={mode === 'requests'} className={mode === 'requests' ? 'active' : ''} onClick={() => setMode('requests')}>Booking requests</button></div>{mode === 'requests' ? <CustomerBookingRequests session={session} notify={notify} /> : <>{!loading && waiting > 0 && <div className="booking-waiting-banner" role="status"><Clock3 size={16} /><span><strong>Waiting for the salon to accept.</strong> {waiting === 1 ? 'Your booking request has been sent' : `${waiting} booking requests have been sent`} — the salon will accept it or suggest another time, and you will get an alert either way.</span></div>}<div className="booking-tabs"><button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>All <span>{bookings.length}</span></button><button className={filter === 'confirmed' ? 'active' : ''} onClick={() => setFilter('confirmed')}>Confirmed</button><button className={filter === 'pending' ? 'active' : ''} onClick={() => setFilter('pending')}>Pending</button><button className={filter === 'completed' ? 'active' : ''} onClick={() => setFilter('completed')}>Completed</button></div>{loading ? <div className="list-stack">{[1, 2, 3].map(item => <SkeletonCard key={item} className="booking-skeleton" />)}</div> : filtered.length ? <div className="booking-list">{filtered.map((item, index) => { const status = getBookingStatus(item); const canCancel = !['completed', 'cancelled'].includes(status.key); return <article className="booking-card" key={item.bookingId || item.id || index}><div className="booking-calendar"><span>{new Date(item.bookingDate || Date.now()).toLocaleDateString('en-IN', { month: 'short' })}</span><strong>{new Date(item.bookingDate || Date.now()).getDate()}</strong><small>{new Date(item.bookingDate || Date.now()).toLocaleDateString('en-IN', { weekday: 'short' })}</small></div><div className="booking-main"><div className="booking-title-row"><div><span className="booking-label">APPOINTMENT</span><h3>{item.salonName || 'My Naai salon'}</h3><p>{item.salonCity || item.city || 'Nearby'}</p></div><StatusPill tone={status.key} dot>{status.label}</StatusPill></div><div className="booking-details"><span><UserRound size={14} /><em>Specialist</em><strong>{item.barberName || 'Any specialist'}</strong></span><span><Scissors size={14} /><em>Service</em><strong>{item.serviceName || item.services || 'Salon service'}</strong></span><span><Clock3 size={14} /><em>Time</em><strong>{formatTime(item.bookingTime)}</strong></span></div>{status.key === 'pending' && <p className="booking-waiting-note"><Clock3 size={13} /> Sent to the salon — waiting for their action. We will alert you when they respond.</p>}{canCancel && <button className="cancel-booking" onClick={() => cancel(item.bookingId)} disabled={cancelling === item.bookingId}>{cancelling === item.bookingId ? <Spinner size={14} /> : <><X size={14} /> Cancel booking</>}</button>}</div></article>; })}</div> : <EmptyState icon={CalendarCheck2} title="No bookings yet" message="Your next good hair day is only a few taps away." />}</>}</div>;
+  return <div className="screen bookings-screen"><PageHeader title="My bookings" action={<button className="refresh-text-button" onClick={load}><Zap size={15} /> Live updates</button>} /><div className="booking-mode-switch" role="tablist" aria-label="Bookings and requests"><button type="button" role="tab" aria-selected={mode === 'bookings'} className={mode === 'bookings' ? 'active' : ''} onClick={() => setMode('bookings')}>My bookings</button><button type="button" role="tab" aria-selected={mode === 'requests'} className={mode === 'requests' ? 'active' : ''} onClick={() => setMode('requests')}>Booking requests</button></div>{mode === 'requests' ? <CustomerBookingRequests session={session} notify={notify} /> : <>{!loading && waiting > 0 && <div className="booking-waiting-banner" role="status"><Clock3 size={16} /><span><strong>Waiting for the salon to accept.</strong> {waiting === 1 ? 'Your booking request has been sent' : `${waiting} booking requests have been sent`} — the salon will accept it or suggest another time, and you will get an alert either way.</span></div>}<div className="booking-tabs"><button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>All <span>{bookings.length}</span></button><button className={filter === 'confirmed' ? 'active' : ''} onClick={() => setFilter('confirmed')}>Confirmed</button><button className={filter === 'pending' ? 'active' : ''} onClick={() => setFilter('pending')}>Pending</button><button className={filter === 'completed' ? 'active' : ''} onClick={() => setFilter('completed')}>Completed</button></div>{loading ? <div className="list-stack">{[1, 2, 3].map(item => <SkeletonCard key={item} className="booking-skeleton" />)}</div> : filtered.length ? <div className="booking-list">{filtered.map((item, index) => {
+              const status = getBookingStatus(item);
+              const canCancel = !['completed', 'cancelled'].includes(status.key);
+              const when = new Date(item.bookingDate || Date.now());
+              const month = when.toLocaleDateString('en-IN', { month: 'short' });
+              const day = when.getDate();
+              const weekday = when.toLocaleDateString('en-IN', { weekday: 'short' });
+              return (
+                <article className="booking-card" key={item.bookingId || item.id || index}>
+                  <div className="booking-top">
+                    <div className="booking-date" aria-hidden="true">
+                      <span>{month}</span>
+                      <strong>{day}</strong>
+                      <small>{weekday}</small>
+                    </div>
+                    <div className="booking-ident">
+                      <h3>{item.salonName || 'My Naai salon'}</h3>
+                      <p>{item.salonCity || item.city || 'Nearby'}</p>
+                    </div>
+                    <StatusPill tone={status.key} dot>{status.label}</StatusPill>
+                  </div>
+                  <dl className="booking-facts">
+                    <div className="booking-fact"><dt>Time</dt><dd>{formatTime(item.bookingTime)}</dd></div>
+                    <div className="booking-fact"><dt>Specialist</dt><dd>{item.barberName || 'Any specialist'}</dd></div>
+                    <div className="booking-fact"><dt>Service</dt><dd>{item.serviceName || item.services || 'Salon service'}</dd></div>
+                  </dl>
+                  {status.key === 'pending' && <p className="booking-waiting-note"><Clock3 size={13} /> Sent to the salon — waiting for their action. We will alert you when they respond.</p>}
+                  {canCancel && <button className="cancel-booking" onClick={() => cancel(item.bookingId)} disabled={cancelling === item.bookingId}>{cancelling === item.bookingId ? <Spinner size={14} /> : <><X size={14} /> Cancel booking</>}</button>}
+                </article>
+              );
+            })}
+          </div> : <EmptyState icon={CalendarCheck2} title="No bookings yet" message="Your next good hair day is only a few taps away." />}</>}</div>;
 }
 
 export function ProductsScreen({ notify }) {
