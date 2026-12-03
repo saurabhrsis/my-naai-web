@@ -1904,27 +1904,106 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
 .subscription-lock-notice .subscription-lock-logout { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 9px; color: #ffd2cd; background: rgba(0,0,0,.18); border: 1px solid rgba(242,123,116,.32); font-size: 11px; font-weight: 600; }
 .subscription-lock-notice .subscription-lock-logout:hover { background: rgba(242,123,116,.14); }
 /* The expired plan, scoped. The paywall used to replace the whole portal and its
-   notice sat across the top of it; now the only closed things are the queue and
-   the history, so the lock is a mark on those two nav items plus one modal. */
+   notice sat across the top of it; now the only closed things are the queue, the
+   booking requests and the history, so the lock is a mark on those three nav
+   items plus one modal. */
 .sidebar-nav button.plan-locked, .mobile-nav button.plan-locked { color: var(--muted); }
 .sidebar-nav button.plan-locked .plan-lock-mark { margin-left: auto; color: var(--gold); opacity: .85; }
 .mobile-nav button.plan-locked { position: relative; }
 .mobile-nav button.plan-locked .plan-lock-mark { position: absolute; top: 5px; right: 10px; color: var(--gold); opacity: .85; }
 .subscription-ended-body { display: flex; flex-direction: column; gap: 12px; }
-.subscription-ended-mark { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 15px; color: #111; background: var(--gold); }
-.subscription-ended-body p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+.subscription-ended-mark { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 15px; color: #111; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); box-shadow: 0 10px 24px -14px rgba(241, 185, 108, .9); }
+.subscription-ended-body p { margin: 0; color: var(--muted-light); font-size: 13px; font-weight: 400; line-height: 1.55; }
 .subscription-ended-body p strong { display: block; margin-bottom: 4px; color: #fff; font-size: 14.5px; }
+/* The three closed tabs, one row each: the name of the tab the partner just
+   tapped, the icon they know it by, and the lock. A sentence listing all three
+   is what a phone could not read at a glance. */
+.subscription-ended-tabs { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.subscription-ended-tabs li { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 11px; border: 1px solid rgba(241, 185, 108, .18); border-radius: 12px; background: linear-gradient(100deg, rgba(241, 185, 108, .07), rgba(255, 255, 255, .015)); }
+.subscription-ended-tab-icon { width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(241, 185, 108, .3); border-radius: 8px; color: var(--gold); background: rgba(0, 0, 0, .25); }
+.subscription-ended-tab-label { min-width: 0; flex: 1; overflow: hidden; color: var(--white); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.subscription-ended-tab-lock { flex: none; color: var(--gold); opacity: .75; }
 .subscription-ended-list { display: flex; flex-direction: column; gap: 7px; margin: 2px 0 0; padding: 0; list-style: none; }
-.subscription-ended-list li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.subscription-ended-list li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
 .subscription-ended-list svg { flex: none; margin-top: 1px; color: var(--gold); }
-.subscription-ended-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-.subscription-ended-hint { flex-basis: 100%; color: var(--muted); font-size: 11.5px; }
+/* The two exits are the sheet's FOOTER (see Modal's `footer`), so the button that
+   renews is pinned under the copy instead of scrolling out of a short screen. */
+.subscription-ended-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.subscription-ended-actions .btn { width: 100%; min-height: 46px; }
+.subscription-ended-hint { color: var(--muted); font-size: 11px; font-weight: 400; text-align: center; }
 .forced-renewal-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 670px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .forced-renewal-logout { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; color: #ffb3ad; background: rgba(242,123,116,.1); border: 1px solid rgba(242,123,116,.22); font-size: 12px; font-weight: 600; }
 .forced-renewal-logout:hover { background: rgba(242,123,116,.16); }
 .forced-renewal-help { color: var(--muted); font-size: 11px; }
 .forced-renewal-help a { color: var(--gold); text-decoration: none; font-weight: 600; }
 .forced-renewal-help a:hover { text-decoration: underline; }
+
+/* ── The renewal screen on a phone ────────────────────────────────────────
+   "Renewal modal when click on renewal button make both the UI better for
+   Mobile." The plan cards were built for a laptop column: a title, a price line,
+   a duration line, a note, a radio floating in the corner and a "BEST VALUE"
+   badge hanging off the top edge — on a 360px screen that stacked into a tall
+   card with the badge clipped against its neighbour. They are one compact grid
+   here (title / price / duration down one column, radio and badge in the other),
+   and the Continue button rides a sticky bar so the button that pays is reachable
+   without scrolling past the benefits, the method note and the gateway line. */
+@media (max-width: 639px) {
+  .subscription-screen { padding-bottom: calc(88px + max(10px, var(--safe-bottom))); }
+  .subscription-screen .page-header { margin-bottom: 12px; }
+  .subscription-intro { gap: 10px; padding: 12px; margin-bottom: 14px; border-radius: 16px; }
+  .subscription-intro strong { font-size: 13.5px; }
+  .subscription-intro p { margin-top: 3px; font-size: 11.5px; }
+  .subscription-mark { width: 32px; height: 32px; border-radius: 10px; }
+
+  .plan-grid { gap: 9px; }
+  .plan-card {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title radio'
+      'price radio'
+      'duration best'
+      'note note';
+    align-content: start;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 13px 14px;
+    border-radius: 16px;
+  }
+  .plan-card-title { grid-area: title; margin: 0; font-size: 12.5px; }
+  .plan-card > strong { grid-area: price; font-size: 23px; line-height: 1.15; }
+  .plan-card > span:not(.plan-radio):not(.plan-best):not(.plan-card-title) { grid-area: duration; font-size: 11px; }
+  .plan-card > small { grid-area: note; margin-top: 6px; font-size: 11px; }
+  .plan-radio { position: static; grid-area: radio; width: 22px; height: 22px; align-self: center; }
+  .plan-best { position: static; grid-area: best; justify-self: end; align-self: center; padding: 3px 7px; border-radius: 999px; font-size: 8.5px; }
+
+  .plan-benefits { margin: 14px 0; gap: 8px 14px; font-size: 11px; }
+  .payment-method-note { font-size: 11px; }
+
+  /* The sticky bar. It carries its own surface so the copy that scrolls under it
+     never reads through the button, and it clears the phone's home indicator. */
+  .subscription-cta {
+    position: sticky;
+    z-index: 12;
+    bottom: max(10px, var(--safe-bottom));
+    margin: 16px 0 0;
+    padding: 8px;
+    border: 1px solid rgba(241, 185, 108, .22);
+    border-radius: 20px;
+    background: rgba(12, 12, 12, .92);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 1);
+  }
+  .subscription-cta .subscription-continue { min-height: 50px; margin: 0; }
+  .gateway-status { margin-top: 10px; font-size: 10.5px; }
+
+  /* The hard-paywall footer (Sign out) sits above the sticky bar, never under it. */
+  .forced-renewal-footer { margin-top: 14px; padding-top: 12px; gap: 8px; }
+  .forced-renewal-logout { min-height: 42px; }
+}
 .profile-editor { display: flex; flex-direction: column; gap: 13px; max-width: 920px; }
 .editor-section { padding: 14px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 18px; background: var(--card-raised); }
 .editor-section.needs-attention { border-color: rgba(242, 123, 116, .45); background: linear-gradient(180deg, rgba(242, 123, 116, .07), rgba(242, 123, 116, 0) 62%), #1e1e1e; }

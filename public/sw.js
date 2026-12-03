@@ -13,7 +13,7 @@
 // carries the gold logo instead of a small mark on a black tile.
 // Bumping the name is what makes an INSTALLED app fetch the new artwork — the
 // old cache would otherwise keep serving the retired icons from disk forever.
-const CACHE_NAME = 'mynaai-shell-v46';
+const CACHE_NAME = 'mynaai-shell-v47';
 // The LARGE icon the phone draws — the artwork on transparency, not the plated
 // app icon: at 64dp a black tile with a small monogram reads as a dark smudge,
 // while the mark itself is bright on a white card and on a dark one. The badge
