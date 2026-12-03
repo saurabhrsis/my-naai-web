@@ -289,6 +289,12 @@ describe('the schedule opened from a URL', () => {
     // The sticky bar quotes the sum of the two resolved services (300 + 900).
     expect(container.querySelector('.schedule-total').textContent).toContain('₹ 1,200');
 
+    // Tomorrow, not today: these two services run 75 minutes together, and a
+    // late-evening run of the suite finds no slot left before closing time, so
+    // the review button would refuse to open for a reason this test is not about.
+    await act(async () => { byText('Tomorrow', container).click(); });
+    await flush();
+
     const review = await (async () => {
       await act(async () => { byText('Review & confirm', container).click(); });
       await flush();

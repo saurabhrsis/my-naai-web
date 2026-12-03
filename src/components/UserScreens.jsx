@@ -53,7 +53,7 @@ import {
 import { api } from '../lib/api';
 import { getErrorMessage as getApiError } from './Shared';
 import { normalizeAdImages } from '../lib/ads';
-import { describeOffset } from '../lib/bookingTime';
+import { describeOffset, toApiDate } from '../lib/bookingTime';
 import { BOOKING_ACTION_WINDOW_MINUTES } from '../lib/bookingLeads';
 import { closeNotification, getNotificationRoute, isActionableNotification } from '../lib/push';
 import { armStoredReminders, cancelBookingReminder, remindersEnabled, scheduleBookingReminder, setRemindersEnabled } from '../lib/reminders';
@@ -1566,7 +1566,16 @@ export function ScheduleScreen({ params, navigate, notify }) {
     ...((Array.isArray(salon.businessHours) ? salon.businessHours[0] : salon.businessHours) || {}),
   };
   const date = new Date(Date.now() + dayOffset * 86400000);
-  const bookingDate = date.toISOString().slice(0, 10);
+  // The LOCAL calendar day, never `toISOString()`.
+  //
+  // `toISOString()` renders the instant in UTC, and India is UTC+5:30, so every
+  // request sent between 00:00 and 05:29 local carried YESTERDAY's date: pick
+  // "Today" at 1:11 AM and the payload said bookingDate 2026-12-03 while the
+  // date tab and the checkout both read 4 December. The backend then refused it
+  // as a back-dated request ("Booking allowed only for 3 days"), and the
+  // customer could not book at all in the small hours. `toApiDate` formats the
+  // same wall-clock date the customer picked.
+  const bookingDate = toApiDate(date);
   const weekday = date.toLocaleDateString('en-US', { weekday: 'long' });
   const holiday = (schedule.holidayDays || []).some(day => String(day).toLowerCase() === weekday.toLowerCase());
   const slots = useMemo(() => createTimeSlots(schedule.openingTime, schedule.closingTime), [schedule.openingTime, schedule.closingTime]);

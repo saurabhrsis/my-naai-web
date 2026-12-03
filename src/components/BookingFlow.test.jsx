@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { BookingsScreen, ScheduleScreen } from './UserScreens';
 import { ConfirmProvider } from './ConfirmDialog';
+import { toApiDate } from '../lib/bookingTime';
 
 // The reported mix-up this suite pins down: a customer sent a booking *request*,
 // the salon had not answered yet, and the app was already telling them
@@ -54,7 +55,10 @@ const SALON = {
 };
 
 // A slot that is always in the future, whatever time of day the suite runs.
-const futureDate = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+// Local calendar parts, not `toISOString()`: the suite runs in IST, where UTC is
+// still on the previous day until 05:30 — the very offset that made the app send
+// a back-dated bookingDate (see 'the date a request carries' below).
+const futureDate = () => toApiDate(new Date(Date.now() + 86400000));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -305,5 +309,62 @@ describe('a booking request the salon has not answered yet', () => {
     });
     await render(<BookingsScreen session={{ userId: 'user-1' }} notify={() => {}} />);
     expect(scheduleBookingReminder).not.toHaveBeenCalled();
+  });
+});
+
+// Reported: "I am booking Salon for 4-12-2026 at night 1:11 AM in system but in
+// payload it is going bookingDate: 2026-12-03 … getting error, because we cannot
+// book it for backdate." The date tab and the checkout said 4 December; the
+// request said 3 December, because the payload was formatted with
+// `toISOString()` (UTC) instead of the local calendar day.
+describe('the date a request carries', () => {
+  const SERVICES = [{ serviceId: 'svc-1', name: 'Haircut', price: 300 }];
+
+  const freezeAt = date => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(date);
+  };
+
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('sends the local day, not the UTC day before it, just after midnight', async () => {
+    // 4 December 2026, 01:11 in IST — the exact reported moment.
+    const at = new Date(2026, 11, 4, 1, 11);
+    freezeAt(at);
+
+    const { container } = await render(
+      <ScheduleScreen params={{ salon: SALON, selectedServices: SERVICES }} navigate={vi.fn()} notify={vi.fn()} />,
+    );
+    await flush();
+
+    await act(async () => { byText('Review & confirm', container).click(); });
+    await flush();
+    // The checkout repeats the day the customer picked.
+    expect(container.querySelector('.booking-review-facts').textContent).toContain('Dec 2026');
+    await act(async () => { byText('Send request', container).click(); });
+    await flush();
+
+    expect(createBookingRequest).toHaveBeenCalledTimes(1);
+    const payload = createBookingRequest.mock.calls[0][0];
+    expect(payload.bookingDate).toBe('2026-12-04');
+    // Guard the bug itself: UTC formatting would have produced 2026-12-03.
+    expect(at.toISOString().slice(0, 10)).toBe('2026-12-03');
+    expect(payload.bookingDate).not.toBe(at.toISOString().slice(0, 10));
+  });
+
+  it('keeps the day when the customer picks tomorrow after midnight', async () => {
+    freezeAt(new Date(2026, 11, 4, 0, 5));
+    const { container } = await render(
+      <ScheduleScreen params={{ salon: SALON, selectedServices: SERVICES }} navigate={vi.fn()} notify={vi.fn()} />,
+    );
+    await flush();
+    await act(async () => { byText('Tomorrow', container).click(); });
+    await flush();
+    await act(async () => { byText('Review & confirm', container).click(); });
+    await flush();
+    await act(async () => { byText('Send request', container).click(); });
+    await flush();
+
+    expect(createBookingRequest.mock.calls[0][0].bookingDate).toBe('2026-12-05');
   });
 });
