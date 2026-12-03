@@ -97,6 +97,26 @@ describe('phone home = the app screen', () => {
     expect(grid).not.toContain('padding');
   });
 
+  // "when Salon is closed, we are showing closed button give border color, like
+  // we have to logout". The closed / on-break CTA is the same outlined gold
+  // pill as Logout instead of a grey slab with an invisible hairline.
+  it('outlines the closed salon button the way Logout is outlined', () => {
+    const block = phoneBlock();
+    const closed = /\.card-book-button\.disabled \{([^}]*)\}/.exec(block)[1];
+    expect(closed).toContain('border: 1px solid var(--gold)');
+    expect(closed).toContain('color: var(--gold)');
+    expect(closed).toContain('background: transparent');
+    // The open salon keeps the filled gold, so the two states still differ.
+    const open = /\.card-book-button \{([^}]*)\}/.exec(block)[1];
+    expect(open).toContain('linear-gradient(180deg, var(--gold-soft), var(--gold))');
+    // The Logout pill it is matched to.
+    expect(css).toMatch(/\.customer-logout \{[^}]*border: 1px solid var\(--gold\)[^}]*color: var\(--gold\)[^}]*background: transparent/);
+    // …and the desktop card gets the same outlined state, not a grey slab.
+    const desktop = /\.card-book-button\.disabled \{([^}]*)\}/.exec(css)[1];
+    expect(desktop).toContain('color: var(--gold)');
+    expect(desktop).toContain('background: transparent');
+  });
+
   it('shows the whole list — nothing is held back behind a View All', () => {
     // The heading is the words and nothing else: the running "15 places"
     // counter was removed on request, so neither the markup nor a rule for it
