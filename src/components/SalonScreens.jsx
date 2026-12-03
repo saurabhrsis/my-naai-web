@@ -50,6 +50,7 @@ import {
   offsetForTargetTime,
   parseBookingDateTime,
   shiftBookingTime,
+  toApiDate,
   toInputTime,
 } from '../lib/bookingTime';
 import { STATE_OPTIONS } from '../lib/stateOptions';
@@ -107,9 +108,12 @@ function getSalonData(response) {
 
 function isSameDate(value, offset = 0) {
   if (!value) return false;
+  // Local calendar days on both sides. `toISOString()` compares against UTC, so
+  // between midnight and 05:30 IST every card fell into the wrong bucket — a
+  // booking made for "today" was filed under "Day after tomorrow" (and one for
+  // tomorrow under today).
   const target = new Date(Date.now() + offset * 86400000);
-  const targetString = target.toISOString().slice(0, 10);
-  return String(value).slice(0, 10) === targetString;
+  return String(value).slice(0, 10) === toApiDate(target);
 }
 
 

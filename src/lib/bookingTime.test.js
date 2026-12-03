@@ -214,3 +214,44 @@ describe('describeBookingUrgency', () => {
     expect(describeBookingUrgency('2026-09-07', '', now)).toBeNull();
   });
 });
+
+// The reported payload: booking on 4 December 2026 at 01:11, sent as
+// bookingDate "2026-12-03" and rejected as a back-dated request.
+describe('toApiDate — the calendar day the customer picked', () => {
+  const withKolkata = run => {
+    const previous = process.env.TZ;
+    process.env.TZ = 'Asia/Kolkata';
+    try { return run(); } finally {
+      if (previous === undefined) delete process.env.TZ; else process.env.TZ = previous;
+    }
+  };
+
+  it('does not fall back a day for a booking made after midnight (IST)', () => {
+    withKolkata(() => {
+      // 4 Dec 2026, 01:11 in the salon's own clock.
+      const at = new Date(2026, 11, 4, 1, 11);
+      // Why this mattered: UTC is still on the 3rd, so the old
+      // `date.toISOString().slice(0, 10)` sent "2026-12-03" and the backend
+      // refused the booking as back-dated ("Booking allowed only for 3 days").
+      expect(at.toISOString().slice(0, 10)).toBe('2026-12-03');
+      expect(toApiDate(at)).toBe('2026-12-04');
+    });
+  });
+
+  it('matches the date tab for every hour of the day', () => {
+    withKolkata(() => {
+      for (let hour = 0; hour < 24; hour += 1) {
+        const at = new Date(2026, 11, 4, hour, 11);
+        // The tab prints getDate(), so the payload must agree with it.
+        const pad = value => String(value).padStart(2, '0');
+        expect(toApiDate(at)).toBe(`2026-12-${pad(at.getDate())}`);
+        expect(at.getHours()).toBe(hour);
+      }
+    });
+  });
+
+  it('still reports an empty string for an unset date', () => {
+    expect(toApiDate(null)).toBe('');
+    expect(toApiDate(new Date('nope'))).toBe('');
+  });
+});

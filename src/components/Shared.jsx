@@ -60,9 +60,20 @@ export function firstName(value) {
   return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
 }
 
+// 'YYYY-MM-DD' is a calendar day, not an instant. `new Date('2026-12-04')`
+// parses as UTC midnight, which prints as the day BEFORE in any timezone west
+// of Greenwich (and is why a date-only value must never round-trip through
+// toISOString either — see ScheduleScreen's bookingDate).
+function parseCalendarDate(value) {
+  const match = typeof value === 'string' ? value.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 export function formatDate(value, options = {}) {
   if (!value) return '—';
-  const parsed = new Date(value);
+  const parsed = parseCalendarDate(value) || new Date(value);
   if (Number.isNaN(parsed.getTime())) return String(value);
   return parsed.toLocaleDateString('en-IN', {
     day: '2-digit',
