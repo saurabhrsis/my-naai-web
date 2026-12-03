@@ -670,3 +670,68 @@ describe('Signing out', () => {
     expect(localStorage.getItem('mynaaiSignedOut')).toBeTruthy();
   });
 });
+
+describe('Salon partner signing out', () => {
+  it('signs out from the partner account screen', async () => {
+    salonProfile.mockResolvedValue({
+      status: 'SUCCESS',
+      data: {
+        salon: {
+          salonId: 'salon-1', salonName: 'Golden Scissors', ownerName: 'Ravi', addressLine1: '1 Main Road',
+          genderType: 'UNISEX', latitude: 21.1, longitude: 79.1, isOpen: true, subscriptionExpired: false,
+          profileCompleted: true, services: [{ id: 's1', name: 'Cut', price: 200, duration: 30 }],
+          businessHours: { openingTime: '09:00', closingTime: '21:00' },
+        },
+      },
+    });
+    signIn('SALON', '/account');
+    await mount();
+
+    const logout = container.querySelector('.partner-logout');
+    expect(logout).not.toBeNull();
+    await act(async () => { logout.click(); });
+    await flush();
+
+    expect(document.querySelector('.confirm-sheet')).not.toBeNull();
+    await act(async () => { buttonByText(document.body, 'Log out').click(); });
+    await flush();
+    await flush();
+
+    // A partner signing out lands on the salon login (role preselected), the
+    // same place the sidebar and the phone menu send them — not the public home.
+    expect(container.querySelector('.app-shell')).toBeNull();
+    expect(container.querySelector('.login-page')).not.toBeNull();
+    expect(currentPath()).toBe('/login?role=SALON');
+  });
+
+  it('signs out from the sidebar / phone menu and lands on the salon login', async () => {
+    salonProfile.mockResolvedValue({
+      status: 'SUCCESS',
+      data: {
+        salon: {
+          salonId: 'salon-1', salonName: 'Golden Scissors', ownerName: 'Ravi', addressLine1: '1 Main Road',
+          genderType: 'UNISEX', latitude: 21.1, longitude: 79.1, isOpen: true, subscriptionExpired: false,
+          profileCompleted: true, services: [{ id: 's1', name: 'Cut', price: 200, duration: 30 }],
+          businessHours: { openingTime: '09:00', closingTime: '21:00' },
+        },
+      },
+    });
+    signIn('SALON', '/queue');
+    await mount();
+
+    const signOut = container.querySelector('.sidebar-logout') || container.querySelector('.mobile-shell-menu-logout');
+    expect(signOut).not.toBeNull();
+    await act(async () => { signOut.click(); });
+    await flush();
+
+    const sheet = document.querySelector('.confirm-sheet');
+    expect(sheet).not.toBeNull();
+    await act(async () => { buttonByText(sheet, 'Log out').click(); });
+    await flush();
+    await flush();
+
+    expect(localStorage.getItem('mynaai')).toBeNull();
+    expect(container.querySelector('.app-shell')).toBeNull();
+    expect(currentPath()).toBe('/login?role=SALON');
+  });
+});

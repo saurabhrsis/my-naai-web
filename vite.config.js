@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { isVersionableModuleId, versionDevSpecifiers as versionDevSpecifiersTo } from './devModuleVersioning.js';
 
 // Development-only salon fixtures.
 //
@@ -230,24 +231,25 @@ const sendJson = (res, payload) => {
 // URL itself changed. This is what a deploy's content hash does for the
 // production build; in dev we just regenerate it on every restart.
 const DEV_URL_VERSION = Date.now().toString(36);
-const DEV_MODULE_SPEC = /(["'(])(\/src[^"'()]*?)(\?[^"']*)?(?=["'\`])/g;
+// The rewrite itself lives in ./devModuleVersioning.js so it can be unit-tested
+// (and so the reason it must cover RELATIVE specifiers is written down there).
+// Skipping relative imports is what duplicated `ConfirmDialog.jsx` in the dev
+// module graph and silently turned every in-app confirmation — the salon's
+// Logout included — into a no-op.
 function versionDevSpecifiers(code) {
-  if (!code.includes('/src')) return code;
-  return code.replace(DEV_MODULE_SPEC, (match, open, path, query) => {
-    if (/(^|[?&])v=[a-z0-9]+$/.test(query || '')) return match;
-    return open + path + (query ? `${query}&v=${DEV_URL_VERSION}` : `?v=${DEV_URL_VERSION}`);
-  });
+  return versionDevSpecifiersTo(code, DEV_URL_VERSION);
 }
 
 function devNoStorePlugin() {
   return {
     name: 'mynaai-dev-no-store',
     apply: 'serve',
-    // Rewrite every module specifier in the transformed ESM (and in the
-    // final HTML) so the whole dev module graph sits on fresh URLs.
+    // Rewrite every module specifier in the transformed ESM (and in the final
+    // HTML) so the whole dev module graph sits on fresh URLs.
     transform(code, id) {
-      if (typeof code === 'string' && id && !id.startsWith('\0')) return versionDevSpecifiers(code);
-      return null;
+      if (typeof code !== 'string' || !id || id.startsWith('\0')) return null;
+      if (!isVersionableModuleId(id)) return null;
+      return versionDevSpecifiers(code);
     },
     transformIndexHtml: {
       order: 'post',
