@@ -3648,7 +3648,12 @@ img.image-fallback-tile {
   }
 
   /* ── Salons near you ──────────────────────────────────────────────────── */
-  .home-salons-band { padding: 14px 12px; border-radius: 20px; }
+  /* No sheet behind the list. The cards used to sit on a lighter #121212 panel
+     with its own 12px padding and a 20px radius: a section sitting on a section,
+     and 24px of width the cards never got. On a phone the cards are the content,
+     so the panel is gone — no background, no border, no radius, no padding — and
+     the list runs to the page's own gutter. Every salon card is 24px wider. */
+  .home-salons-band { padding: 0; border: 0; border-radius: 0; background: transparent; }
   /* The website heading ("CURATED FOR YOU / Salons near you") is replaced by
      the app's short heading and the running count. */
   .home-salons-band > .section-heading { display: none; }

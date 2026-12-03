@@ -77,6 +77,26 @@ describe('phone home = the app screen', () => {
     expect(block).not.toContain('background: var(--gold);');
   });
 
+  // "Salons near you section in home page in Mobile devices. remove that
+  // background section behind Salon card, and increase the the width of Salon
+  // Card." The list sat on a lighter #121212 panel with 12px padding of its
+  // own, so the cards were inset twice (panel + page) and read as a sub-section.
+  it('drops the panel behind the salon cards and gives the width to the cards', () => {
+    const block = phoneBlock();
+    const band = /\.home-salons-band \{([^}]*)\}/.exec(block)[1];
+    // The sheet is gone, not merely darkened.
+    expect(band).toContain('background: transparent');
+    expect(band).toContain('border: 0');
+    expect(band).toContain('border-radius: 0');
+    // …and so is the padding that used to inset the cards a second time.
+    expect(band).toContain('padding: 0');
+    // The grid adds no margin or padding of its own: the cards are as wide as
+    // the page's gutter allows.
+    const grid = /\.salon-grid \{([^}]*)\}/.exec(block)[1];
+    expect(grid).not.toContain('margin');
+    expect(grid).not.toContain('padding');
+  });
+
   it('shows the whole list — nothing is held back behind a View All', () => {
     // The heading is the words and nothing else: the running "15 places"
     // counter was removed on request, so neither the markup nor a rule for it
