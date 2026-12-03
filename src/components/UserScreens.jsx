@@ -896,13 +896,17 @@ export function HomeScreen({ session, navigate, notify }) {
           <div className="salon-grid">{visibleSalons.map((salon, index) => <SalonCard key={salon.id} salon={salon} saved={savedId === salon.id || salon.isSaved} now={now} priority={index < 4} onSelect={openSalon} onBook={bookSalon} onShare={item => shareSalon(item, notify)} onBookmark={bookmark} userLocation={location} />)}</div>
           {/* Paging footer: a full-width tap target on phones, an automatic
               next page on scroll (the sentinel above it), and an honest end
-              line once every salon the API had has been shown. */}
-          <div className="salon-list-more">
-            {hasMore
-              ? <Button variant="secondary" loading={loadingMore} onClick={loadMore}>{loadingMore ? 'Loading salons' : 'Load more salons'}</Button>
-              : salons.length > SALON_PAGE_SIZE && <p className="salon-list-end">That&apos;s every salon we found near you.</p>}
-            <small>{visibleSalons.length}{totalSalons && totalSalons > visibleSalons.length ? ` of ${totalSalons}` : ''} shown</small>
-          </div>
+              line once every salon the API had has been shown. Nothing here
+              counts what is on screen: the "15 shown" / "15 of 40 shown" line
+              that used to sit under the button was removed on request, the same
+              way the running count left the heading. */}
+          {(hasMore || salons.length > SALON_PAGE_SIZE) && (
+            <div className="salon-list-more">
+              {hasMore
+                ? <Button variant="secondary" loading={loadingMore} onClick={loadMore}>{loadingMore ? 'Loading salons' : 'Load more salons'}</Button>
+                : <p className="salon-list-end">That&apos;s every salon we found near you.</p>}
+            </div>
+          )}
           {hasMore && <div className="salon-load-sentinel" ref={loadMoreSentinelRef} aria-hidden="true" />}
         </> : <EmptyState icon={Scissors} title="No salons found" message="Try another search or switch the salon type." />}
       </section>

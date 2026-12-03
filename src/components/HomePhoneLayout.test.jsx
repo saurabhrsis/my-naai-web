@@ -346,9 +346,11 @@ describe('the list pages itself as you scroll', () => {
     // The page was requested once, with page=2.
     expect(api.userSalonList).toHaveBeenCalledTimes(2);
     expect(api.userSalonList.mock.calls[1][0]).toMatchObject({ page: 2 });
-    // End of the list: no sentinel left behind, and the count is honest.
+    // End of the list: no sentinel left behind, and the closing line is the
+    // only thing under the cards — the "6 shown" counter is gone.
     expect(container.querySelector('.salon-load-sentinel')).toBeNull();
-    expect(container.querySelector('.salon-list-more small').textContent).toBe('6 shown');
+    expect(container.querySelector('.salon-list-more small')).toBeNull();
+    expect(container.textContent).not.toMatch(/\bshown\b/);
     expect(container.textContent).not.toContain('Load more salons');
   });
 

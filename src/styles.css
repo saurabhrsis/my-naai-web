@@ -668,7 +668,6 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    next page on scroll), the running count, and the end-of-list line. */
 .salon-list-more { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; }
 .salon-list-more .btn { min-width: min(280px, 100%); }
-.salon-list-more small { color: var(--muted); font-size: 10.5px; }
 .salon-list-end { margin: 0; color: var(--muted); font-size: 11.5px; text-align: center; }
 .salon-load-sentinel { height: 1px; }
 .detail-header-actions { display: flex; align-items: center; gap: 4px; }
