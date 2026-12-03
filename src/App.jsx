@@ -1548,7 +1548,7 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
   const render = () => {
     const navForScreens = navigate;
     const props = { session, navigate: navForScreens, notify, onSessionUpdate: handleSessionUpdate };
-    if (isSalon && session.isNewSalon && route.name !== 'editProfile') return <EditSalonProfileScreen {...props} params={{ ...(route.params || {}), isOnboarding: 'true' }} onLogout={onLogout} />;
+    if (isSalon && session.isNewSalon && route.name !== 'editProfile') return <EditSalonProfileScreen {...props} params={{ ...(route.params || {}), isOnboarding: 'true' }} onLogout={signOut} />;
     // ── The Naai Shop, for BOTH roles ───────────────────────────────────────
     // One set of screens, one UI: the catalog, product page, cart, checkout and
     // order history are the same components either way, and the only thing that
@@ -1582,7 +1582,10 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
     if (route.name === 'bookingRequests') return <SalonLeadsScreen {...props} />;
     if (route.name === 'history') return <SalonHistoryScreen {...props} />;
     // if (route.name === 'salonProducts') return <SalonProductsScreen {...props} />; // retired tab
-    if (route.name === 'account') return <SalonAccountScreen {...props} onLogout={onLogout} />;
+    // `signOut` (not `onLogout`): a partner signing out here is usually coming
+    // straight back, so the account screen must land where the sidebar and the
+    // phone menu already land — the salon login with the role preselected.
+    if (route.name === 'account') return <SalonAccountScreen {...props} onLogout={signOut} />;
     if (route.name === 'notifications') return <NotificationsScreen {...props} />;
     if (route.name === 'editProfile') return <EditSalonProfileScreen {...props} params={route.params} onLogout={onLogout} />;
     // The menu on its own: the salon account's "Edit services" button opens this
