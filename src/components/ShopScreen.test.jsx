@@ -349,8 +349,12 @@ describe('ShopScreen', () => {
     expectPhone('.shop-card-price-row', /flex-wrap:\s*nowrap/);
     expectPhone('.shop-card-price-row', /min-height:\s*22px/);
     expectPhone('.shop-card-price-row s', /text-overflow:\s*ellipsis/);
-    // One full-width 34px action, whatever it holds.
-    expectPhone('.shop-card-action > .shop-add-button', /min-height:\s*34px/);
+    // One full-width 34px action, whatever it holds. The height, fill and type
+    // come from the shared .shop-add-button rule (a laptop draws the same button);
+    // the phone rule only sets the width-side padding and the 5px tap halo.
+    const sharedAdd = shopCssRules().find(rule => rule.selector === '.shop-add-button' && !rule.context);
+    expect(sharedAdd.body).toContain('min-height: 34px');
+    expectPhone('.shop-card-action > .shop-add-button', /padding:\s*0 10px/);
     expectPhone('.shop-card-action > .shop-stepper', /min-height:\s*34px/);
     // A thumb presses the card in; the whole card is the target.
     expectPhone('.shop-card:active', /scale\(\.985\)/);

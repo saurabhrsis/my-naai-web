@@ -44,8 +44,10 @@ describe('button labels fit their buttons', () => {
   it('gives two-button action bars one row each on a phone', () => {
     // "Save and continue to payment" beside "Cancel" — the reported pair.
     expect(phone).toMatch(/\.editor-actions \.btn[^{]*\{[^}]*flex:\s*1 1 100%/);
-    // …and the label itself drops a notch at phone width.
-    expect(phone).toMatch(/(?:^|\n)\s*\.btn\s*\{[^}]*font-size:\s*12\.5px/);
+    // The label keeps the shared 13px: a phone used to drop it to 12.5px, which
+    // made the same button print in two different fonts across devices.
+    expect(btn).toMatch(/font-size:\s*13px/);
+    expect(phone).not.toMatch(/(?:^|\n)\s*\.btn\s*\{[^}]*font-size:/);
   });
 
   it('never re-imposes nowrap on a shared button rule', () => {

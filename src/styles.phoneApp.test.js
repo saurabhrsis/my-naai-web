@@ -101,20 +101,17 @@ describe('phone home = the app screen', () => {
   // we have to logout". The closed / on-break CTA is the same outlined gold
   // pill as Logout instead of a grey slab with an invisible hairline.
   it('outlines the closed salon button the way Logout is outlined', () => {
-    const block = phoneBlock();
-    const closed = /\.card-book-button\.disabled \{([^}]*)\}/.exec(block)[1];
-    expect(closed).toContain('border: 1px solid var(--gold)');
+    // One state rule for both widths, so a phone and a laptop print it alike.
+    const closed = /\.card-book-button\.disabled \{([^}]*)\}/.exec(css)[1];
+    expect(closed).toContain('border-color: rgba(241, 185, 108, .55)');
     expect(closed).toContain('color: var(--gold)');
     expect(closed).toContain('background: transparent');
     // The open salon keeps the filled gold, so the two states still differ.
-    const open = /\.card-book-button \{([^}]*)\}/.exec(block)[1];
+    const open = /\.card-book-button \{([^}]*)\}/.exec(css)[1];
     expect(open).toContain('linear-gradient(180deg, var(--gold-soft), var(--gold))');
-    // The Logout pill it is matched to.
+    // The Logout pill it is matched to — also one treatment at every width now.
     expect(css).toMatch(/\.customer-logout \{[^}]*border: 1px solid var\(--gold\)[^}]*color: var\(--gold\)[^}]*background: transparent/);
-    // …and the desktop card gets the same outlined state, not a grey slab.
-    const desktop = /\.card-book-button\.disabled \{([^}]*)\}/.exec(css)[1];
-    expect(desktop).toContain('color: var(--gold)');
-    expect(desktop).toContain('background: transparent');
+    expect(css).toMatch(/\.customer-logout \{[^}]*font-size: 13px/);
   });
 
   it('shows the whole list — nothing is held back behind a View All', () => {
@@ -130,7 +127,10 @@ describe('phone home = the app screen', () => {
   it('turns the salon card on its side with a bordered Book Now', () => {
     const block = phoneBlock();
     expect(block).toMatch(/\.salon-card\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*104px minmax\(0, 1fr\)/);
-    expect(block).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid var\(--gold\)[^}]*border-radius:\s*999px/);
+    // Same button as on a laptop: the shared rule carries the gold border, the
+    // filled gradient and the 999px radius; the phone only makes it full width.
+    expect(css).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid rgba\(241, 185, 108, \.6\)[^}]*border-radius:\s*999px/);
+    expect(block).toMatch(/\.card-book-button \{ width: 100%/);
     // Open/closed and distance are still on the phone card — as the compact
     // metadata row, not as chips laid over the photo.
     expect(block).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 20px/);
