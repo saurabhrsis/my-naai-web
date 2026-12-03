@@ -511,7 +511,14 @@ export function SubscriptionScreen({ params = {}, session, navigate, notify, onA
     <div className="plan-benefits"><span><CheckCircle2 size={16} /> Be discoverable nearby</span><span><CheckCircle2 size={16} /> Manage your live queue</span><span><CheckCircle2 size={16} /> Get booking updates</span></div>
     {stateCopy && <div className="payment-progress" role="status"><LoaderCircle className="spin" size={16} /><span><strong>{stateCopy.title}</strong><small>{stateCopy.text}</small></span></div>}
     {isMobile && !stateCopy && <p className="payment-method-note"><Smartphone size={16} /><span>Razorpay may open your UPI app — Google Pay, PhonePe, Paytm or BHIM. Pay there, then come straight back to this page. My Naai confirms the payment automatically, so please do not pay twice.</span></p>}
-    <Button className="subscription-continue" onClick={continuePlan} loading={loading} disabled={gateway.status === 'unavailable'}>{isOnboarding && selected === freeTrial.id ? `Start ${freeTrial.days}-day free trial` : isUpgrade ? 'Renew plan' : 'Continue to payment'} <ChevronRight size={17} /></Button>
+    {/* The CTA rides in its own bar. On a phone the plan list, the benefits and
+        the gateway line are taller than one screen, so the button that actually
+        pays used to sit below the fold; the bar sticks to the bottom of the
+        viewport (see .subscription-cta in the phone block) and carries the
+        screen's padding with it. */}
+    <div className="subscription-cta">
+      <Button className="subscription-continue" onClick={continuePlan} loading={loading} disabled={gateway.status === 'unavailable'}>{isOnboarding && selected === freeTrial.id ? `Start ${freeTrial.days}-day free trial` : isUpgrade ? 'Renew plan' : 'Continue to payment'} <ChevronRight size={17} /></Button>
+    </div>
     <div className={cx('gateway-status', `gateway-${gateway.status}`)}>
       {gateway.status === 'ready' ? <CheckCircle2 size={15} /> : gateway.status === 'checking' ? <LoaderCircle className="spin" size={15} /> : <CircleAlert size={15} />}
       <span>{gateway.status === 'ready' ? 'Secure payments powered by Razorpay · UPI, cards, netbanking and wallets' : gateway.status === 'checking' ? 'Preparing Razorpay Checkout…' : 'Razorpay Checkout could not load on this network'}</span>

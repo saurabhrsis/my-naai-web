@@ -125,12 +125,16 @@ const USER_NAV = [
   // { name: 'products', label: 'Products', short: 'Products', icon: Package },
   { name: 'account', label: 'Profile', short: 'Profile', icon: CircleUserRound },
 ];
-// The two tabs a lapsed plan closes. Kept next to the nav it describes so the
-// list and the tabs cannot drift apart: the Customer queue (the day's work) and
-// Booking history (the record of finished bookings) are what a partner is paying
-// for. Booking REQUESTS are not on this list — a lead that arrives while the plan
-// is lapsed still reaches the salon, because the customer is waiting either way.
-const RESTRICTED_SALON_ROUTES = new Set(['queue', 'history']);
+// The three tabs a lapsed plan closes, kept next to the nav they describe so the
+// list and the tabs cannot drift apart: the Customer queue (the day's work), the
+// Booking requests the salon answers from it, and Booking history (the record of
+// finished bookings) are what a partner is paying for.
+//
+// `bookingRequest` — the single-request screen a push alert opens — is on the
+// list too: leaving it open was a way around the Requests tab, where a partner
+// with an ended plan could still accept or reject a lead from the alert and
+// never see the notice.
+const RESTRICTED_SALON_ROUTES = new Set(['queue', 'bookingRequests', 'bookingRequest', 'history']);
 
 const SALON_NAV = [
   { name: 'queue', label: 'Customer queue', short: 'Queue', icon: UsersRound },
@@ -1184,8 +1188,8 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
   // Never lock based on a stored session's expiry date. Check the current
   // subscription with the API before rendering partner screens.
   // 'expired' no longer means "paywall": it means the plan has lapsed, and only
-  // the two plan features (Customer queue, Booking history) are closed. Every
-  // other tab stays usable — see RESTRICTED_SALON_ROUTES below.
+  // the three plan features (Customer queue, Booking requests, Booking history)
+  // are closed. Every other tab stays usable — see RESTRICTED_SALON_ROUTES.
   const [subscriptionGate, setSubscriptionGate] = useState(() =>
     !isSalon || session.isNewSalon ? 'active' : 'checking'
   );
@@ -1538,8 +1542,8 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
   const signOut = isSalon && onLogoutToLogin ? onLogoutToLogin : onLogout;
   const isCheckingSubscription = isSalon && !session.isNewSalon && subscriptionGate === 'checking';
   const isSubscriptionGateScreen = isCheckingSubscription;
-  // The two tabs an expired plan closes. Everything else — profile, booking
-  // REQUESTS, shop, shop orders, notifications, account — stays usable.
+  // The three tabs an expired plan closes. Everything else — profile, shop, shop
+  // orders, notifications, account — stays usable.
   const planBlocksRoute = isPlanExpired && RESTRICTED_SALON_ROUTES.has(route.name);
   const render = () => {
     const navForScreens = navigate;

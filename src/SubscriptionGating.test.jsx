@@ -134,6 +134,12 @@ describe('an expired plan closes only the queue and the history', () => {
     expect(modal(), 'the notice is on screen').toBeTruthy();
     expect(container.textContent).toContain('Your subscription has ended');
     expect(container.textContent).toContain('Renew your subscription to open this feature again');
+    // The three closed tabs are named one per row, not run together in a
+    // sentence — the phone reading of this notice.
+    const rows = Array.from(container.querySelectorAll('.subscription-ended-tabs li')).map(node => node.textContent.trim());
+    expect(rows).toEqual(['Customer queue', 'Booking requests', 'Booking history']);
+    // The two exits are the sheet's pinned footer.
+    expect(container.querySelector('.modal-footer .subscription-ended-actions')).toBeTruthy();
     // Two exits, exactly as the owner specified.
     expect(buttonByText('Renew subscription')).toBeTruthy();
     expect(buttonByText('Cancel')).toBeTruthy();
@@ -168,8 +174,25 @@ describe('an expired plan closes only the queue and the history', () => {
     expect(modal()).toBeNull();
   });
 
+  it('closes the Booking requests tab too, list and single request alike', async () => {
+    signInSalon('/booking-requests');
+    await mount();
+    expect(modal(), 'the Requests tab is gated').toBeTruthy();
+    // The screen behind the notice is the shop, as on every blocked route.
+    expect(container.querySelector('.shop-screen')).toBeTruthy();
+    if (root) act(() => root.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+
+    // The single-request screen a push alert opens is not a way around it.
+    signInSalon('/bookingRequest?bookingRequestId=req-1');
+    await mount();
+    expect(modal(), 'a request deep link is gated').toBeTruthy();
+  });
+
   it('keeps every other tab usable', async () => {
-    for (const path of ['/account', '/booking-requests', '/notifications', '/shop']) {
+    for (const path of ['/account', '/notifications', '/shop']) {
       signInSalon(path);
       await mount();
       expect(modal(), `${path} must not be gated`).toBeNull();
@@ -181,27 +204,24 @@ describe('an expired plan closes only the queue and the history', () => {
     }
   });
 
-  it('marks the two closed tabs with a lock but leaves them tappable', async () => {
+  it('marks the three closed tabs with a lock but leaves them tappable', async () => {
     signInSalon('/account');
     await mount();
 
-    const locked = Array.from(container.querySelectorAll('.plan-locked')).map(node => node.textContent);
-    await flush(); await flush();
-    // eslint-disable-next-line no-console
-    console.log('DEBUG screen:', container.querySelector('.screen')?.className, '| path:', currentPath(), '| h1:', JSON.stringify(Array.from(container.querySelectorAll('h1')).map(n => n.textContent)));
-    console.log('DEBUG calls:', salonProfile.mock.calls.length, JSON.stringify(salonProfile.mock.results?.[0]?.value && 'promise'), 'isNewSalon', localStorage.getItem('isNewSalon'), 'userType', localStorage.getItem('userType'));
-    // eslint-disable-next-line no-console
-    console.log('DEBUG after more flush locked:', JSON.stringify(Array.from(container.querySelectorAll('.plan-locked')).map(n => n.textContent)));
-    // eslint-disable-next-line no-console
-    console.log('DEBUG locked:', JSON.stringify(locked), 'navs:', container.querySelectorAll('.sidebar-nav, .mobile-nav').length, 'all buttons:', JSON.stringify(Array.from(container.querySelectorAll('.sidebar-nav button')).map(b => b.className + '|' + b.textContent)));
+    const locked = Array.from(container.querySelectorAll('.sidebar-nav .plan-locked')).map(node => node.textContent);
     expect(locked.some(label => /queue/i.test(label))).toBe(true);
+    expect(locked.some(label => /requests/i.test(label))).toBe(true);
     expect(locked.some(label => label.includes('History'))).toBe(true);
+    // …and nothing else is marked: the shop and the profile stay open.
+    expect(locked).toHaveLength(3);
+    // The phone bar marks the same three.
+    expect(container.querySelectorAll('.mobile-nav .plan-locked')).toHaveLength(3);
 
-    // Tapping the locked tab is not blocked — it opens the modal that explains why.
-    const queueButton = Array.from(container.querySelectorAll('.sidebar-nav button')).find(node => node.textContent.includes('Customer queue'));
-    await act(async () => { queueButton.click(); });
+    // Tapping a locked tab is not blocked — it opens the modal that explains why.
+    const requestsButton = Array.from(container.querySelectorAll('.sidebar-nav button')).find(node => node.textContent.includes('Booking requests'));
+    await act(async () => { requestsButton.click(); });
     await flush();
-    expect(currentPath()).toBe('/queue');
+    expect(currentPath()).toBe('/booking-requests');
     expect(modal()).toBeTruthy();
   });
 });
