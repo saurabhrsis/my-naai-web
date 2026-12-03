@@ -662,7 +662,13 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .salon-card-cta { display: flex; align-items: center; gap: 7px; flex: none; }
 .card-share-button { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--gold); }
 .card-share-button:hover { background: rgba(241,185,108,.12); }
-.card-book-button { min-height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 9px; color: #111; background: var(--gold); font-size: 10px; font-weight: 600; }
+/* ONE button, two widths. "In Laptop device and Mobile devices button colors are
+   different, it should be same, color, font" — the salon card's Book now was a
+   flat #f1b96c block at 10px on a laptop and a lighter gold-gradient pill at
+   11.5px on a phone (and a 9px-radius 10.5px box under 520px). The look now
+   lives here, once: the same gradient, the same #16110a label, the same pill and
+   the same 11.5px type everywhere; only the width is a layout decision. */
+.card-book-button { min-height: 34px; padding: 0 14px; border: 1px solid rgba(241, 185, 108, .6); border-radius: 999px; color: #16110a; background: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 58%), linear-gradient(180deg, var(--gold-soft), var(--gold)); font-size: 11.5px; font-weight: 600; letter-spacing: .01em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 8px 20px -12px rgba(241, 185, 108, .95); }
 /* A closed salon cannot be booked, so its button is the app's OUTLINED pill —
    the same gold hairline and gold words as the Logout button — instead of a
    grey slab. The filled gold stays the mark of the one thing you can press. */
@@ -837,6 +843,13 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .logout-button svg { flex: none; }
 .logout-button:hover { background: rgba(242, 123, 116, .14); border-color: rgba(242, 123, 116, .34); }
 .logout-button:active { background: rgba(242, 123, 116, .2); }
+/* The CUSTOMER's logout is the app's outlined pill — the same gold border, gold
+   words and 999px radius the phone drew — instead of the red block it used to
+   become at width, so the control no longer changes colour between a laptop and
+   a phone (the salon partner's logout below keeps its own treatment). */
+.customer-logout { width: 100%; min-height: 46px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 13px; }
+.customer-logout:hover { background: var(--gold-wash); border-color: var(--gold); color: var(--gold); }
+.customer-logout:active { background: var(--gold-wash); }
 .version-label { margin: 18px 0; color: #59615f; font-size: 9px; text-align: center; }
 .empty-state { min-height: 270px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 18px; text-align: center; }
 .empty-icon { width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; margin-bottom: 13px; border-radius: 20px; color: var(--gold); background: var(--gold-wash); }
@@ -2514,7 +2527,10 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
   .salon-card-footer { flex-wrap: nowrap; gap: 10px; }
   .salon-card .wait-copy, .salon-card .salon-hours-copy { flex: 1 1 auto; min-width: 0; font-size: 10.5px; }
   .salon-card-cta { flex: none; gap: 6px; }
-  .salon-card-cta .card-book-button { flex: none; min-height: 32px; padding: 0 13px; border-radius: 9px; font-size: 10.5px; }
+  /* Layout only: the CTA keeps the shared colour, radius and type (see
+     .card-book-button). This used to shrink it to a 9px-radius, 10.5px box, so
+     the same button looked like a different control on a small phone. */
+  .salon-card-cta .card-book-button { flex: none; }
   .salon-card-cta .card-share-button { flex: none; width: 32px; height: 32px; }
   .section-heading { align-items: flex-start; flex-wrap: wrap; }
   .section-heading > .result-count { margin-left: auto; }
@@ -2541,10 +2557,13 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
      ("Save and continue to payment" beside "Cancel" was the reported one), and
      the label drops a notch so a full sentence fits the width of the phone. */
   .editor-actions, .delay-actions, .request-actions > div, .sticky-continue, .schedule-total { flex-wrap: wrap; }
-  .editor-actions .btn, .delay-actions .btn, .request-actions > div .btn, .sticky-continue .btn, .schedule-total .btn { flex: 1 1 100%; width: 100%; font-size: 12.5px; }
-  .btn { font-size: 12.5px; padding-right: 14px; padding-left: 14px; }
-  .btn-small { font-size: 11.5px; padding-right: 11px; padding-left: 11px; }
-  .subscription-continue { min-height: 48px; font-size: 12.5px; }
+  /* Width and padding shrink to fit a phone; the TYPE does not. A 12.5px label
+     here and a 13px one on a laptop is the "font is different" the client saw,
+     so every one of these keeps the shared 13px / 12px. */
+  .editor-actions .btn, .delay-actions .btn, .request-actions > div .btn, .sticky-continue .btn, .schedule-total .btn { flex: 1 1 100%; width: 100%; }
+  .btn { padding-right: 14px; padding-left: 14px; }
+  .btn-small { padding-right: 11px; padding-left: 11px; }
+  .subscription-continue { min-height: 48px; }
   .toast { max-width: 100%; }
 }
 
@@ -2597,7 +2616,7 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
   .queue-avatar { width: 38px; height: 38px; border-radius: 12px; font-size: 13.5px; }
   .queue-identity h3 { font-size: 15px; }
   .queue-card-actions { gap: 7px; }
-  .queue-card-actions .btn { padding: 0 8px; font-size: 12.5px; }
+  .queue-card-actions .btn { padding: 0 8px; }
 }
 
 /* A missing photo falls back to the official logo, which is a square tile with
@@ -3039,9 +3058,12 @@ img.image-fallback-tile {
 .shop-card-action { margin-top: 7px; display: flex; }
 .shop-card-action > .shop-add-button, .shop-card-action > .shop-stepper, .shop-card-action > .shop-stock-chip { flex: 1; }
 
-/* The Blinkit ADD button and its − 1 + stepper. */
-.shop-add-button { min-height: 34px; min-width: 78px; padding: 0 18px; border: 1.5px solid rgba(241, 185, 108, .55); border-radius: 10px; color: var(--gold); background: var(--gold-wash); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
-.shop-add-button:hover { background: var(--gold); color: #14100a; box-shadow: 0 6px 18px rgba(241, 185, 108, .22); }
+/* The ADD button and its − 1 + stepper. One look at every width: on a laptop it
+   used to be a gold-wash outline with gold words while the phone drew a filled
+   gold gradient with #14100a words — the same control in two colours. The filled
+   version is the one kept (it is the shop's primary action), in the same type. */
+.shop-add-button { min-height: 34px; min-width: 78px; padding: 0 18px; border: 1px solid rgba(241, 185, 108, .55); border-radius: 10px; color: #14100a; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; box-shadow: 0 8px 16px -12px rgba(241, 185, 108, .8); transition: filter .15s, box-shadow .15s; }
+.shop-add-button:hover { filter: brightness(1.06); color: #14100a; box-shadow: 0 10px 20px -10px rgba(241, 185, 108, .5); }
 /* − and + pin to the card's edges, the count floats in the middle; the
    34px height matches the ADD button so the card row never jumps. */
 .shop-stepper { display: flex; align-items: stretch; min-height: 34px; border: 1.5px solid rgba(241, 185, 108, .5); border-radius: 10px; overflow: hidden; background: var(--gold-wash); }
@@ -3161,10 +3183,9 @@ img.image-fallback-tile {
   .shop-card-action > .shop-add-button,
   .shop-card-action > .shop-stepper,
   .shop-card-action > .shop-stock-chip { flex: 1; }
-  /* A filled green ADD (the details page keeps its outline): at arm's length on
-     a phone the button has to be the loudest thing in the card after the photo,
-     and it is the only control a shopper presses repeatedly. */
-  .shop-card-action > .shop-add-button { position: relative; min-width: 0; min-height: 34px; padding: 0 10px; border-width: 1px; border-radius: 11px; color: #14100a; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); border-color: rgba(241, 185, 108, .55); font-size: 12px; font-weight: 600; letter-spacing: .09em; box-shadow: 0 10px 18px -12px rgba(241, 185, 108, .8); }
+  /* Sizing only: the filled gold, the type and the radius are the shared
+     `.shop-add-button` rule, so a phone and a laptop print the same button. */
+  .shop-card-action > .shop-add-button { position: relative; min-width: 0; padding: 0 10px; letter-spacing: .09em; }
   .shop-card-action > .shop-add-button:active { transform: scale(.97); }
   /* A 34px pill is right for the card, a thumb wants 44px: the hit area grows
      five pixels past the pill on each side without moving a single row. */
@@ -3187,7 +3208,7 @@ img.image-fallback-tile {
   .shop-card-salon { font-size: 8.5px; }
   .shop-off-badge { top: 6px; left: 6px; padding: 0 6px; font-size: 9px; }
   .shop-card-rating { right: 6px; bottom: 6px; padding: 0 5px; font-size: 9px; }
-  .shop-card-action > .shop-add-button { font-size: 11.5px; letter-spacing: .07em; }
+  .shop-card-action > .shop-add-button { letter-spacing: .07em; }
   .shop-card-action > .shop-stepper button { flex: 0 0 30px; }
   /* Three 30%-wide selects on one line: the caret keeps its gutter and the
      label gets the rest of the width instead of clipping. */
@@ -3322,7 +3343,7 @@ img.image-fallback-tile {
    button past the bar's edge. (Kept here, after the base rule, so it wins.) */
 @media (max-width: 380px) {
   .shop-cart-footer { gap: 8px; padding: 10px 10px 10px 13px; }
-  .shop-cart-footer .btn { gap: 5px; padding: 0 11px; font-size: 11.5px; }
+  .shop-cart-footer .btn { gap: 5px; padding: 0 11px; }
   .shop-cart-footer-amount span { font-size: 9.5px; }
 }
 /* The sign-in dialog a visitor gets on "Proceed to checkout" (Modal). Small on
@@ -3846,13 +3867,11 @@ img.image-fallback-tile {
   .salon-card .salon-hours-copy,
   .salon-card .card-share-button { display: none; }
   .salon-card-cta { width: 100%; }
-  .card-book-button { width: 100%; min-height: 34px; padding: 0 14px; border: 1px solid var(--gold); border-radius: 999px; color: #16110a; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); font-size: 11.5px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; box-shadow: 0 8px 20px -12px rgba(241, 185, 108, .95); }
-  /* "when Salon is closed, we are showing closed button give border color, like
-     we have to logout". On a phone the closed / on-break button keeps the pill
-     shape but swaps the filled gold for the outlined one the Logout button uses:
-     a gold border, gold words, nothing behind them. It used to be a hairline so
-     faint the button nearly disappeared into the card. */
-  .card-book-button.disabled { border: 1px solid var(--gold); color: var(--gold); background: transparent; box-shadow: none; }
+  /* The card's one action is a full-width bar on a phone; its colour, radius and
+     type come from the shared rule so a laptop and a phone print it identically. */
+  .card-book-button { width: 100%; white-space: nowrap; }
+  /* The closed / on-break state is the outlined gold pill (see
+     .card-book-button.disabled above) — one rule for both widths. */
 
   /* ── Profile (Account) screen ─────────────────────────────────────────── */
   .customer-profile-card { padding: 20px 16px; border-radius: 20px; background: linear-gradient(160deg, rgba(241,185,108,.07), rgba(255,255,255,.02)), var(--card); }
@@ -3861,8 +3880,8 @@ img.image-fallback-tile {
   .customer-profile-card .edit-profile-button { margin-top: 13px; padding: 8px 26px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 12px; }
   .account-card { border-radius: 18px; }
   .account-menu-row { padding: 14px 12px; }
-  .customer-logout { min-height: 46px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 12.5px; }
-  .customer-logout:hover { background: var(--gold-wash); border-color: var(--gold); }
+  /* The customer logout keeps its shared gold pill (see .customer-logout) — only
+     its position in the phone stack is set here. */
 }
 
 /* ══ The premium layer ══════════════════════════════════════════════════════
@@ -4020,15 +4039,6 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .notification-button:hover,
 .guest-login-button:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), var(--glow-gold-strong); }
-
-/* The desktop salon card's Book Now is a fill; the phone's is an outline (see
-   the phone block above), so the treatment is gated rather than global. */
-@media (min-width: 640px) {
-  .card-book-button:not(.disabled) {
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 58%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), var(--glow-gold);
-  }
-}
 
 /* ── 3. Actions ─────────────────────────────────────────────────────────── */
 
@@ -4255,7 +4265,8 @@ h1, h2, h3 { text-wrap: balance; }
   .salon-status, .salon-distance { min-height: 24px; padding: 0 10px; font-size: var(--text-fine); }
   .salon-type { font-size: 10px; }
   .salon-address { font-size: 12px; }
-  .salon-card .salon-hours-copy, .card-book-button { font-size: 11.5px; }
+  /* Type size is the shared one — see .card-book-button / .btn. */
+  .salon-card .salon-hours-copy { font-size: 11.5px; }
   .booking-tabs button { min-height: 36px; padding: 0 13px; }
   .booking-fact dt { font-size: 10px; }
   .booking-fact dd { font-size: 14px; }

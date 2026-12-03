@@ -56,7 +56,10 @@ describe('a long salon name can never hide the card buttons', () => {
     // One card per row on a phone, so a row no longer takes the height of the
     // tallest card in the list.
     expect(phone).toMatch(/\.salon-grid \{[^}]*grid-auto-rows: auto/);
-    expect(phone).toMatch(/\.card-book-button \{[^}]*min-height: 34px/);
+    // The card's action is the same 34px filled pill a laptop draws; the phone
+    // rule only widens it.
+    expect(css).toMatch(/\.card-book-button \{[^}]*min-height: 34px/);
+    expect(phone).toMatch(/\.card-book-button \{ width: 100%/);
     expect(phone).toMatch(/\.salon-card-footer \{ flex: none; margin-top: auto; \}/);
   });
 
@@ -70,11 +73,16 @@ describe('a long salon name can never hide the card buttons', () => {
     expect(title[0]).toContain('word-break: break-word');
   });
 
-  it('gives the phone Book now a filled gold pill, not a squeezed outline', () => {
-    const cta = /\.card-book-button \{[^}]*\}/.exec(phone)[0];
+  it('prints Book now as the same filled gold pill on every device', () => {
+    // One shared rule — colour, radius and type — and a phone-only width.
+    const cta = /\.card-book-button \{([^}]*)\}/.exec(css)[1];
     expect(cta).toContain('min-height: 34px');
     expect(cta).toContain('linear-gradient(180deg, var(--gold-soft), var(--gold))');
     expect(cta).toContain('border-radius: 999px');
+    expect(cta).toContain('font-size: 11.5px');
+    // No breakpoint may repaint it differently: the old ≤520px override turned
+    // it into a 9px-radius 10.5px box.
+    expect(css).not.toMatch(/\.card-book-button \{[^}]*border-radius: 9px/);
   });
 });
 

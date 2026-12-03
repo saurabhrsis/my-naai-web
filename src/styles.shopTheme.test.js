@@ -38,7 +38,10 @@ describe('the shop tab on the My Naai palette', () => {
   });
 
   it('puts the interactive accents in gold', () => {
-    expect(rule('.shop-add-button')).toContain('color: var(--gold)');
+    // ADD is the filled gold gradient with a dark label at every width now — the
+    // laptop used to draw it as an outline while the phone filled it.
+    expect(rule('.shop-add-button')).toContain('linear-gradient(180deg, var(--gold-soft), var(--gold))');
+    expect(rule('.shop-add-button')).toContain('color: #14100a');
     expect(rule('.shop-add-button')).not.toContain('var(--shop-green)');
     expect(rule('.shop-stepper')).not.toContain('var(--shop-green)');
     expect(rule('.shop-header-count')).toContain('background: var(--gold)');
