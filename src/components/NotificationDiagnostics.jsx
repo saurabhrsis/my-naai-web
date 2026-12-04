@@ -276,9 +276,14 @@ export function NotificationDiagnostics({ onEnabled }) {
 
   const alertsSummary = alertsLive
     ? 'Alerts are on for this device'
-    : alertsOn
-      ? 'Notifications allowed — alerts not switched on yet'
-      : blocked
+    : !pushConfigured
+      // Not a device problem and not something the customer can fix: the build
+      // itself shipped without the alert configuration. Say that, so nobody
+      // hunts through their phone settings for a switch that is not there.
+      ? 'Not in this build — support can fix it'
+      : alertsOn
+        ? 'Notifications allowed — alerts not switched on yet'
+        : blocked
       ? `Blocked in ${browserLabel(detectBrowser())}`
       : unsupported
         ? 'Not supported in this browser'
@@ -315,18 +320,24 @@ export function NotificationDiagnostics({ onEnabled }) {
               <strong>Booking alerts</strong>
               <p>{alertsLive
                 ? 'On. Booking requests, confirmations, delay updates and the buzzer all reach this device.'
-                : alertsOn
-                  ? 'Notifications are allowed on this device. Booking alerts start as soon as My Naai switches them on — nothing else to do here.'
-                : blocked ? `Blocked in ${siteHost()}'s ${browserLabel(detectBrowser())} settings — three taps to switch back on.`
-                  : unsupported ? 'This browser cannot receive web alerts. Chrome, Edge, Samsung Internet — or the installed app on iPhone — can.'
-                    : 'Booking requests, confirmations, delay updates and the buzzer.'}</p>
+                : !pushConfigured
+                  ? 'This build of My Naai was deployed without the booking-alert settings, so no phone can finish the setup here. The permission you allowed is kept — support has to switch alerts on for the deployment.'
+                  : alertsOn
+                    ? 'Notifications are allowed on this device. Booking alerts start as soon as My Naai switches them on — nothing else to do here.'
+                    : blocked ? `Blocked in ${siteHost()}'s ${browserLabel(detectBrowser())} settings — three taps to switch back on.`
+                      : unsupported ? 'This browser cannot receive web alerts. Chrome, Edge, Samsung Internet — or the installed app on iPhone — can.'
+                        : 'Booking requests, confirmations, delay updates and the buzzer.'}</p>
             </div>
             {alertsOn
               ? <span className="perm-state-on"><CheckCircle2 size={14} /> Allowed</span>
-              : <button type="button" className="install-auth-button allow-alerts-button" onClick={blocked || unsupported ? () => setSheet({ open: true, state: blocked ? 'denied' : 'unsupported', kind: 'notifications' }) : turnOnAlerts} disabled={busy === 'alerts'}>
-                {busy === 'alerts' ? <Spinner size={14} /> : blocked ? <Settings size={14} /> : <Bell size={14} />}
-                {blocked ? 'How to allow' : 'Turn on'}
-              </button>}
+              // Nothing to switch on in a build with no alert configuration —
+              // a "Turn on" button there is a dead end dressed as an action.
+              : !pushConfigured
+                ? null
+                : <button type="button" className="install-auth-button allow-alerts-button" onClick={blocked || unsupported ? () => setSheet({ open: true, state: blocked ? 'denied' : 'unsupported', kind: 'notifications' }) : turnOnAlerts} disabled={busy === 'alerts'}>
+                  {busy === 'alerts' ? <Spinner size={14} /> : blocked ? <Settings size={14} /> : <Bell size={14} />}
+                  {blocked ? 'How to allow' : 'Turn on'}
+                </button>}
           </div>
 
           <div className="perm-row perm-row-account">
