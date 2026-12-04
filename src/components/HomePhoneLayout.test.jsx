@@ -433,6 +433,24 @@ describe('the phone home lines everything up with the salon card', () => {
     expect(hero).not.toMatch(/padding:\s*12px;/);
   });
 
+  it('paints the hero band with the salon card surface', () => {
+    // "Above Salons near you … make their background same as Salon cards": the
+    // filter row, the promo/ad strip and the quick actions all sit in this band,
+    // so the band itself must carry the card's own surface rather than flat black.
+    const block = phoneBlock();
+    const hero = ruleBody(block, '.home-hero-band');
+    const card = ruleBody(block, '.salon-card');
+    const cardGradient = card.match(/background:\s*(linear-gradient\([^;]+\));/);
+    expect(cardGradient, 'the phone salon card has no gradient surface').toBeTruthy();
+    expect(hero).toContain(cardGradient[1]);
+    expect(card).toMatch(/border-radius:\s*16px;/);
+    expect(hero).toMatch(/border-radius:\s*16px;/);
+    // The card's hairline, drawn inside the box: a real border would take 2px
+    // off the children and undo the width match with the cards below.
+    expect(hero).toMatch(/box-shadow:[^;]*inset 0 0 0 1px var\(--line\)/);
+    expect(hero).toMatch(/border:\s*0;/);
+  });
+
   it('keeps the salons band paddingless, so both share one edge', () => {
     expect(ruleBody(phoneBlock(), '.home-salons-band')).toMatch(/padding:\s*0;/);
   });

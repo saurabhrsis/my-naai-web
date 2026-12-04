@@ -148,6 +148,42 @@ describe('Website pages for guests', () => {
     expect(children.indexOf('testimonial-section')).toBe(children.indexOf('site-footer') - 1);
   });
 
+  it('shows the customer reviews on a phone instead of folding them away', async () => {
+    // Reported from a phone, signed out: "customer reviews are not showing".
+    // They were behind a collapsed button ("Read what customers & salon owners
+    // say") — 44px tall and easy to read as the end of the page — so the one
+    // section that sells the site was invisible on the device most people use.
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = query => ({
+      matches: /max-width:\s*559px/.test(String(query)),
+      media: String(query),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+    });
+    try {
+      await mount();
+
+      const section = container.querySelector('.testimonial-section');
+      expect(section).not.toBeNull();
+      expect(section.className).not.toContain('testimonial-collapsed');
+      // Real cards, with real quotes — not an empty carousel.
+      const cards = container.querySelectorAll('.testimonial-card');
+      expect(cards.length).toBeGreaterThan(0);
+      expect(cards[0].querySelector('blockquote').textContent.length).toBeGreaterThan(20);
+      // The toggle stays, now as the way to fold it — and it still works.
+      const toggle = container.querySelector('.testimonial-toggle');
+      expect(toggle.textContent).toContain('Hide reviews');
+      await act(async () => { toggle.click(); });
+      await flush();
+      expect(container.querySelector('.testimonial-collapsed')).not.toBeNull();
+      expect(container.querySelectorAll('.testimonial-card')).toHaveLength(0);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
   it('puts a working male/female filter in the search row instead of a For you button', async () => {
     await mount();
 

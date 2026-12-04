@@ -3699,8 +3699,20 @@ img.image-fallback-tile {
   /* No side padding on a phone: the salon cards below sit flush in the page
      gutter (the salons band is paddingless here), so a 12px inset on this band
      left the search field, the promo/ad strip and the quick-action tiles 26px
-     narrower than the cards directly under them. Same edge for all of it. */
-  .home-hero-band { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; border: 0; border-radius: 20px; background: var(--black); }
+     narrower than the cards directly under them. Same edge for all of it.
+     The surface is the salon card's own — same gradient, same radius, same
+     hairline — so the filter row, the promo/ad strip and the quick actions read
+     as cards in the list's language instead of a flat black band. The edge is
+     an inset shadow rather than a border on purpose: a border would take 2px
+     back off the children and undo the width match above. */
+  .home-hero-band {
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 12px 0;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(165deg, #161616, var(--card) 62%);
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
   /* The greeting is a website block. On a phone the top bar already carries
      the brand and the tagline (as in the app), so the band starts with the
      controls. */

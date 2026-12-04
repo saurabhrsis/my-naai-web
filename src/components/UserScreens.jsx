@@ -2171,11 +2171,13 @@ export function TestimonialSection() {
   const [index, setIndex] = useState(0);
   const count = TESTIMONIALS.length;
 
-  // Phones get a leaner home: the review wall folds behind one button
-  // ("Read what customers & salon owners say") until it is tapped open.
-  // Desktop keeps the full section and never sees the toggle.
+  // Phones get the review wall OPEN, with a button to fold it away. It used to
+  // start collapsed behind "Read what customers & salon owners say", which read
+  // as "there are no reviews on mobile" — reported from a phone, signed out,
+  // where the reviews are the whole point of the section. The toggle stays, so
+  // a reader who wants a shorter page can still fold it.
   const [isCompact, setIsCompact] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 559px)').matches);
-  const [compactOpen, setCompactOpen] = useState(false);
+  const [compactOpen, setCompactOpen] = useState(true);
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
     const mq = window.matchMedia('(max-width: 559px)');
