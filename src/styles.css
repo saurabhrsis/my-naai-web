@@ -511,7 +511,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    The banner is the band's middle element, the search row its last. */
 .home-hero-band .ad-carousel-wrap { margin: 2px 0 16px; }
 .home-hero-band.has-ads .home-search-row { margin-bottom: 0; }
-.home-salons-band { background: #121212; }
+.home-salons-band { background: transparent; background-image: var(--sheen); }
 .home-salons-band .inline-notice { margin-top: -3px; }
 /* The alerts + location prompts share one wrapper so wide screens can set
    them SIDE BY SIDE as two even cards — a full-width bar with a hole in the
@@ -531,7 +531,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .home-actions { display: flex; align-items: center; flex: none; gap: 8px; margin-top: 3px; }
 /* The male/female filter sits inside the search row (it replaced the inert
    "For you" button): one tap changes which salons the list shows. */
-.gender-toggle { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.gender-toggle { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: transparent; }
 .gender-toggle-label { padding: 0 2px 0 9px; color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
 .gender-toggle button { position: relative; min-width: 42px; min-height: 39px; display: inline-flex; align-items: center; justify-content: center; padding: 0 13px; border-radius: 10px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 600; }
 .gender-toggle button svg { flex: none; }
@@ -539,7 +539,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .gender-toggle button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .gender-toggle button.active { color: #111; background: var(--gold); box-shadow: 0 2px 10px rgba(241, 185, 108, .22); }
 .home-search-row { display: flex; align-items: stretch; gap: 8px; margin-bottom: 15px; }
-.search-field { min-width: 0; flex: 1; min-height: 48px; display: flex; align-items: center; gap: 9px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; color: #7e8887; background: var(--card); }
+.search-field { min-width: 0; flex: 1; min-height: 48px; display: flex; align-items: center; gap: 9px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; color: #7e8887; background: transparent; }
 .search-field:focus-within { border-color: rgba(241,185,108,.65); box-shadow: 0 0 0 3px rgba(241,185,108,.06); }
 .search-field input { min-width: 0; flex: 1; height: 44px; border: 0; outline: 0; color: var(--white); background: transparent; font-size: 13px; }
 .search-field input::placeholder { color: #707a79; }
@@ -555,7 +555,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
   width: 100%;
   margin: 0 0 22px;
 }
-.ad-carousel { position: relative; overflow: hidden; border-radius: 16px; background: var(--card); touch-action: pan-y; cursor: grab; }
+.ad-carousel { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: transparent; touch-action: pan-y; cursor: grab; }
 .ad-carousel:active { cursor: grabbing; }
 .ad-track { display: flex; transition: transform .35s ease; }
 /* Slide: the strip takes the artwork's own ratio (measured, clamped; min
@@ -3753,7 +3753,7 @@ img.image-fallback-tile {
   .search-field input { height: auto; font-size: 13px; text-overflow: ellipsis; }
   .search-field input::placeholder { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; }
 
-  .home-app-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 17px 18px; border: 1px solid rgba(241,185,108,.24); border-radius: 18px; background: var(--card); }
+  .home-app-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 17px 18px; border: 1px solid rgba(241,185,108,.24); border-radius: 18px; background: transparent; }
   .home-app-hero-arc { position: absolute; top: -62px; right: -50px; width: 172px; height: 172px; border: 2px solid rgba(241,185,108,.3); border-radius: 50%; box-shadow: 0 0 0 20px rgba(241,185,108,.05), 0 0 0 42px rgba(241,185,108,.025); pointer-events: none; }
   .home-app-hero-copy { position: relative; }
   .home-app-hero-copy h2 { margin: 0; color: var(--white); font-size: 22px; font-weight: 600; line-height: 1.12; letter-spacing: -.03em; }
@@ -3777,9 +3777,9 @@ img.image-fallback-tile {
     padding: 13px 5px 12px;
     border: 1px solid rgba(255, 255, 255, .09); border-radius: 16px;
     color: var(--muted-light);
-    /* The card black, like the band under them and the salon cards under that:
-       the tiles were #171717 and read as grey chips on the black page. */
-    background: var(--card);
+    /* The salon card's own surface (see the granite rule below): the tiles were
+       #171717, then a flat var(--card), and both read as grey chips on black. */
+    background: transparent;
     font-size: 10px; font-weight: 600; line-height: 1.25; text-align: center;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
     -webkit-tap-highlight-color: transparent;
@@ -3791,7 +3791,7 @@ img.image-fallback-tile {
   .home-app-tiles button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   /* The tap is momentary: the tile dips and warms while the finger is on it,
      and is exactly as it was the moment the list underneath changes. */
-  .home-app-tiles button:active { transform: scale(.97); border-color: rgba(241, 185, 108, .45); background: linear-gradient(180deg, #1b1a17, var(--card) 78%); }
+  .home-app-tiles button:active { transform: scale(.97); border-color: rgba(241, 185, 108, .45); background-color: rgba(255, 255, 255, .06); }
   .home-app-tile-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(241,185,108,.28); border-radius: 50%; color: var(--gold); background: var(--gold-wash); transition: border-color .15s, background .15s, color .15s; }
   @media (hover: hover) {
     .home-app-tiles button:hover { border-color: rgba(241, 185, 108, .3); }
@@ -4043,6 +4043,27 @@ h1, h2, h3 { text-wrap: balance; }
   box-shadow: var(--shadow-1);
 }
 
+/* ── 2b. Black granite ──────────────────────────────────────────────────── */
+/* The client's note: "black background ke upar jo abhi sab grey waha black
+   granite lagana hai salon card wala sab jagah." Every control that used a flat
+   var(--card) fill sat a shade above the page and read grey against the cards,
+   because the card is not a fill at all — it is the page black with the sheen
+   over it, a hairline and the resting shadow. This rule gives the search pill,
+   the gender filter, the ad frame, the promo card, the quick-action tiles and
+   the home notices that same recipe, so they are one material with the cards.
+   It sits after the sheen and shadow lists on purpose: this is the last word on
+   those controls. Borders are left alone (the promo keeps its gold edge). */
+.search-field,
+.gender-toggle,
+.ad-carousel,
+.home-app-hero,
+.home-app-tiles button,
+.home-notices .inline-notice {
+  background-color: transparent;
+  background-image: var(--sheen);
+  box-shadow: var(--shadow-1);
+}
+
 /* A card lifts by a hairline and catches a little more light under the
    pointer — 1px, not 3, and no colour change to the border. Only on devices
    with a real pointer: on a phone the lift would stick after a tap. */
@@ -4159,11 +4180,12 @@ h1, h2, h3 { text-wrap: balance; }
 /* The bottom bar floats one step above the page: a light top edge, a black
    shadow under it, and the active tab lit from the inside. */
 .mobile-nav {
-  /* The salon card's black, so the bar and the cards are one surface. It was a
-     #1e1e1e → #0c0c0c gradient, which read grey against them. Still a little
-     translucent over the blur, so a card scrolling under it is felt, not seen. */
-  border-color: rgba(255, 255, 255, .10);
-  background: rgba(18, 18, 18, .96);
+  /* The salon card's black granite, same as everything above the list: the page
+     black, the sheen, the hairline. Kept slightly translucent over the blur so
+     a card scrolling under the bar is felt, not seen. */
+  border-color: var(--line);
+  background-color: rgba(0, 0, 0, .86);
+  background-image: var(--sheen);
   -webkit-backdrop-filter: blur(22px) saturate(1.2);
   backdrop-filter: blur(22px) saturate(1.2);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 60px -28px rgba(0, 0, 0, 1);

@@ -457,31 +457,48 @@ describe('the phone home lines everything up with the salon card', () => {
     expect(rule[1]).not.toMatch(/linear-gradient|radial-gradient/);
   });
 
-  it('paints each control above the list the salon card black', () => {
+  // "Black background ke upar jo abhi sab grey waha black granite lagana hai
+  // salon card wala sab jagah." The salon card is not a fill — it is the page
+  // black, the sheen, a hairline and the resting shadow. Every control that had
+  // a flat var(--card) fill has to wear that same granite.
+  const granite = () => {
     const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    // Search pill, gender filter, promo/ad card, tiles: one black, the card's.
-    for (const selector of ['.search-field', '.gender-toggle', '.ad-carousel']) {
-      const escaped = selector.replace('.', '\\.');
-      const rule = css.match(new RegExp(`(?:^|\\n)${escaped} \\{([^}]*)\\}`));
-      expect(rule, `${selector} has no rule`).toBeTruthy();
-      expect(rule[1], `${selector} is not the card black`).toMatch(/background:\s*var\(--card\);/);
+    const rule = css.match(/\.search-field,\s*\n\.gender-toggle,[\s\S]*?\{([^}]*)\}/);
+    expect(rule, 'no black-granite rule for the controls').toBeTruthy();
+    return { css, body: rule[1] };
+  };
+
+  it('paints every control above the list with the salon card granite', () => {
+    const { css, body } = granite();
+    for (const selector of ['.search-field', '.gender-toggle', '.ad-carousel', '.home-app-hero', '.home-app-tiles button', '.home-notices .inline-notice']) {
+      // A grouped selector: each entry is one line of the list, the last one
+      // followed by the opening brace.
+      expect(css.includes(`${selector},\n`) || css.includes(`${selector} {`), `${selector} is not in the granite list`).toBe(true);
     }
-    expect(ruleBody(phoneBlock('.home-app-hero'), '.home-app-hero')).toMatch(/background:\s*var\(--card\);/);
+    expect(body).toContain('background-color: transparent');
+    expect(body).toContain('background-image: var(--sheen)');
+    expect(body).toContain('box-shadow: var(--shadow-1)');
+    // …and none of them keeps a flat card fill of its own.
+    for (const selector of ['.search-field', '.gender-toggle', '.ad-carousel']) {
+      const rule = css.match(new RegExp(`(?:^|\\n)${selector.replace('.', '\\.')} \\{([^}]*)\\}`));
+      expect(rule[1], `${selector} still fills a flat grey`).not.toMatch(/background:\s*var\(--card\)/);
+    }
   });
 
-  it('paints the bottom bar the salon card black too', () => {
+  it('paints the bottom bar the salon card granite too', () => {
     const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const rule = css.match(/\.mobile-nav \{\s*border-color:([^}]*)\}/);
     expect(rule, 'the mobile nav has no surface rule').toBeTruthy();
-    expect(rule[1]).toMatch(/rgba\(18, 18, 18/);
-    expect(rule[1]).not.toMatch(/linear-gradient|#1e1e1e/);
+    expect(rule[1]).toMatch(/background-color:\s*rgba\(0, 0, 0/);
+    expect(rule[1]).toMatch(/background-image:\s*var\(--sheen\)/);
+    expect(rule[1]).not.toMatch(/linear-gradient|#1e1e1e|rgba\(18, 18, 18/);
   });
 
-  it('keeps the quick-action tiles on the same black as the cards', () => {
+  it('keeps the quick-action tiles on the same granite as the cards', () => {
     const tiles = ruleBody(phoneBlock(), '.home-app-tiles button');
-    expect(tiles).toMatch(/background:\s*var\(--card\);/);
-    // No grey chip: the old #171717 surface is gone.
-    expect(tiles).not.toMatch(/#171717/);
+    expect(tiles).toMatch(/background:\s*transparent;/);
+    // No grey chip: #171717 and then the flat var(--card) fill are both gone.
+    expect(tiles).not.toMatch(/#171717|background:\s*var\(--card\)/);
   });
 
   it('keeps the salons band paddingless, so both share one edge', () => {
