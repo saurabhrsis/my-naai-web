@@ -1,4 +1,7 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { alertConfigWarningMessage, missingAlertVariables } from './buildConfigCheck.js';
 import react from '@vitejs/plugin-react';
 import { isVersionableModuleId, versionDevSpecifiers as versionDevSpecifiersTo } from './devModuleVersioning.js';
 
@@ -372,29 +375,37 @@ function devSalonFixturePlugin() {
 // customer tries to sign in: without a Firebase web config the build cannot
 // mint a device token, and an API that requires one refuses every login. Say so
 // in the build log, where the person deploying is actually looking.
+//
+// The values are gathered from the three places they can really come from —
+// the shell, the `.env` files, and a runtime-config.json shipped with the public
+// folder — because `process.env` alone is empty for a project that keeps its
+// keys in `.env`. That mistake made this warning cry wolf on correctly
+// configured builds (reported with the exact .env in hand); the gathering and
+// the rule now live in buildConfigCheck.js, with tests.
 function alertConfigWarningPlugin() {
-  const REQUIRED = [
-    'VITE_FIREBASE_API_KEY',
-    'VITE_FIREBASE_AUTH_DOMAIN',
-    'VITE_FIREBASE_PROJECT_ID',
-    'VITE_FIREBASE_STORAGE_BUCKET',
-    'VITE_FIREBASE_MESSAGING_SENDER_ID',
-    'VITE_FIREBASE_APP_ID',
-    'VITE_FIREBASE_VAPID_KEY',
-  ];
+  let missing = [];
   return {
     name: 'mynaai-alert-config-warning',
     apply: 'build',
+    configResolved(config) {
+      let fileValues = {};
+      try {
+        // The same loader Vite uses for the bundle, with no prefix filter so
+        // VITE_* names come back as written in the file.
+        fileValues = loadEnv(config.mode, config.envDir || process.cwd(), '');
+      } catch { /* no .env files at all: fall through to the other sources */ }
+      let runtimeConfig = null;
+      try {
+        runtimeConfig = JSON.parse(readFileSync(path.join(config.publicDir || 'public', 'runtime-config.json'), 'utf8'));
+      } catch { /* the normal case for a build-time deployment */ }
+      missing = missingAlertVariables({ env: process.env, fileValues, runtimeConfig });
+    },
     buildStart() {
-      const missing = REQUIRED.filter(name => !process.env[name]);
-      if (!missing.length) return;
-      this.warn(
-        `Booking alerts are NOT configured in this build (missing ${missing.join(', ')}). `
-        + 'A self-hosted deployment can fix this without rebuilding: put runtime-config.json '
-        + 'next to index.html in the served folder. Otherwise set these variables and rebuild. '
-        + 'Until then no device token can be minted, so an API that requires one will refuse sign-in. '
-        + 'See docs/FIREBASE-WEB-PUSH.md.',
-      );
+      const message = alertConfigWarningMessage(missing);
+      if (message) { this.warn(message); return; }
+      // Say it out loud when it IS configured. Without this line the only signal
+      // is the absence of a warning, which is how a false alarm went unnoticed.
+      this.info?.('Booking alerts are configured — this build carries the Firebase web config.');
     },
   };
 }
