@@ -499,7 +499,13 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    on its own band, instead of one long undifferentiated app feed. */
 .home-screen { position: relative; }
 .home-band { margin-bottom: 16px; padding: 16px 14px; border: 1px solid var(--line); border-radius: 22px; }
-.home-hero-band { background: radial-gradient(130% 150% at 100% 0%, rgba(241, 185, 108, .09), transparent 55%), linear-gradient(180deg, #1a1a1a, #141414); }
+/* No surface on the hero band at any width — not a card, not a grey panel. It is
+   a layout group (greeting → banner → search row); the page black shows through
+   and the only things with a background are the search pill, the banner and the
+   quick actions, each on the salon card's black. The border stays, transparent,
+   so the contents keep the exact 14px + 1px inset the salons band gives its
+   cards and the two bands line up. */
+.home-hero-band { background: none; border-color: transparent; }
 /* The hero is STACKED at every width — greeting → banner → search row — so
    the DOM order below is the visual order on phones, tablets AND laptops.
    The banner is the band's middle element, the search row its last. */
@@ -549,7 +555,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
   width: 100%;
   margin: 0 0 22px;
 }
-.ad-carousel { position: relative; overflow: hidden; border-radius: 16px; background: var(--card-raised); touch-action: pan-y; cursor: grab; }
+.ad-carousel { position: relative; overflow: hidden; border-radius: 16px; background: var(--card); touch-action: pan-y; cursor: grab; }
 .ad-carousel:active { cursor: grabbing; }
 .ad-track { display: flex; transition: transform .35s ease; }
 /* Slide: the strip takes the artwork's own ratio (measured, clamped; min
@@ -3700,21 +3706,25 @@ img.image-fallback-tile {
      gutter (the salons band is paddingless here), so a 12px inset on this band
      left the search field, the promo/ad strip and the quick-action tiles 26px
      narrower than the cards directly under them. Same edge for all of it.
-     The surface is the salon card's own — its black, its radius, its hairline
-     — so the filter row, the promo/ad strip and the quick actions read as cards
-     in the list's language. It is the flat card black (var(--card)), not a
-     gradient: the first attempt started at #161616 and read grey on the phone
-     next to cards that look black. The edge is an inset shadow rather than a
-     border on purpose: a border would take 2px back off the children and undo
-     the width match above. */
+     No surface on this band at all: it is a layout group (the order rules
+     below), not a section. The search row, the promo/ad strip and the quick
+     actions are the only things with a background, and each of them is painted
+     the salon card's black (var(--card)) — one black, no grey container behind
+     them and no wrapper edge to read as an extra card. */
   .home-hero-band {
     display: flex; flex-direction: column; gap: 12px;
     padding: 12px 0;
     border: 0;
-    border-radius: 16px;
-    background: var(--card);
-    box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .035);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
   }
+  /* .home-band takes --shadow-1 further down this file, and that inset hairline
+     was drawing a line across the top of both phone bands — a wrapper edge on
+     something that no longer has a surface. Two classes so it still wins after
+     it, since the phone block sits above the rule. */
+  .home-band.home-salons-band,
+  .home-band.home-hero-band { box-shadow: none; }
   /* The greeting is a website block. On a phone the top bar already carries
      the brand and the tagline (as in the app), so the band starts with the
      controls. */
@@ -3743,7 +3753,7 @@ img.image-fallback-tile {
   .search-field input { height: auto; font-size: 13px; text-overflow: ellipsis; }
   .search-field input::placeholder { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; }
 
-  .home-app-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 17px 18px; border: 1px solid rgba(241,185,108,.24); border-radius: 18px; background: linear-gradient(150deg, #1c1c1c, #0c0c0c 68%); }
+  .home-app-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 17px 18px; border: 1px solid rgba(241,185,108,.24); border-radius: 18px; background: var(--card); }
   .home-app-hero-arc { position: absolute; top: -62px; right: -50px; width: 172px; height: 172px; border: 2px solid rgba(241,185,108,.3); border-radius: 50%; box-shadow: 0 0 0 20px rgba(241,185,108,.05), 0 0 0 42px rgba(241,185,108,.025); pointer-events: none; }
   .home-app-hero-copy { position: relative; }
   .home-app-hero-copy h2 { margin: 0; color: var(--white); font-size: 22px; font-weight: 600; line-height: 1.12; letter-spacing: -.03em; }
@@ -3794,7 +3804,7 @@ img.image-fallback-tile {
      and 24px of width the cards never got. On a phone the cards are the content,
      so the panel is gone — no background, no border, no radius, no padding — and
      the list runs to the page's own gutter. Every salon card is 24px wider. */
-  .home-salons-band { padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .home-salons-band { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   /* The website heading ("CURATED FOR YOU / Salons near you") is replaced by
      the app's short heading and the running count. */
   .home-salons-band > .section-heading { display: none; }
@@ -4149,11 +4159,14 @@ h1, h2, h3 { text-wrap: balance; }
 /* The bottom bar floats one step above the page: a light top edge, a black
    shadow under it, and the active tab lit from the inside. */
 .mobile-nav {
-  border-color: rgba(255, 255, 255, .09);
-  background: linear-gradient(180deg, rgba(30, 30, 30, .94), rgba(12, 12, 12, .97));
+  /* The salon card's black, so the bar and the cards are one surface. It was a
+     #1e1e1e → #0c0c0c gradient, which read grey against them. Still a little
+     translucent over the blur, so a card scrolling under it is felt, not seen. */
+  border-color: rgba(255, 255, 255, .10);
+  background: rgba(18, 18, 18, .96);
   -webkit-backdrop-filter: blur(22px) saturate(1.2);
   backdrop-filter: blur(22px) saturate(1.2);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 24px 60px -28px rgba(0, 0, 0, 1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 60px -28px rgba(0, 0, 0, 1);
 }
 .mobile-nav button { transition: color .2s var(--ease), transform .2s var(--ease); }
 .mobile-nav button.active { transform: translateY(-1px); }
