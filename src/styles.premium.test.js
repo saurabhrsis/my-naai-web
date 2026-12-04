@@ -47,8 +47,12 @@ describe('the premium layer', () => {
     expect(sheen).not.toBeNull();
     const shadow = css.match(/\.salon-card,\s*\.product-card[\s\S]{0,600}?box-shadow: var\(--shadow-1\)/);
     expect(shadow).not.toBeNull();
-    // The card that already paints its own gradient keeps it.
-    expect(css).toMatch(/\.home-hero-band\s*\{[^}]*radial-gradient/);
+    // The hero band is the one band that paints nothing: it is a layout group,
+    // and the controls inside it (search pill, banner, tiles) carry the card
+    // black themselves — no grey panel behind them.
+    const hero = css.match(/(?:^|\n)\.home-hero-band \{([^}]*)\}/);
+    expect(hero).not.toBeNull();
+    expect(hero[1]).toContain('background: none');
   });
 
   it('scrims photos with a real layer, under the chips', () => {

@@ -433,24 +433,48 @@ describe('the phone home lines everything up with the salon card', () => {
     expect(hero).not.toMatch(/padding:\s*12px;/);
   });
 
-  it('paints the hero band with the salon card surface', () => {
-    // "Above Salons near you … make their background same as Salon cards": the
-    // filter row, the promo/ad strip and the quick actions all sit in this band,
-    // so the band itself carries the card's black rather than the flat #000 page.
-    const block = phoneBlock();
-    const hero = ruleBody(block, '.home-hero-band');
-    const card = ruleBody(block, '.salon-card');
-    // The card's own black is its base colour, var(--card) — the gradient above
-    // it only lightens the top edge, which read grey on a phone.
-    expect(card).toMatch(/var\(--card\)/);
-    expect(hero).toMatch(/background:\s*var\(--card\);/);
-    expect(hero).not.toMatch(/background:\s*linear-gradient\(165deg, #161616/);
-    expect(card).toMatch(/border-radius:\s*16px;/);
-    expect(hero).toMatch(/border-radius:\s*16px;/);
-    // The card's hairline, drawn inside the box: a real border would take 2px
-    // off the children and undo the width match with the cards below.
-    expect(hero).toMatch(/box-shadow:[^;]*inset 0 0 0 1px var\(--line\)/);
-    expect(hero).toMatch(/border:\s*0;/);
+  it('gives the hero band no surface of its own', () => {
+    // "Remove section … no need of section background": the band is a layout
+    // group (greeting → banner → search row), not a card and not a grey panel.
+    // The page black shows through; only its controls have a background.
+    const hero = ruleBody(phoneBlock(), '.home-hero-band');
+    expect(hero).toMatch(/background:\s*none;/);
+    expect(hero).toMatch(/border-radius:\s*0;/);
+    expect(hero).not.toMatch(/background:\s*(var\(--card\)|linear-gradient|radial-gradient|#[0-9a-f]{3,6})/i);
+    // .home-band takes --shadow-1 further down the file, and that inset hairline
+    // drew a line across the top of a band that no longer has a surface.
+    const off = phoneBlock().match(/\.home-band\.home-salons-band,\s*\n\s*\.home-band\.home-hero-band\s*\{\s*box-shadow:\s*none;\s*\}/);
+    expect(off, 'the .home-band hairline still draws on a phone band').toBeTruthy();
+    expect(ruleBody(phoneBlock(), '.home-salons-band')).toMatch(/box-shadow:\s*none;/);
+  });
+
+  it('keeps the hero band surface-less on every width, not just phones', () => {
+    const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // The desktop band was a grey #1a1a1a → #141414 panel with a gold wash.
+    const rule = css.match(/(?:^|\n)\.home-hero-band \{([^}]*)\}/);
+    expect(rule, 'no base .home-hero-band rule').toBeTruthy();
+    expect(rule[1]).toMatch(/background:\s*none;/);
+    expect(rule[1]).not.toMatch(/linear-gradient|radial-gradient/);
+  });
+
+  it('paints each control above the list the salon card black', () => {
+    const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // Search pill, gender filter, promo/ad card, tiles: one black, the card's.
+    for (const selector of ['.search-field', '.gender-toggle', '.ad-carousel']) {
+      const escaped = selector.replace('.', '\\.');
+      const rule = css.match(new RegExp(`(?:^|\\n)${escaped} \\{([^}]*)\\}`));
+      expect(rule, `${selector} has no rule`).toBeTruthy();
+      expect(rule[1], `${selector} is not the card black`).toMatch(/background:\s*var\(--card\);/);
+    }
+    expect(ruleBody(phoneBlock('.home-app-hero'), '.home-app-hero')).toMatch(/background:\s*var\(--card\);/);
+  });
+
+  it('paints the bottom bar the salon card black too', () => {
+    const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = css.match(/\.mobile-nav \{\s*border-color:([^}]*)\}/);
+    expect(rule, 'the mobile nav has no surface rule').toBeTruthy();
+    expect(rule[1]).toMatch(/rgba\(18, 18, 18/);
+    expect(rule[1]).not.toMatch(/linear-gradient|#1e1e1e/);
   });
 
   it('keeps the quick-action tiles on the same black as the cards', () => {
