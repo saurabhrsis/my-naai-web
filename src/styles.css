@@ -3696,7 +3696,11 @@ img.image-fallback-tile {
 
 @media (max-width: 639px) {
   /* ── Hero band: search line → promo card → category tiles ─────────────── */
-  .home-hero-band { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-color: transparent; border-radius: 20px; background: var(--black); }
+  /* No side padding on a phone: the salon cards below sit flush in the page
+     gutter (the salons band is paddingless here), so a 12px inset on this band
+     left the search field, the promo/ad strip and the quick-action tiles 26px
+     narrower than the cards directly under them. Same edge for all of it. */
+  .home-hero-band { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; border: 0; border-radius: 20px; background: var(--black); }
   /* The greeting is a website block. On a phone the top bar already carries
      the brand and the tagline (as in the app), so the band starts with the
      controls. */

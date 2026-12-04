@@ -5,3 +5,6 @@ dist/
 !.env.example
 .DS_Store
 *.log
+# A real deployment config belongs on the server, not in git (the example is
+# committed). See docs/FIREBASE-WEB-PUSH.md.
+public/runtime-config.json

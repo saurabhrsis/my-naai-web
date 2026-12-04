@@ -646,6 +646,9 @@ export function permissionSteps(browser, kind) {
 
 // ── The one-line explanations users read before they tap ─────────────────────
 export const ALERTS_REQUIRED_MESSAGE = 'Turn on booking alerts so booking requests and confirmations reach you. Your browser will ask once — choose Allow and you are in.';
+// Sign-in needs the device token, and the token needs this permission — so the
+// ask belongs BEFORE the OTP is sent, not after the customer has typed a code.
+export const ALERTS_BEFORE_OTP_MESSAGE = 'Allow booking alerts first and we will send your code — signing in needs this phone to be registered for alerts, so a code spent without them would go to waste.';
 export const IOS_ALERTS_REQUIRED_MESSAGE = 'On iPhone, alerts only work once My Naai is on your Home Screen. Install it, then tap Allow — it takes 20 seconds.';
 export const ALERTS_BLOCKED_MESSAGE = 'Alerts are switched off for My Naai in your browser settings. Turn them back on there, then tap Try again.';
 // The permission IS granted — the leftover step is ours (minting the device

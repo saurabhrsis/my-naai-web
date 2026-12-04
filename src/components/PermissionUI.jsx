@@ -312,6 +312,12 @@ export function PermissionSheet({ open, onClose, onGranted, onRetry, state: init
   // that still fails never looks like a dead button that "did nothing".
   const [lastChecked, setLastChecked] = useState(null);
   const [reportBusy, setReportBusy] = useState(false);
+  // The alerts sheet can also hand the customer the location prompt. Location is
+  // optional and unrelated to alerts, but asking both from the one sheet is what
+  // "give me all the permissions" means on the login screen — and it saves a
+  // second trip to a second card.
+  const [locationState, setLocationState] = useState('unknown');
+  const [locationNote, setLocationNote] = useState('');
   const [reportCopied, setReportCopied] = useState(false);
   const [reportText, setReportText] = useState('');
   const browser = detectBrowser();
@@ -323,6 +329,10 @@ export function PermissionSheet({ open, onClose, onGranted, onRetry, state: init
   // Chrome" there would be wrong.
   const embedded = !promptsAvailable(isLocation ? 'location' : 'notifications');
   const embeddedGate = embedded && !needsInstall && ['denied', 'needs-permission'].includes(state);
+  // The alerts sheet offers the location prompt too unless it is already on (or
+  // this browser cannot ask at all).
+  const canOfferLocation = !isLocation && state === 'needs-permission'
+    && locationState !== 'granted' && locationState !== 'unsupported';
 
   useEffect(() => {
     if (open) {
@@ -338,6 +348,15 @@ export function PermissionSheet({ open, onClose, onGranted, onRetry, state: init
       setReportText('');
     }
   }, [open, initialState]);
+
+  useEffect(() => {
+    if (!open || isLocation) return undefined;
+    let cancelled = false;
+    readPermission('location')
+      .then(value => { if (!cancelled) setLocationState(value); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [open, isLocation, initialState]);
 
   const readStatus = useCallback(async () => {
     if (isLocation) {
@@ -450,7 +469,10 @@ export function PermissionSheet({ open, onClose, onGranted, onRetry, state: init
     }
   };
 
-  const allow = async () => {
+  const allow = async (options = {}) => {
+    // Called straight from onClick, so this may be a MouseEvent — read the flag
+    // defensively rather than destructuring the event.
+    const alsoLocation = Boolean(options && options.alsoLocation);
     setBusy(true);
     try {
       if (isLocation) {
@@ -471,6 +493,21 @@ export function PermissionSheet({ open, onClose, onGranted, onRetry, state: init
       // synchronously, and this handler awaits nothing before it — so Safari
       // keeps the tap gesture and the Allow popup actually appears.
       const permission = await requestNotifications();
+      // Notifications are asked FIRST: Chromium only shows that prompt while the
+      // tap gesture is fresh. Location needs no gesture, so it follows — and if
+      // the browser suppresses it, the sheet says so instead of pretending.
+      if (alsoLocation && permission === 'granted') {
+        try {
+          const locationResult = await requestLocation();
+          setLocationState(locationResult?.ok ? 'granted' : 'default');
+          setLocationNote(locationResult?.ok
+            ? 'Location is on too — salons are sorted by distance.'
+            : 'Location stayed off. It is optional: turn it on any time from the home page.');
+        } catch (locationError) {
+          console.debug(getErrorMessage(locationError, 'Could not ask for location.'));
+          setLocationNote('Location stayed off. It is optional: turn it on any time from the home page.');
+        }
+      }
       if (permission === 'granted') {
         // The user just tapped Allow. Whatever happens next is our side of the
         // job (minting the device token) — say "finishing", never "still off".
@@ -712,12 +749,22 @@ export function PermissionSheet({ open, onClose, onGranted, onRetry, state: init
             <p>Still waiting for your answer — tap <strong>Allow notifications</strong> below and choose <strong>Allow</strong> in the browser popup. If no popup appears, reload this page and tap once more.</p>
           </div>
         )}
+        {!isLocation && locationNote && <p className="permission-help-note" role="status">{locationNote}</p>}
         <div className="permission-gate-actions">
-          <Button onClick={allow} loading={busy}>
-            {isLocation ? <MapPin size={16} /> : <Bell size={16} />} {isLocation ? 'Allow location' : 'Allow notifications'}
-          </Button>
+          {canOfferLocation ? (
+            <Button onClick={() => allow({ alsoLocation: true })} loading={busy}>
+              <Bell size={16} /> Allow notifications + location
+            </Button>
+          ) : (
+            <Button onClick={allow} loading={busy}>
+              {isLocation ? <MapPin size={16} /> : <Bell size={16} />} {isLocation ? 'Allow location' : 'Allow notifications'}
+            </Button>
+          )}
         </div>
         <div className="permission-gate-secondary">
+          {canOfferLocation && (
+            <button className="ghost" onClick={allow} disabled={busy}><Bell size={14} /> Notifications only</button>
+          )}
           {!isLocation && <button className="ghost" onClick={check} disabled={busy}><RefreshCw size={14} /> Check again</button>}
           <button className="ghost" onClick={onClose}>Not now</button>
         </div>
@@ -728,6 +775,10 @@ export function PermissionSheet({ open, onClose, onGranted, onRetry, state: init
     lede = 'Your browser has allowed notifications. My Naai is finishing the last step for this device, and it keeps trying by itself — there is nothing to change in your settings.';
     body = (
       <>
+        {/* The one tap that granted notifications also asked for location; if it
+            moved the sheet to this state, the customer still needs to hear how
+            that second prompt went. */}
+        {!isLocation && locationNote && <p className="permission-help-note" role="status">{locationNote}</p>}
         {reason && <p className="permission-help-note">{reason}</p>}
         {lastCheckedLine && <p className="permission-help-note">{lastCheckedLine}</p>}
         <div className="permission-gate-actions">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // The customer home shows the WHOLE list: no "four cards then View All" cap, and
@@ -384,5 +385,55 @@ describe('desktop home — unchanged', () => {
     expect(cardNames()).toEqual(['Nearest First', 'Second Best', 'Best In Town', 'Fourth', 'Fifth']);
     expect(container.querySelectorAll('.salon-card')).toHaveLength(5);
     expect(container.querySelector('.section-heading h2').textContent).toBe('Salons near you');
+  });
+});
+
+// Reported: "In Home Page in mobile devices, width of Search and gender filter,
+// Advertisement section and below section, make the same width as Salon card."
+// On a phone the hero band's contents were inset 12px + 1px of transparent
+// border while the salons band is paddingless, so the search row, the promo/ad
+// strip and the quick-action tiles sat 26px narrower than the cards directly
+// below them. These are the stylesheet numbers, because that is where the bug
+// lived: measured at 390px the four used to be 334px wide against a 360px card.
+describe('the phone home lines everything up with the salon card', () => {
+  // There are several phone blocks in the stylesheet; this picks the one that
+  // actually styles the home bands, by selector, not by order.
+  const phoneBlock = (selector = '.home-hero-band') => {
+    const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const blocks = [];
+    let from = 0;
+    for (;;) {
+      const start = css.indexOf('@media (max-width: 639px)', from);
+      if (start === -1) break;
+      let depth = 0;
+      for (let i = css.indexOf('{', start); i < css.length; i += 1) {
+        if (css[i] === '{') depth += 1;
+        else if (css[i] === '}') {
+          depth -= 1;
+          if (depth === 0) { blocks.push(css.slice(start, i + 1)); from = i + 1; break; }
+        }
+      }
+      if (from <= start) break;
+    }
+    const match = blocks.find(block => block.includes(`${selector} {`));
+    expect(match, `no phone block styles ${selector}`).toBeTruthy();
+    return match;
+  };
+  const ruleBody = (block, selector) => {
+    const index = block.indexOf(`\n  ${selector} {`);
+    expect(index, `${selector} is not set for phones`).toBeGreaterThan(-1);
+    return block.slice(index, block.indexOf('}', index));
+  };
+
+  it('gives the hero band no side padding and no border', () => {
+    const hero = ruleBody(phoneBlock(), '.home-hero-band');
+    // Vertical rhythm stays; the left/right edge is the page gutter.
+    expect(hero).toMatch(/padding:\s*12px 0;/);
+    expect(hero).toMatch(/border:\s*0;/);
+    expect(hero).not.toMatch(/padding:\s*12px;/);
+  });
+
+  it('keeps the salons band paddingless, so both share one edge', () => {
+    expect(ruleBody(phoneBlock(), '.home-salons-band')).toMatch(/padding:\s*0;/);
   });
 });
