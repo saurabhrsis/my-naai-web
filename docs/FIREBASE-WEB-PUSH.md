@@ -45,11 +45,45 @@ VITE_FIREBASE_VAPID_KEY=your-public-vapid-key
 
 All `VITE_` values are bundled into browser JavaScript. That is expected for Firebase web app config and the public VAPID key. Do not add a service-account JSON file, private key, FCM server key or other backend credential to `.env.local`.
 
+### Self-hosted (VPS + nginx): use `/runtime-config.json`, not `.env`
+
+On a VPS the site is a `dist/` folder built once and served by nginx. `VITE_*` values are **inlined at build time**, so a `.env` sitting on the server does nothing after the build — pulling the repo, restarting nginx and restarting PM2 all leave the bundle exactly as it was. That is how a deployment ends up able to ask for the notification permission and unable to mint a device token ("Alerts are not switched on yet" on every phone, while the site settings say Notifications: Allow).
+
+The app reads `/runtime-config.json` once at start-up, before the first render, and uses those values ahead of the build-time ones — field by field, so one key can be changed without repeating the rest:
+
+```bash
+# On the server, in the folder nginx serves (the one holding index.html):
+cd /var/www/mynaai            # wherever dist/ was copied
+cp runtime-config.example.json runtime-config.json
+nano runtime-config.json      # fill in the seven values
+```
+
+```json
+{
+  "apiKey": "AIzaSy…",
+  "authDomain": "your-project.firebaseapp.com",
+  "projectId": "your-project",
+  "storageBucket": "your-project.firebasestorage.app",
+  "messagingSenderId": "1234567890",
+  "appId": "1:1234567890:web:abc123",
+  "vapidKey": "B…"
+}
+```
+
+The file accepts three spellings: the camelCase Firebase shows in the console, the `VITE_FIREBASE_*` names from `.env`, and a nested `{ "firebase": { … } }` object. Reload the page — no rebuild, no restart. `public/runtime-config.example.json` in this repo is the template.
+
+Two things worth knowing:
+
+- The file is fetched with `cache: 'no-store'`, and the service worker does not intercept it (only `/assets/` and `/icons/` are cache-first), so an edit applies on the next load.
+- The app tells you when it is incomplete: the browser console prints `[My Naai] Booking alerts are not configured: missing …`, and **Account → Alerts & permissions → Firebase web config** in the copied support report names the file and the missing variables, or says *"Loaded from /runtime-config.json on the server."*
+
+For a Vercel/Netlify build there is no such file (a 404 is expected and harmless); keep using the `VITE_FIREBASE_*` environment variables there.
+
 ## 3. How the portal obtains and registers the token
 
 The implementation is in `src/lib/push.js`:
 
-1. `isPushConfigured()` checks that the Firebase web config and VAPID key exist. If they do not, push is safely disabled and the rest of the portal still works — no `deviceToken` is minted and OTP sign-in is sent without one, so an unconfigured build never blocks anyone. The login page still shows the **Notifications** row, because the *browser permission* is exactly what a visitor can grant there, and it is what makes the device ready the moment booking alerts go live (hiding the row is why "the login page has no notification permission" was reported).
+1. `isPushConfigured()` checks that the Firebase web config and VAPID key exist (from the build, or from `/runtime-config.json` — see section 2). If they do not, push is safely disabled and the rest of the portal still works — no `deviceToken` is minted and OTP sign-in is sent without one, so an unconfigured build never blocks anyone. When alerts **are** configured, the notification permission is asked **before** the OTP is sent (the Continue tap is the gesture), because verification needs the device token: a code spent without it is a code wasted. The alert sheet from that gate also offers the location prompt, so "all permissions" can be granted from one place. The login page still shows the **Notifications** row, because the *browser permission* is exactly what a visitor can grant there, and it is what makes the device ready the moment booking alerts go live (hiding the row is why "the login page has no notification permission" was reported).
 2. The Firebase Messaging SDK checks whether this browser supports messaging and service workers.
 3. The login page offers **Booking alerts** and **Location** as two labelled rows, side by side and one tap each. That tap calls the browser's own API synchronously inside the gesture — `Notification.requestPermission()` for alerts, `navigator.geolocation.getCurrentPosition()` for location — so Safari keeps the gesture and the native popup actually appears; nothing is awaited before the call (see rule 3 in `src/lib/permissions.js`). The live permission is then re-read from the Permissions API rather than the stale `Notification.permission` snapshot. A permission the browser has already blocked cannot be re-prompted from JavaScript, so that tap explains the browser/OS setting to change instead of producing a dead button; `src/App.test.jsx` ("Login permission flow") asserts the synchronous, in-the-tap call for both rows. Salon registration offers the same one-tap asks on its steps.
 4. After permission is granted, the app registers `public/firebase-messaging-sw.js` — the ONE root-scope worker — at scope `/`. `src/lib/push.js` is the only place that registers it; the app shell is cached by that same worker. (A second script registered at `/` used to replace this registration on every load, which is what produced stale subscriptions and "no active service worker" token errors.)

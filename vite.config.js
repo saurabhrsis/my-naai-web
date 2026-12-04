@@ -390,8 +390,10 @@ function alertConfigWarningPlugin() {
       if (!missing.length) return;
       this.warn(
         `Booking alerts are NOT configured in this build (missing ${missing.join(', ')}). `
-        + 'Visitors can still allow notifications, but no device token can be minted — '
-        + 'any API that requires one will refuse sign-in. See docs/FIREBASE-WEB-PUSH.md.',
+        + 'A self-hosted deployment can fix this without rebuilding: put runtime-config.json '
+        + 'next to index.html in the served folder. Otherwise set these variables and rebuild. '
+        + 'Until then no device token can be minted, so an API that requires one will refuse sign-in. '
+        + 'See docs/FIREBASE-WEB-PUSH.md.',
       );
     },
   };

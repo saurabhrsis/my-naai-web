@@ -1,0 +1,10 @@
+{
+  "_readme": "Copy this file to runtime-config.json next to index.html in the deployed dist folder (no rebuild needed), or to public/ before a build. Values here win over the VITE_FIREBASE_* build variables, field by field. Only the Firebase web app values belong here — they are browser-safe by design, exactly like the ones bundled into the JS.",
+  "apiKey": "AIzaSy…",
+  "authDomain": "your-project.firebaseapp.com",
+  "projectId": "your-project",
+  "storageBucket": "your-project.firebasestorage.app",
+  "messagingSenderId": "1234567890",
+  "appId": "1:1234567890:web:abc123",
+  "vapidKey": "B… (Cloud Messaging → Web Push certificates → public key)"
+}

@@ -4,6 +4,7 @@ import App from './App.jsx';
 import { getErrorMessage } from './components/Shared';
 import { installDevToolsErrorShield } from './lib/devtoolsShield';
 import { registerPushServiceWorker } from './lib/push';
+import { loadRuntimeConfig, reportAlertConfigOnStartup } from './lib/runtimeConfig';
 // Poppins, self-hosted from npm rather than a font CDN: the app is an installed
 // PWA that must render its own type offline and on the first paint. Two weights
 // only — 400 (the secondary line under a heading, help text) and 600 (headings
@@ -26,7 +27,8 @@ installDevToolsErrorShield();
 // load — two scripts competing for the same scope — which is exactly what makes
 // push subscriptions go stale and token generation fail with "no active service
 // worker". Push registration therefore lives in exactly one place.
-if ('serviceWorker' in navigator) {
+function installServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
   if (import.meta.env.DEV) {
     // The dev preview must never run the PWA worker. A worker left behind by
     // an earlier load (especially across a dev-server restart) can serve a
@@ -76,8 +78,24 @@ if ('serviceWorker' in navigator) {
   }
 }
 
-createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+// Alert configuration first, then everything that depends on it.
+//
+// /runtime-config.json is how a VPS deployment changes Firebase keys without a
+// rebuild (see src/lib/runtimeConfig.js). It has to be read before the first
+// render — every alerts surface asks `isPushConfigured()`, and a screen painted
+// from stale values would offer a permission that leads nowhere — and before the
+// worker is registered, because the worker URL carries the Firebase app config.
+// The wait is one small same-origin file; a missing one resolves immediately and
+// the build-time values stay in force.
+async function boot() {
+  await loadRuntimeConfig();
+  reportAlertConfigOnStartup();
+  installServiceWorker();
+  createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+}
+
+boot();

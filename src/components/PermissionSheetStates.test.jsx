@@ -217,6 +217,51 @@ describe('alerts sheet states that used to go quiet on Try again', () => {
     }
   });
 
+  it('offers the location prompt from the alerts sheet, notifications asked first', async () => {
+    // Reported: "from same modal give option for user to give all permission —
+    // just like location permission pop, give notification pop too." Location is
+    // optional and unrelated to alerts, but the ask belongs here: one sheet, one
+    // tap, both prompts.
+    const originalGeolocation = navigator.geolocation;
+    const getCurrentPosition = vi.fn(success => success({ coords: { latitude: 21.14, longitude: 79.08 } }));
+    navigator.geolocation = { getCurrentPosition };
+    const order = [];
+    globalThis.Notification = {
+      permission: 'default',
+      requestPermission: vi.fn(() => {
+        order.push('notifications');
+        globalThis.Notification.permission = 'granted';
+        return Promise.resolve('granted');
+      }),
+    };
+    getCurrentPosition.mockImplementation(success => {
+      order.push('location');
+      success({ coords: { latitude: 21.14, longitude: 79.08 } });
+    });
+    try {
+      await mount('needs-permission');
+      const combined = buttonByText('Allow notifications + location');
+      expect(combined).toBeDefined();
+      // The single-permission ask is still available beside it.
+      expect(buttonByText('Notifications only')).toBeDefined();
+
+      await act(async () => { combined.click(); });
+      await flush();
+
+      // Notifications first: Chromium only shows that prompt while the tap
+      // gesture is fresh, and location needs no gesture.
+      expect(order[0]).toBe('notifications');
+      expect(order[1]).toBe('location');
+      // The sheet moves to "finishing" once notifications are granted; the
+      // location result has to survive that step, or the second prompt looks
+      // ignored.
+      expect(container.textContent).toContain('Location is on too');
+    } finally {
+      if (originalGeolocation) navigator.geolocation = originalGeolocation;
+      else delete navigator.geolocation;
+    }
+  });
+
   // Reported: "buttons in that modal are not responsive … Need Help Call button
   // are large and not looking good". The Call action is an <a href="tel:">, and
   // it used to miss every button rule — a 16px underlined anchor, square

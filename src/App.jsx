@@ -29,6 +29,7 @@ import { api, clearSession, getToken, isPlanExpiredResponse, isUnknownSalonRespo
 import { persistSession, readLocalSession, restoreSession } from './lib/session';
 import { closeNotification, deletePushToken, displayNotification, getNotificationRoute, getPushStatus, getPushToken, isActionableNotification, isPushConfigured, normalizePushPayload, recordForegroundMessage, setupPush, watchNotificationPermission } from './lib/push';
 import {
+  ALERTS_BEFORE_OTP_MESSAGE,
   ALERTS_BLOCKED_MESSAGE,
   ALERTS_FINISHING_MESSAGE,
   ALERTS_REQUIRED_MESSAGE,
@@ -833,6 +834,34 @@ function AuthFlow({ onComplete, onBrowseBack = null, initialRole = 'USER' }) {
   // Sign-in could not continue without a deviceToken. Say why in one line, show
   // the alerts sheet (which carries the exact fix for this device), and remember
   // the action so it runs itself as soon as alerts are on.
+  // May this tap spend an OTP? The permission is the gate: a code sent without
+  // it is a code the API will refuse at verify. Returns false only after opening
+  // the alerts sheet, which carries the exact fix for this device and retries the
+  // request as soon as alerts are on.
+  //
+  // Three callers deliberately skip the gate: a build with no alert
+  // configuration (nothing to ask for), a customer who already said "Not now"
+  // (their choice), and an iPhone tab that cannot prompt at all (the verify
+  // error answers that one with the Home Screen steps).
+  const alertsReadyForOtp = async () => {
+    if (alertsDeclined.current || !isPushConfigured()) return true;
+    if (isIosDevice() && !isIosPwaInstalled()) return true;
+    let permission = 'default';
+    try { permission = await readPermission('notifications'); } catch { permission = 'default'; }
+    if (permission === 'granted') return true;
+    // The Continue tap is a fresh gesture, so the popup opens right here rather
+    // than after another tap in the sheet.
+    if (permission !== 'denied' && promptsAvailable('notifications')) {
+      try {
+        if (await requestNotifications() === 'granted') return true;
+      } catch (askError) {
+        console.debug(getErrorMessage(askError, 'Could not ask for notifications.'));
+      }
+    }
+    await requireAlertsFor(() => requestOtp({ preventDefault() { } }), ALERTS_BEFORE_OTP_MESSAGE);
+    return false;
+  };
+
   const requireAlertsFor = async (retry, message = ALERTS_REQUIRED_MESSAGE) => {
     let state = 'needs-permission';
     try {
@@ -873,6 +902,14 @@ function AuthFlow({ onComplete, onBrowseBack = null, initialRole = 'USER' }) {
   const requestOtp = async event => {
     event.preventDefault();
     if (!/^\d{10}$/.test(mobile)) return setError('Enter a valid 10-digit mobile number.');
+    // Ask for alerts BEFORE spending an OTP.
+    //
+    // Verification needs a deviceToken, and that token needs the notification
+    // permission, so an OTP sent first is an OTP wasted: the code arrives, the
+    // customer types it, and only then does the alerts sheet appear. The ask
+    // rides this tap, so the browser popup still opens immediately — and the
+    // code is sent by itself the moment the permission lands.
+    if (!(await alertsReadyForOtp())) return;
     setBusy(true);
     setError('');
     try {

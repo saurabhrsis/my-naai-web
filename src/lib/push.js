@@ -3,6 +3,7 @@ import { deleteToken, getMessaging, getToken, isSupported, onMessage } from 'fir
 import { getErrorMessage } from '../components/Shared';
 import { softNavigate } from './routes';
 import { readDeviceTokenSync } from './deviceTokenSync';
+import { alertConfig, alertConfigReport } from './runtimeConfig';
 import {
   detectBrowser,
   detectInAppBrowser,
@@ -33,15 +34,13 @@ export { detectBrowser, isCrossOriginEmbeddedFrame, isEmbeddedFrame, isIosDevice
 const NOTIFICATION_ICON = '/icons/notification-192.png';
 const NOTIFICATION_BADGE = '/icons/badge-96.png';
 
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-};
-const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
+// Read at CALL time, never captured at module load: the values can come from
+// /runtime-config.json, which main.jsx fetches before the first render. A
+// constant here would freeze whatever the build inlined and quietly ignore the
+// server's file — the "I edited .env and nothing changed" trap this exists for.
+function firebaseConfig() {
+  return alertConfig().values;
+}
 
 let messagingPromise;
 let registrationPromise;
@@ -70,11 +69,14 @@ function installAutoUpdate(registration) {
 }
 
 export function isPushConfigured() {
-  return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.messagingSenderId && firebaseConfig.appId && vapidKey);
+  return alertConfig().configured;
 }
 
 function queryConfig() {
-  return new URLSearchParams(Object.entries(firebaseConfig).filter(([, value]) => value)).toString();
+  // The worker needs the app config only; the VAPID key is for getToken() in
+  // the page, so it is not put on the worker URL.
+  const { vapidKey: _unused, ...appConfig } = firebaseConfig();
+  return new URLSearchParams(Object.entries(appConfig).filter(([, value]) => value)).toString();
 }
 
 function delay(ms) {
@@ -103,7 +105,7 @@ async function getMessagingClient() {
         messagingPromise = undefined;
         return null;
       }
-      const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+      const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig());
       return getMessaging(app);
     })().catch(error => {
       console.debug(getErrorMessage(error, 'Firebase Messaging is unavailable.'));
@@ -527,7 +529,7 @@ export async function getPushToken({ requestPermission = false } = {}) {
         const rebuilt = await resetPushSubscription();
         if (rebuilt) registration = rebuilt;
       }
-      const token = await getToken(messaging, { vapidKey, serviceWorkerRegistration: registration });
+      const token = await getToken(messaging, { vapidKey: firebaseConfig().vapidKey, serviceWorkerRegistration: registration });
       const liveToken = typeof token === 'string' ? token.trim() : '';
       if (liveToken) {
         try { localStorage.setItem('FCM_TOKEN', liveToken); } catch {}
@@ -732,12 +734,16 @@ export async function getPushDiagnostics() {
   add('Secure context (HTTPS)', window.isSecureContext ? 'ok' : 'fail', window.isSecureContext ? 'Yes' : 'No', window.isSecureContext ? '' : 'Web push only works on https:// (or localhost).');
   const hasBrowserApis = 'Notification' in window && 'serviceWorker' in navigator;
   add('Browser APIs', hasBrowserApis ? 'ok' : 'fail', hasBrowserApis ? 'Available' : 'Missing', hasBrowserApis ? '' : 'This browser has no Notification/serviceWorker API — web push cannot work here.');
-  const requiredConfig = { apiKey: firebaseConfig.apiKey, projectId: firebaseConfig.projectId, messagingSenderId: firebaseConfig.messagingSenderId, appId: firebaseConfig.appId, vapidKey };
+  const config = firebaseConfig();
+  const requiredConfig = { apiKey: config.apiKey, projectId: config.projectId, messagingSenderId: config.messagingSenderId, appId: config.appId, vapidKey: config.vapidKey };
   const missingRequired = Object.entries(requiredConfig).filter(([, value]) => !value).map(([key]) => key);
-  const missingOptional = ['authDomain', 'storageBucket'].filter(key => !firebaseConfig[key]);
+  const missingOptional = ['authDomain', 'storageBucket'].filter(key => !config[key]);
+  const configReport = alertConfigReport();
   add('Firebase web config', missingRequired.length ? 'fail' : 'ok',
     missingRequired.length ? `Missing ${missingRequired.join(', ')}` : missingOptional.length ? `Complete (${missingOptional.join(', ')} not set — not needed for push)` : 'Complete',
-    missingRequired.length ? 'Set the VITE_FIREBASE_* build variables and redeploy.' : '');
+    missingRequired.length
+      ? `Add ${configReport.missingNames.join(', ')} to ${configReport.runtimeFile.path} on the server (no rebuild needed), or to the build environment and redeploy.`
+      : configReport.fromRuntime ? 'Loaded from /runtime-config.json on the server.' : 'Built into the app bundle at build time.');
   const permission = await readNotificationPermission();
   add('Notification permission', permission === 'granted' ? 'ok' : permission === 'denied' ? 'fail' : 'warn', permission,
     permission === 'denied'

@@ -1668,12 +1668,16 @@ describe('Login permission flow', () => {
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   };
 
-  it('a blocked browser never blocks sign-in — the API decides, not the popup', async () => {
+  it('asks for alerts BEFORE spending an OTP, then sends it from the same sheet', async () => {
+    // Changed on purpose. Verification needs a device token, so a code sent to a
+    // visitor whose alerts are blocked is a code wasted: it arrives, they type
+    // six digits, and only then does the alerts sheet appear. The gate is here,
+    // before the SMS.
     setNotificationPermission('denied');
     vi.mocked(push.getPushStatus).mockResolvedValue({ state: 'denied', reason: '' });
     await mount();
 
-    // The blocked state is one honest row (no wall of instructions, no sheet).
+    // The blocked state is still one honest row (no wall of instructions, no sheet).
     expect(notificationAllowButton()).not.toBeNull();
     expect(container.querySelector('.permission-gate-sheet')).toBeNull();
 
@@ -1681,9 +1685,24 @@ describe('Login permission flow', () => {
     await act(async () => { submitPhone(); });
     await flush();
 
-    // No popup was attempted and sign-in still reached the OTP step, with no
-    // deviceToken key at all (not an empty string).
+    // No OTP was requested, and none will be until alerts are on…
     expect(globalThis.Notification.requestPermission).not.toHaveBeenCalled();
+    expect(api.userLogin).not.toHaveBeenCalled();
+    expect(headings().some(text => /Check your phone/.test(text))).toBe(false);
+    // …and the sheet carries the three steps plus the one-line reason.
+    const sheet = container.querySelector('.permission-gate-sheet');
+    expect(sheet).not.toBeNull();
+    expect(sheet.textContent).toContain('Alerts are blocked');
+    expect(container.querySelector('.form-error').textContent).toContain('Alerts are switched off');
+
+    // Following the steps re-runs the request that was held back — one tap, no
+    // second trip through the form.
+    setNotificationPermission('granted');
+    vi.mocked(push.getPushStatus).mockResolvedValue({ state: 'enabled', token: 'push-token-early' });
+    vi.mocked(push.getPushToken).mockResolvedValue('push-token-early');
+    await act(async () => { buttonByText('I allowed it — Try again').click(); });
+    await flush();
+
     expect(api.userLogin).toHaveBeenCalledTimes(1);
     expect(api.userLogin.mock.calls[0][0]).toEqual({ phoneNumber: '9876543210' });
     expect(container.querySelector('.permission-gate-sheet')).toBeNull();
@@ -1801,12 +1820,13 @@ describe('Login permission flow', () => {
     }
   });
 
-  it('if the API insists on a deviceToken, the sheet explains it and retries by itself', async () => {
-    // A visitor who blocked alerts earlier: they can still reach the OTP step,
-    // and only the API's own refusal (verification carries the deviceToken in
-    // the mobile contract) turns into the one-tap alerts sheet.
-    setNotificationPermission('denied');
-    vi.mocked(push.getPushStatus).mockResolvedValue({ state: 'denied', reason: '' });
+  it('if the API still refuses over a deviceToken, the sheet retries the verification by itself', async () => {
+    // The permission is granted, so the OTP gate lets the code out — but the
+    // token itself did not mint yet (worker still starting, flaky network). The
+    // API's refusal then opens the sheet in its "finishing" state, never in the
+    // "turn alerts on" one: the customer already did that.
+    setNotificationPermission('granted');
+    vi.mocked(push.getPushStatus).mockResolvedValue({ state: 'unavailable', reason: 'Finishing the last setup step.' });
     vi.mocked(push.getPushToken).mockResolvedValue('');
     vi.mocked(api.verifyLogin)
       .mockRejectedValueOnce(Object.assign(new Error('"deviceToken" is required'), { data: { message: '"deviceToken" is required' } }))
@@ -1826,16 +1846,14 @@ describe('Login permission flow', () => {
     // never the raw API string.
     const sheet = container.querySelector('.permission-gate-sheet');
     expect(sheet).not.toBeNull();
-    expect(sheet.textContent).toContain('Alerts are blocked');
-    expect(container.querySelector('.form-error').textContent).toContain('Alerts are switched off');
+    expect(sheet.textContent).toContain('Alerts are allowed — finishing setup');
+    expect(container.querySelector('.form-error').textContent).toContain('Notifications are allowed on this device');
 
-    // The user follows the three steps and taps Try again; the sheet closes, the
-    // token lands and the SAME verification is retried automatically — no second
-    // trip through the form.
-    grantOnRequest();
+    // The token lands; Try again retries the SAME verification with it — no
+    // second trip through the form.
     vi.mocked(push.getPushStatus).mockResolvedValue({ state: 'enabled', token: 'push-token-3' });
-    vi.mocked(push.getPushToken).mockImplementation(async () => (globalThis.Notification.permission === 'granted' ? 'push-token-3' : ''));
-    await act(async () => { buttonByText('I allowed it — Try again').click(); });
+    vi.mocked(push.getPushToken).mockResolvedValue('push-token-3');
+    await act(async () => { buttonByText('Try again').click(); });
     await flush();
     expect(api.verifyLogin).toHaveBeenCalledTimes(2);
     expect(api.verifyLogin.mock.calls[1][0]).toEqual({ phoneNumber: '9876543210', otp: '123456', deviceToken: 'push-token-3' });
@@ -1993,10 +2011,9 @@ describe('Login permission flow', () => {
       await act(async () => { typeMobile('9876543210'); });
       await act(async () => { submitPhone(); });
       await flush();
-      await act(async () => { typeOtp('123456'); });
-      await act(async () => { submitForm(); });
-      await flush();
 
+      // The gate stops the OTP here, and its sheet is where the Android-level
+      // instructions belong — including the buzzer hints.
       const sheet = container.querySelector('.permission-gate-sheet');
       expect(sheet).not.toBeNull();
       expect(sheet.textContent).toContain('Android: Settings → Apps → Chrome → Notifications → On');
