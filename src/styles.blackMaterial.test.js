@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { describe, it, expect } from 'vitest';
+
+// The client's rule for the site, in their words: "only want black background
+// and black granite… in other pages too, like shop, partner, about, contact,
+// login." There is no browser in CI, so these guards read the stylesheet: one
+// black for the page, the panels and the cards; no grey fill or grey panel
+// anywhere; the black granite (the sheen + the hairline) is how a surface is
+// drawn instead.
+const raw = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8');
+const css = raw.replace(/\/\*[\s\S]*?\*\//g, '');
+
+const token = name => {
+  const root = /(^|\})\s*:root\s*\{([^}]*)\}/.exec(css);
+  const value = root && new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(root[2]);
+  return value ? value[1].trim() : '';
+};
+const body = selector => {
+  const match = new RegExp(`(^|\\})\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'm').exec(css);
+  return match ? match[2] : '';
+};
+
+describe('black background, black granite', () => {
+  it('paints the page, the panels and the cards one black', () => {
+    expect(token('--black')).toBe('#000000');
+    expect(token('--panel')).toBe('#000000');
+    expect(token('--card')).toBe('#000000');
+    // Only the deep-end token stays a hair off black, for switches and tracks.
+    expect(token('--card-raised')).toMatch(/^#0[0-9a-f]{5}$/i);
+  });
+
+  it('leaves no grey fill in the stylesheet', () => {
+    // The greys this page used to be built from — card #121212, panel #0c0c0c,
+    // field #171717, chip #1a1a1a, toast #252525, sidebar #0f0f0f.
+    // #2e2e2e is not in the list: it is the scrollbar thumb, not a surface.
+    const greys = ['#121212', '#0c0c0c', '#171717', '#1a1a1a', '#1c1c1c', '#1e1e1e', '#111111', '#252525', '#262626', '#282828', '#2b2b2b', '#0f0f0f', '#131313', '#161616', '#222222', '#212121'];
+    for (const grey of greys) {
+      expect(css.toLowerCase(), `${grey} is still used as a surface`).not.toContain(grey);
+    }
+  });
+
+  // A selector can be declared more than once (a base rule, then the surface that
+  // actually paints it), so the assertion looks for the declaration that counts.
+  const bodiesWith = (selector, needle) => {
+    const all = [];
+    const pattern = new RegExp(`(^|\\})\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'gm');
+    let match;
+    while ((match = pattern.exec(css))) all.push(match[2]);
+    return all.filter(text => text.includes(needle));
+  };
+
+  it('draws the site chrome on black, never on a grey bar', () => {
+    // The header sits on every page, so a #0b0b0b band was the grey everyone saw.
+    expect(body('.site-navbar')).toMatch(/background:\s*rgba\(0, 0, 0/);
+    const nav = bodiesWith('.mobile-nav', 'border-color:');
+    expect(nav.length, 'the bottom bar has no surface rule').toBeGreaterThan(0);
+    expect(nav[0]).toMatch(/background-color:\s*rgba\(0, 0, 0/);
+    expect(body('.store-badge')).toMatch(/background:\s*var\(--black\)/);
+    expect(body('.partner-hero-card')).toMatch(/background-color:\s*var\(--black\)/);
+  });
+
+  it('keeps the granite on the page heroes, not a grey panel', () => {
+    // About/Contact hero, Partner hero and the shop band were grey gradients
+    // (#1a1a1a → #131313, #1f1f1f → #0b0f0d); now the sheen over black, with the
+    // gold wash as the only colour in them.
+    for (const selector of ['.site-info-hero', '.partner-hero', '.home-shop-band']) {
+      const rule = body(selector);
+      expect(rule, `${selector} is missing`).not.toBe('');
+      expect(rule, `${selector} lost the granite`).toContain('var(--sheen)');
+      expect(rule, `${selector} went grey again`).not.toMatch(/linear-gradient\([^)]*#(1|2)[0-9a-f]{5}/i);
+    }
+  });
+});
