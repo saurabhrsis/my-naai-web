@@ -20,6 +20,7 @@ import {
   Copy,
   Download,
   MapPin,
+  Phone,
   RefreshCw,
   RotateCw,
   Settings,
@@ -300,7 +301,7 @@ export function LoginPermissionCard({ onToken, onNotify, onDismiss, className = 
 // primary action, and at most three short steps — a blocked permission cannot be
 // re-asked from JavaScript, so the steps have to be exact, but they do not have
 // to be a manual.
-export function PermissionSheet({ open, onClose, onGranted, state: initialState = 'needs-permission', kind = 'notifications', required = false }) {
+export function PermissionSheet({ open, onClose, onGranted, onRetry, state: initialState = 'needs-permission', kind = 'notifications', required = false }) {
   const [state, setState] = useState(initialState === 'unavailable' ? 'finishing' : initialState);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -626,9 +627,9 @@ export function PermissionSheet({ open, onClose, onGranted, state: initialState 
           <Button onClick={check} loading={busy}><Check size={16} /> I installed it — Check</Button>
         </div>
         <div className="permission-gate-secondary">
-          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload page</button>
+          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload</button>
           <button className="ghost" onClick={onClose}>Not now</button>
-          <a className="ghost" href="tel:8380017393">Need help? Call</a>
+          <a className="ghost" href="tel:8380017393"><Phone size={14} /> Call support</a>
         </div>
       </>
     );
@@ -644,9 +645,9 @@ export function PermissionSheet({ open, onClose, onGranted, state: initialState 
         {lastCheckedLine && <p className="permission-help-note">{lastCheckedLine}</p>}
         <div className="permission-gate-actions"><Button onClick={check} loading={busy}><Check size={16} /> I turned it on — Try again</Button></div>
         <div className="permission-gate-secondary">
-          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload page</button>
+          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload</button>
           <button className="ghost" onClick={onClose}>Not now</button>
-          <a className="ghost" href="tel:8380017393">Need help? Call</a>
+          <a className="ghost" href="tel:8380017393"><Phone size={14} /> Call support</a>
         </div>
       </>
     );
@@ -683,9 +684,9 @@ export function PermissionSheet({ open, onClose, onGranted, state: initialState 
           <Button onClick={check} loading={busy}><Check size={16} /> I allowed it — Try again</Button>
         </div>
         <div className="permission-gate-secondary">
-          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload page</button>
+          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload</button>
           <button className="ghost" onClick={onClose}>Not now</button>
-          <a className="ghost" href="tel:8380017393">Need help? Call</a>
+          <a className="ghost" href="tel:8380017393"><Phone size={14} /> Call support</a>
         </div>
       </>
     );
@@ -733,44 +734,53 @@ export function PermissionSheet({ open, onClose, onGranted, state: initialState 
           <Button onClick={check} loading={busy}><RefreshCw size={16} /> Try again</Button>
         </div>
         <div className="permission-gate-secondary">
-          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload page</button>
+          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload</button>
           {!isLocation && (
             <button className="ghost" onClick={copySupportReport} disabled={reportBusy}>
-              <Copy size={14} /> {reportBusy ? 'Copying…' : reportCopied ? 'Copied' : 'Copy support report'}
+              <Copy size={14} /> {reportBusy ? 'Copying…' : reportCopied ? 'Copied' : 'Copy report'}
             </button>
           )}
           <button className="ghost" onClick={onClose}>Not now</button>
-          <a className="ghost" href="tel:8380017393">Need help? Call</a>
+          <a className="ghost" href="tel:8380017393"><Phone size={14} /> Call support</a>
         </div>
         {reportBlock}
       </>
     );
   } else if (state === 'unconfigured') {
+    // Nothing on this device can change this state: the build shipped without
+    // the alert configuration, so no permission tap can mint a device token.
+    // The sheet therefore has one job — say that once, in plain words, and stop
+    // asking the customer to try harder. "Check again" only re-reads the same
+    // build flag, so the primary action here retries the sign-in that was
+    // interrupted instead; that is the one thing that can succeed, the moment a
+    // correctly configured build is live.
     heading = 'Alerts are not switched on yet';
-    lede = 'Booking alerts have not been switched on for this My Naai build, so no tap on this device can finish the setup. This is not your browser and not your fault.';
+    lede = 'This build of My Naai cannot set up booking alerts yet. Your browser and this phone are fine — nothing you tap on this device can finish the setup.';
     body = (
       <>
         <div className="permission-gate-warn">
           <p>
             {required
-              ? <>Sign-in asked for alerts, but this build cannot provide them. Call <a href="tel:8380017393">8380017393</a> and we will let you in — meanwhile try signing in again in case the server was just updated.</>
-              : <>If you already allowed notifications, that permission is banked for the day alerts go live. Nothing else to do here.</>}
+              ? <>Sign-in needs an alert key that this build cannot create. If this is the live site, it was deployed without the alert settings — reopen it in a minute in case the new build has just gone out. If it still refuses, call <a href="tel:8380017393">8380017393</a> and we will let you in.</>
+              : <>The notification permission you may have allowed is kept for this device. Alerts start working by themselves as soon as the build is updated — nothing else to do here.</>}
           </p>
         </div>
         {reason && <p className="permission-help-note">{reason}</p>}
         {lastCheckedLine && <p className="permission-help-note">{lastCheckedLine}</p>}
         <div className="permission-gate-actions">
-          <Button onClick={check} loading={busy}><RefreshCw size={16} /> Check again</Button>
+          {required
+            ? <Button onClick={() => { (onRetry || onGranted || onClose)?.(); }}><RefreshCw size={16} /> Try signing in again</Button>
+            : <Button onClick={check} loading={busy}><RefreshCw size={16} /> Check again</Button>}
         </div>
         <div className="permission-gate-secondary">
           {!isLocation && (
             <button className="ghost" onClick={copySupportReport} disabled={reportBusy}>
-              <Copy size={14} /> {reportBusy ? 'Copying…' : reportCopied ? 'Copied' : 'Copy support report'}
+              <Copy size={14} /> {reportBusy ? 'Copying…' : reportCopied ? 'Copied' : 'Copy report'}
             </button>
           )}
-          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload page</button>
+          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload</button>
           <button className="ghost" onClick={onClose}>{required ? 'Close' : 'Not now'}</button>
-          <a className="ghost" href="tel:8380017393">Need help? Call</a>
+          <a className="ghost" href="tel:8380017393"><Phone size={14} /> Call support</a>
         </div>
         {reportBlock}
       </>
@@ -801,11 +811,11 @@ export function PermissionSheet({ open, onClose, onGranted, state: initialState 
         <div className="permission-gate-secondary">
           {!isLocation && (
             <button className="ghost" onClick={copySupportReport} disabled={reportBusy}>
-              <Copy size={14} /> {reportBusy ? 'Copying…' : reportCopied ? 'Copied' : 'Copy support report'}
+              <Copy size={14} /> {reportBusy ? 'Copying…' : reportCopied ? 'Copied' : 'Copy report'}
             </button>
           )}
           <button className="ghost" onClick={onClose}>Got it</button>
-          <a className="ghost" href="tel:8380017393">Need help? Call</a>
+          <a className="ghost" href="tel:8380017393"><Phone size={14} /> Call support</a>
         </div>
         {reportBlock}
       </>
@@ -835,12 +845,12 @@ export function PermissionSheet({ open, onClose, onGranted, state: initialState 
         <div className="permission-gate-secondary">
           {!isLocation && (
             <button className="ghost" onClick={copySupportReport} disabled={reportBusy}>
-              <Copy size={14} /> {reportBusy ? 'Copying…' : reportCopied ? 'Copied' : 'Copy support report'}
+              <Copy size={14} /> {reportBusy ? 'Copying…' : reportCopied ? 'Copied' : 'Copy report'}
             </button>
           )}
-          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload page</button>
+          <button className="ghost" onClick={() => window.location.reload()}><RotateCw size={14} /> Reload</button>
           <button className="ghost" onClick={onClose}>Not now</button>
-          <a className="ghost" href="tel:8380017393">Need help? Call</a>
+          <a className="ghost" href="tel:8380017393"><Phone size={14} /> Call support</a>
         </div>
         {reportBlock}
       </>
@@ -857,11 +867,11 @@ export function PermissionSheet({ open, onClose, onGranted, state: initialState 
         {!embeddedGate && <span className="permission-gate-browser">{isLocation ? <MapPin size={12} /> : <Bell size={12} />} {label}</span>}
         <h2>{heading}</h2>
         {lede && <p className="permission-gate-lede">{lede}</p>}
-        {required && !needsInstall && !embeddedGate && (
+        {required && !needsInstall && !embeddedGate && state !== 'unconfigured' && (
           <p className="permission-gate-required"><CircleAlert size={14} /> Sign-in on this device has to finish with alerts on — it is how bookings reach you.</p>
         )}
         {body}
-        {!isLocation && !embeddedGate && (
+        {!isLocation && !embeddedGate && state !== 'unconfigured' && (
           <p className="permission-gate-note">
             Trouble turning alerts on? Call <a href="tel:8380017393">8380017393</a> and we will do it with you.
           </p>

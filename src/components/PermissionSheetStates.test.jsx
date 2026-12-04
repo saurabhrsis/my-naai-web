@@ -16,6 +16,7 @@ vi.mock('../lib/push', () => ({
   watchNotificationPermission: vi.fn(() => () => {}),
 }));
 
+import { readFileSync } from 'node:fs';
 import { PermissionSheet } from './PermissionUI';
 import { getPushStatus, getPushToken } from '../lib/push';
 import { withCrossOriginFrame } from '../test/frame';
@@ -129,14 +130,33 @@ describe('alerts sheet states that used to go quiet on Try again', () => {
     expect(sheet.textContent).toContain('Still waiting for your answer');
   });
 
-  it('an unconfigured build says so honestly and every retry stamps the time', async () => {
+  it('an unconfigured build blames the build, not the phone, and retries the sign-in', async () => {
+    // The reported confusion: the customer had just allowed both permissions and
+    // was then told alerts "have not been switched on for this My Naai build",
+    // under a chip saying sign-in has to finish with alerts on. Nothing on the
+    // device can do that, so the sheet must not demand it — and its one action
+    // must be the thing that can still work: another attempt at sign-in.
     vi.mocked(getPushStatus).mockResolvedValue({ state: 'unconfigured', reason: 'Notifications have not been enabled for this build yet.' });
-    await mount('unconfigured', { required: true });
+    const onRetry = vi.fn();
+    await mount('unconfigured', { required: true, onRetry });
 
     const sheet = container.querySelector('.permission-gate-sheet');
     expect(sheet.textContent).toContain('Alerts are not switched on yet');
-    expect(sheet.textContent).toContain('not your browser');
-    expect(sheet.textContent).toContain('Sign-in on this device has to finish with alerts on');
+    expect(sheet.textContent).toContain('This build of My Naai cannot set up booking alerts yet');
+    expect(sheet.textContent).toContain('Your browser and this phone are fine');
+    // The contradictory "sign-in has to finish with alerts on" chip is gone.
+    expect(container.querySelector('.permission-gate-required')).toBeNull();
+
+    expect(buttonByText('Try signing in again')).toBeDefined();
+    expect(buttonByText('Check again')).toBeUndefined();
+    await act(async () => { buttonByText('Try signing in again').click(); });
+    await flush();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('an unconfigured build outside sign-in keeps Check again, which stamps the time', async () => {
+    vi.mocked(getPushStatus).mockResolvedValue({ state: 'unconfigured', reason: 'Notifications have not been enabled for this build yet.' });
+    await mount('unconfigured');
 
     await act(async () => { buttonByText('Check again').click(); });
     await flush();
@@ -195,5 +215,30 @@ describe('alerts sheet states that used to go quiet on Try again', () => {
     } finally {
       window.matchMedia = originalMatchMedia;
     }
+  });
+
+  // Reported: "buttons in that modal are not responsive … Need Help Call button
+  // are large and not looking good". The Call action is an <a href="tel:">, and
+  // it used to miss every button rule — a 16px underlined anchor, square
+  // corners, next to three 12px rounded tiles. These are the stylesheet
+  // guarantees that it cannot happen again.
+  it('lays the secondary actions out as equal tiles, anchors included', () => {
+    const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const bodyFor = selector => {
+      const index = css.indexOf(`${selector} {`);
+      expect(index, `${selector} is missing from styles.css`).toBeGreaterThan(-1);
+      return css.slice(index, css.indexOf('}', index));
+    };
+    const row = bodyFor('.permission-gate-secondary');
+    expect(row).toMatch(/display:\s*grid/);
+    expect(row).toMatch(/grid-template-columns:\s*repeat\(2,/);
+
+    const tiles = bodyFor('.permission-gate-secondary > button,\n.permission-gate-secondary > a.ghost');
+    // One shared box: same height, radius, size and no underline for the link.
+    expect(tiles).toMatch(/min-height:\s*44px/);
+    expect(tiles).toMatch(/border-radius:\s*11px/);
+    expect(tiles).toMatch(/font-size:\s*12px/);
+    expect(tiles).toMatch(/text-decoration:\s*none/);
+    expect(tiles).toMatch(/width:\s*100%/);
   });
 });

@@ -368,8 +368,37 @@ function devSalonFixturePlugin() {
   };
 }
 
+// A deploy that forgets the alert settings is invisible in the app until a
+// customer tries to sign in: without a Firebase web config the build cannot
+// mint a device token, and an API that requires one refuses every login. Say so
+// in the build log, where the person deploying is actually looking.
+function alertConfigWarningPlugin() {
+  const REQUIRED = [
+    'VITE_FIREBASE_API_KEY',
+    'VITE_FIREBASE_AUTH_DOMAIN',
+    'VITE_FIREBASE_PROJECT_ID',
+    'VITE_FIREBASE_STORAGE_BUCKET',
+    'VITE_FIREBASE_MESSAGING_SENDER_ID',
+    'VITE_FIREBASE_APP_ID',
+    'VITE_FIREBASE_VAPID_KEY',
+  ];
+  return {
+    name: 'mynaai-alert-config-warning',
+    apply: 'build',
+    buildStart() {
+      const missing = REQUIRED.filter(name => !process.env[name]);
+      if (!missing.length) return;
+      this.warn(
+        `Booking alerts are NOT configured in this build (missing ${missing.join(', ')}). `
+        + 'Visitors can still allow notifications, but no device token can be minted — '
+        + 'any API that requires one will refuse sign-in. See docs/FIREBASE-WEB-PUSH.md.',
+      );
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), devNoStorePlugin(), devSalonFixturePlugin()],
+  plugins: [react(), devNoStorePlugin(), devSalonFixturePlugin(), alertConfigWarningPlugin()],
   server: {
     host: '0.0.0.0',
     allowedHosts: true,

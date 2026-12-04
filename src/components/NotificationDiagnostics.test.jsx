@@ -103,13 +103,17 @@ describe('Alerts & permissions card', () => {
     expect(container.textContent).toContain('Test sent. Heard nothing?');
   });
 
-  it('says the permission is allowed but alerts are not live yet when the build has no config', async () => {
-    // The permission is real, the promise of delivery is not.
+  it('names the build, not the phone, when alerts are not in this deployment', async () => {
+    // The permission is real, the promise of delivery is not — and the customer
+    // cannot fix it from their settings, so the card must not imply they can.
     vi.mocked(isPushConfigured).mockReturnValue(false);
     await mount();
 
-    expect(container.textContent).toContain('Notifications allowed — alerts not switched on yet');
-    expect(container.textContent).toContain('Booking alerts start as soon as My Naai switches them on');
+    expect(container.textContent).toContain('Not in this build — support can fix it');
+    expect(container.textContent).toContain('was deployed without the booking-alert settings');
+    // …and the alerts row offers no "Turn on" button: tapping it could only
+    // open a sheet that says the build cannot do this.
+    expect(container.querySelector('.allow-alerts-button')).toBeNull();
     expect(container.textContent).not.toContain('reach this device');
     // No buzzer test either: it would prove nothing on a build with no alerts.
     const testButton = Array.from(container.querySelectorAll('button')).find(node => node.textContent.includes('Test buzzer'));
