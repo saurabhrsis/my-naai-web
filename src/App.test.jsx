@@ -358,11 +358,15 @@ describe('App routing on mount', () => {
     expect(container.textContent).not.toContain('What customers & salon owners say');
   });
 
-  it('keeps them on the public website, which is where they sell', async () => {
+  it('keeps the website footer on the public website, and no reviews on the home page', async () => {
     await mount(); // no session: the guest shell
     expect(container.querySelector('.guest-shell')).not.toBeNull();
     expect(container.querySelector('.site-footer')).not.toBeNull();
-    expect(container.querySelector('.testimonial-section')).not.toBeNull();
+    // The client: "hide reviews on the home page". The home page is what every
+    // visitor sees before signing in, and the wall has left it — the partner
+    // page still closes with it (see the carousel tests below).
+    expect(container.querySelector('.testimonial-section')).toBeNull();
+    expect(container.textContent).not.toContain('What customers & salon owners say');
   });
 
   it('keeps them off the salon page and the info pages inside the panel', async () => {
@@ -571,8 +575,8 @@ describe('Guest browsing flow', () => {
     expect(footer.textContent).toContain('Salon partners');
   });
 
-  it('shows a swipeable testimonial carousel right above the home footer', async () => {
-    setPath('/');
+  it('shows a swipeable testimonial carousel right above the partner footer', async () => {
+    setPath('/salon-partner');
     await mount();
 
     const section = container.querySelector('.testimonial-section');
@@ -584,7 +588,7 @@ describe('Guest browsing flow', () => {
     expect(section.querySelector('button[aria-label="Next reviews"]')).not.toBeNull();
     expect(container.querySelectorAll('.testimonial-card').length).toBeGreaterThanOrEqual(4);
     // It sits directly before the footer, social proof on the way out.
-    const children = Array.from(container.querySelector('.home-screen').children).map(node => node.className);
+    const children = Array.from(container.querySelector('.partner-screen').children).map(node => node.className);
     expect(children.indexOf('testimonial-section')).toBe(children.indexOf('site-footer') - 1);
     // Mixed voices, and NO locations on any review — role only.
     expect(section.textContent).toContain('Salon partner');
@@ -596,7 +600,7 @@ describe('Guest browsing flow', () => {
   // The card is the whole "does this look like a review?" answer: a person
   // (avatar + name + role) at the top, the rating under it, the quote last.
   it('builds each review card as person → rating → quote', async () => {
-    setPath('/');
+    setPath('/salon-partner');
     await mount();
 
     const card = container.querySelector('.testimonial-card');
@@ -773,7 +777,8 @@ describe('Guest browsing flow', () => {
     expect(container.querySelector('.site-navbar').classList.contains('menu-open')).toBe(false);
   });
 
-  it('wraps the review carousel in a circle — after the last review comes the first', async () => {    setPath('/');
+  it('wraps the review carousel in a circle — after the last review comes the first', async () => {
+    setPath('/salon-partner');
     await mount();
 
     const dots = () => Array.from(container.querySelectorAll('.testimonial-dots .carousel-dot'));
