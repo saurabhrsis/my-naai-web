@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Registration must not end at a paywall. The salon is created on the free plan,
@@ -100,3 +101,27 @@ describe('creating the salon at the end of registration', () => {
 function createSalonCalls() {
   return createSalon.mock.calls;
 }
+
+// The wiring, not just the helper: the registration form's last step must create
+// the salon itself, and the plan screen may only appear as a fallback.
+describe('the registration step in App.jsx', () => {
+  const app = readFileSync(`${process.cwd()}/src/App.jsx`, 'utf8');
+
+  it('creates the salon on the free plan instead of sending the partner to plans', () => {
+    expect(app).toContain('createSalonOnFreePlan({');
+    // The plan screen is the catch, not the path.
+    expect((app.match(/setStep\('plans'\)/g) || []).length).toBe(1);
+    const catchAt = app.indexOf('catch (freePlanError)');
+    const fallbackAt = app.indexOf("setStep('plans')");
+    expect(catchAt).toBeGreaterThan(-1);
+    expect(fallbackAt).toBeGreaterThan(catchAt);
+  });
+
+  it('says what the button does, and lands the owner in the shop', () => {
+    expect(app).toContain('Create my salon');
+    expect(app).not.toContain('Choose a plan <ChevronRight');
+    expect(app).toContain("landing: 'shop'");
+    // No payment step is reachable from the registration form itself.
+    expect(app).not.toContain("onComplete({ role: 'SALON' }");
+  });
+});

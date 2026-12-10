@@ -14,7 +14,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 // These tests drive the real App with a free-plan salon and with a paid one, so
 // the gate is pinned where a partner actually meets it.
 
-const { salonProfile } = vi.hoisted(() => ({ salonProfile: vi.fn() }));
+const { salonProfile, startBookingTrial } = vi.hoisted(() => ({ salonProfile: vi.fn(), startBookingTrial: vi.fn() }));
 
 vi.mock('firebase/app', () => ({ getApps: () => [], initializeApp: vi.fn(() => ({})) }));
 vi.mock('firebase/messaging', () => ({
@@ -27,7 +27,7 @@ vi.mock('firebase/messaging', () => ({
 
 vi.mock('./lib/api', async () => {
   const actual = await vi.importActual('./lib/api');
-  const api = new Proxy({ salonProfile }, {
+  const api = new Proxy({ salonProfile, startBookingTrial }, {
     get: (target, key) => (key in target ? target[key] : vi.fn(() => Promise.resolve({ status: 'SUCCESS', data: {} }))),
   });
   return { ...actual, api };
@@ -177,8 +177,25 @@ describe('a salon that has not started its trial yet', () => {
     expect(container.querySelector('.booking-activation-screen')).toBeNull();
     expect(container.querySelector('.salon-queue-screen')).toBeTruthy();
     expect(localStorage.getItem('mynaai:booking-ready:salon-1')).toBe('true');
+    // …and the server is asked to start it too, so customers — not just this
+    // browser — see a booking-ready salon.
+    expect(startBookingTrial).toHaveBeenCalled();
     // The flag is per salon and survives this session.
     expect(localStorage.getItem('mynaai:booking-ready:salon-2')).toBeNull();
+  });
+
+  it('opens the booking side even when the server cannot record the start yet', async () => {
+    // The backend gate ships separately. A 404 there must not leave the owner
+    // staring at a button that did nothing.
+    startBookingTrial.mockRejectedValueOnce(new Error('404 Not Found'));
+    signInSalon('/queue');
+    await mount();
+
+    await act(async () => { startButton().click(); });
+    await flush();
+
+    expect(container.querySelector('.booking-activation-screen')).toBeNull();
+    expect(container.querySelector('.salon-queue-screen')).toBeTruthy();
   });
 
   it('shows the same page on Booking requests and on the history', async () => {

@@ -1640,12 +1640,21 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
   const isBookingReadyForSalon = isSalon && salonBookingReady({ plan: bookingPlan, expired: isPlanExpired, ready: trialStarted });
   const startFreeTrial = useCallback(() => {
     if (!isSalon) return;
+    // Record the start first, and open the booking tabs immediately: the owner
+    // must not wait on the network, and an offline tap still has to lead
+    // somewhere honest. The backend call below is the durable copy of the same
+    // decision, not a gate on this screen.
     markBookingReady(session.userId);
     setTrialStarted(true);
-    // The free plan is the trial: there is nothing to pay, so the only record is
-    // the plan already on the salon plus this start.
     notify?.('success', 'Your free trial has started — your salon can take online bookings.');
     navigate('queue', {}, { replace: true });
+    // Ask the server to start the trial too, so the salon becomes bookable for
+    // CUSTOMERS and not just in this browser. Allowed to fail: the route ships
+    // with the backend patch, and until then the local record above is what the
+    // owner sees (the booking tabs are already open by the time this settles).
+    Promise.resolve()
+      .then(() => api.startBookingTrial?.())
+      .catch(error => console.debug(getErrorMessage(error, 'Could not record the trial start on the server yet.')));
   }, [isSalon, navigate, notify, session.userId]);
   // A partner who signs out from the app chrome is usually coming straight back
   // (renewing, switching device, fixing a login), so their sign-out lands on the
