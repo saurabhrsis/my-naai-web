@@ -25,11 +25,14 @@ describe('the expired-subscription notice on a phone', () => {
     expect(list).toContain('display: flex');
     expect(list).toContain('flex-direction: column');
     expect(rule('.subscription-ended-tabs li')).toContain('align-items: center');
-    // The name never pushes the lock out of the row.
+    // The name never pushes the row's icon out.
     const label = rule('.subscription-ended-tab-label');
     expect(label).toContain('min-width: 0');
     expect(label).toContain('text-overflow: ellipsis');
-    expect(rule('.subscription-ended-tab-lock')).toContain('flex: none');
+    // No padlock, anywhere: the client asked for a greyish expired state. The
+    // dead `.subscription-ended-tab-lock` rule must not come back either.
+    expect(css.includes('.subscription-ended-tab-lock')).toBe(false);
+    expect(css).not.toMatch(/plan-locked[^{]*\{[^}]*color: var\(--gold\)/);
   });
 
   it('pins the two exits in the sheet footer as full-width buttons', () => {

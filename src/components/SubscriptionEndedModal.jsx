@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CalendarClock, History, Inbox, LockKeyhole, ShoppingBag, UsersRound } from 'lucide-react';
+import { ArrowRight, CalendarClock, History, Inbox, ShoppingBag, UsersRound } from 'lucide-react';
 import { Button, Modal } from './Shared';
 
 // The expired-plan notice, shown ONLY when a partner opens one of the three tabs
@@ -42,17 +42,16 @@ export function SubscriptionEndedModal({ open, onRenew, onCancel }) {
       )}
     >
       <div className="subscription-ended-body">
-        <span className="subscription-ended-mark" aria-hidden="true"><LockKeyhole size={20} /></span>
+        <span className="subscription-ended-mark" aria-hidden="true"><CalendarClock size={20} /></span>
         <p>
-          <strong>These three tabs are closed until you renew.</strong>{' '}
-          Renew your subscription to open this feature again.
+          <strong>Your plan has ended, so these three tabs are paused.</strong>{' '}
+          Renew your subscription to bring all three back.
         </p>
         <ul className="subscription-ended-tabs">
           {CLOSED_TABS.map(({ label, icon: Icon }) => (
             <li key={label}>
               <span className="subscription-ended-tab-icon" aria-hidden="true"><Icon size={15} /></span>
               <span className="subscription-ended-tab-label">{label}</span>
-              <LockKeyhole size={13} className="subscription-ended-tab-lock" aria-hidden="true" />
             </li>
           ))}
         </ul>

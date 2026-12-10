@@ -41,6 +41,8 @@
   --panel: #000000;
   --card: #000000;
   --card-raised: #0a0a0a;
+  /* The light frame a product photo sits in, on every surface that shows one. */
+  --product-tile: #f4f4f4;
   --line: rgba(255, 255, 255, .10);
   --line-strong: rgba(241, 185, 108, .30);
   --gold: #f1b96c;
@@ -320,6 +322,13 @@ img { display: block; max-width: 100%; }
 /* The card's header: brand left, role chip right — the top-right corner that
    used to be blank now says what the login is for. */
 .login-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 16px; }
+/* The entrance logo was the 46px hero mark sitting alone in the card's top-left —
+   the biggest thing on the screen after the headline. It now matches the header's
+   32px mark (same artwork, same baseline) and lines up with the role chip. */
+.login-card-head .brand, .mobile-auth-brand .brand { align-items: center; }
+.login-card-head .brand-mark, .mobile-auth-brand .brand-mark { width: 32px; height: 32px; }
+.registration-back .brand { align-items: center; }
+.registration-back .brand-mark { width: 32px; height: 32px; }
 .mobile-auth-brand { flex: none; display: flex; align-items: center; }
 .login-card-head .login-hero-badge { flex: none; margin: 0; }
 .auth-form-wrap h1 { margin: 12px 0 9px; font-size: clamp(27px, 7.4vw, 38px); line-height: 1.05; letter-spacing: -.05em; }
@@ -402,7 +411,13 @@ img { display: block; max-width: 100%; }
    half. Painting the bar with the app background also stops scrolled content
    from showing through the status bar strip. */
 /* `position: relative` anchors the dropdown panel below. */
-.mobile-shell-bar { position: sticky; top: 0; z-index: 30; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(6px + var(--safe-top)) max(15px, var(--safe-right)) 12px max(15px, var(--safe-left)); background: var(--black); }
+.mobile-shell-bar { position: sticky; top: 0; z-index: 30; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  /* The website header's own spacing, all four sides (.site-navbar:
+     `calc(9px + safe-top) … 9px` with a `max(14px, safe-area)` gutter), so the
+     branding sits in the same place in the app as on the site. The old bar used
+     6px above and 12px below, which read as a different lockup, not a smaller
+     one. */
+  padding: calc(9px + var(--safe-top)) max(14px, var(--safe-right)) 9px max(14px, var(--safe-left)); background: var(--black); }
 .mobile-shell-bar .brand { min-width: 0; }
 .mobile-shell-bar .brand-mark { width: 34px; height: 34px; }
 .mobile-shell-actions { display: flex; flex: none; align-items: center; gap: 9px; }
@@ -444,7 +459,11 @@ img { display: block; max-width: 100%; }
   /* The bar is a rounded, blurred pane. Its corner radius is 20px, and a control
      drawn inside 5px of that corner reads as a clipped icon ("cut from the
      bottom-left") — the padding keeps every tab inside the straight edges. */
-  padding: 9px 9px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 20px; background: rgba(19, 19, 19, .94); box-shadow: 0 12px 45px rgba(0,0,0,.5); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  padding: 9px 9px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 20px;
+  /* Four (or five) tabs with real air between them: each tab is its own control,
+     so the row reads as separated buttons like the website's nav instead of a
+     solid strip of labels. */
+  column-gap: 8px; background: rgba(19, 19, 19, .94); box-shadow: 0 12px 45px rgba(0,0,0,.5); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 /* A tab label is one line of small type in a quarter of the screen: it must
    never be cut in half. The button clips its own content and the label ellipses
    if a translation of a label ever outgrows the column (the tab still works —
@@ -704,7 +723,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 
 .home-trust-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; margin: 4px 0 7px; padding-top: 20px; border-top: 1px solid var(--line); color: #71807c; font-size: 9px; }
 .home-trust-row svg { color: var(--gold); }
-.home-trust-row i { width: 3px; height: 3px; border-radius: 50%; background: #58605f; }
+.home-trust-row i { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
 
 /* Lists, products and account */
 /* A row of filter chips. It used to scroll horizontally, which cut the last
@@ -1930,27 +1949,52 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
 .subscription-lock-notice .subscription-lock-logout:hover { background: rgba(242,123,116,.14); }
 /* The expired plan, scoped. The paywall used to replace the whole portal and its
    notice sat across the top of it; now the only closed things are the queue, the
-   booking requests and the history, so the lock is a mark on those three nav
-   items plus one modal. */
-.sidebar-nav button.plan-locked, .mobile-nav button.plan-locked { color: var(--muted); }
-.sidebar-nav button.plan-locked .plan-lock-mark { margin-left: auto; color: var(--gold); opacity: .85; }
-.mobile-nav button.plan-locked { position: relative; }
-.mobile-nav button.plan-locked .plan-lock-mark { position: absolute; top: 5px; right: 10px; color: var(--gold); opacity: .85; }
+   booking requests and the history, so they are the only three items that change.
+   The client was explicit: "Do not show a lock icon — show the expired state with
+   a greyish appearance." So the tabs are muted and faded (no glyph, no gold), and
+   the notice that explains them is grey too. Nothing shouts. */
+.sidebar-nav button.plan-locked, .mobile-nav button.plan-locked { color: var(--muted); opacity: .58; }
+.sidebar-nav button.plan-locked:hover, .mobile-nav button.plan-locked:hover { opacity: .78; }
+.sidebar-nav button.plan-locked svg, .mobile-nav button.plan-locked svg { opacity: .72; }
+/* ── The booking-activation page ──────────────────────────────────────────
+   Where the three booking tabs open until the salon's trial is started. One
+   granite card, centred, with the client's copy verbatim: the heading, the
+   description, the list of what the trial opens, then "Start Free Trial". It is
+   an invitation, not a wall — the shop link stays under the button because
+   wholesale is what most partners came for. */
+.booking-activation-screen { min-height: calc(var(--viewport-height) - 120px); display: flex; align-items: center; justify-content: center; padding: 18px 0 26px; }
+.booking-activation-card { width: 100%; max-width: 470px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px 20px 20px; border-radius: 22px; border: 1px solid var(--line); background-color: transparent; background-image: var(--sheen), var(--shadow-1); box-shadow: var(--shadow-1); }
+.booking-activation-mark { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 15px; color: #111; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); box-shadow: 0 10px 24px -14px rgba(241, 185, 108, .9); }
+.booking-activation-card .eyebrow { margin: 2px 0 0; color: var(--gold); font-size: 10px; letter-spacing: .16em; }
+.booking-activation-card h1 { margin: 0; font-size: clamp(23px, 4.6vw, 30px); line-height: 1.14; letter-spacing: -.04em; }
+.booking-activation-copy { margin: 0; color: var(--muted-light); font-size: 13.5px; font-weight: 400; line-height: 1.55; }
+.booking-activation-list { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 4px 0 0; padding: 0; list-style: none; }
+.booking-activation-list li { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid rgba(255, 255, 255, .07); border-radius: 12px; color: var(--white); background: rgba(255, 255, 255, .025); font-size: 12.5px; font-weight: 400; }
+.booking-activation-list svg { flex: none; color: var(--gold); }
+.booking-activation-start { width: 100%; min-height: 48px; margin-top: 6px; justify-content: center; font-size: 14px; }
+.booking-activation-note { width: 100%; margin: 0; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.5; text-align: center; }
+.booking-activation-shop { display: inline-flex; align-items: center; gap: 7px; align-self: center; padding: 7px 10px; border: 1px solid transparent; border-radius: 10px; color: var(--muted-light); background: transparent; font-size: 12px; font-weight: 600; }
+.booking-activation-shop:hover { color: var(--gold); border-color: rgba(241, 185, 108, .28); }
+@media (max-width: 639px) {
+  .booking-activation-screen { min-height: auto; align-items: flex-start; padding: 6px 0 18px; }
+  .booking-activation-card { gap: 9px; padding: 18px 15px 16px; border-radius: 20px; }
+  .booking-activation-mark { width: 40px; height: 40px; border-radius: 13px; }
+  .booking-activation-card h1 { font-size: 24px; }
+}
 .subscription-ended-body { display: flex; flex-direction: column; gap: 12px; }
-.subscription-ended-mark { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 15px; color: #111; background: linear-gradient(180deg, var(--gold-soft), var(--gold)); box-shadow: 0 10px 24px -14px rgba(241, 185, 108, .9); }
+.subscription-ended-mark { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 15px; color: var(--muted-light); border: 1px solid rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .06); box-shadow: none; }
 .subscription-ended-body p { margin: 0; color: var(--muted-light); font-size: 13px; font-weight: 400; line-height: 1.55; }
 .subscription-ended-body p strong { display: block; margin-bottom: 4px; color: #fff; font-size: 14.5px; }
 /* The three closed tabs, one row each: the name of the tab the partner just
    tapped, the icon they know it by, and the lock. A sentence listing all three
    is what a phone could not read at a glance. */
 .subscription-ended-tabs { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.subscription-ended-tabs li { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 11px; border: 1px solid rgba(241, 185, 108, .18); border-radius: 12px; background: linear-gradient(100deg, rgba(241, 185, 108, .07), rgba(255, 255, 255, .015)); }
-.subscription-ended-tab-icon { width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(241, 185, 108, .3); border-radius: 8px; color: var(--gold); background: rgba(0, 0, 0, .25); }
+.subscription-ended-tabs li { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 11px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; background: rgba(255, 255, 255, .028); }
+.subscription-ended-tab-icon { width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, .1); border-radius: 8px; color: var(--muted); background: rgba(0, 0, 0, .25); }
 .subscription-ended-tab-label { min-width: 0; flex: 1; overflow: hidden; color: var(--white); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
-.subscription-ended-tab-lock { flex: none; color: var(--gold); opacity: .75; }
 .subscription-ended-list { display: flex; flex-direction: column; gap: 7px; margin: 2px 0 0; padding: 0; list-style: none; }
 .subscription-ended-list li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
-.subscription-ended-list svg { flex: none; margin-top: 1px; color: var(--gold); }
+.subscription-ended-list svg { flex: none; margin-top: 1px; color: var(--muted); }
 /* The two exits are the sheet's FOOTER (see Modal's `footer`), so the button that
    renews is pinned under the copy instead of scrolling out of a short screen. */
 .subscription-ended-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; }
@@ -2393,7 +2437,9 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
   .workspace-content { padding: 30px 34px calc(100px + var(--safe-bottom)); }
   .page-header-leading h1 { font-size: 30px; }
   .home-topline h1 { font-size: 43px; }
-  .home-topline { margin-bottom: 23px; }
+  /* Air between the hero copy and the search field: 18px read as "stuck to the
+     heading" on a laptop. */
+  .home-topline { margin-bottom: 30px; }
   .home-search-row { max-width: 760px; }
   .home-band { padding: 22px; border-radius: 26px; margin-bottom: 22px; }
   /* Tablet (still stacked): a taller banner budget than phones; the width
@@ -2507,7 +2553,7 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
      visible and its blurred copy fills any leftover sides. */
   .ad-carousel-wrap { --ad-max-height: min(420px, 46vh); }
   .home-topline h1 { font-size: 40px; }
-  .home-topline { margin-bottom: 18px; }
+  .home-topline { margin-bottom: 32px; }
 }
 
 @media (min-width: 1200px) {
@@ -2589,7 +2635,7 @@ a.store-badge:hover { border-color: var(--gold); background: #141414; }
   .site-nav-toggle { width: 34px; height: 34px; }
   .site-footer-grid { gap: 18px 11px; }
   .workspace-content { padding-right: max(12px, var(--safe-right)); padding-left: max(12px, var(--safe-left)); }
-  .mobile-shell-bar { padding-right: max(12px, var(--safe-right)); padding-left: max(12px, var(--safe-left)); }
+  .mobile-shell-bar { padding-right: max(14px, var(--safe-right)); padding-left: max(14px, var(--safe-left)); }
   .confirm-actions { grid-template-columns: 1fr; }
   .confirm-ok { order: -1; }
   .home-actions { gap: 4px; }
@@ -3038,7 +3084,13 @@ img.image-fallback-tile {
    whole laptop fold. The frame is fixed; the photo inside it is never cropped
    (see `.shop-card-image`), so every card in a row stays the same height
    whatever ratio the admin uploaded. */
-.shop-card-media { position: relative; isolation: isolate; display: block; width: 100%; aspect-ratio: 25 / 22; padding: 0; border: 0; background: var(--panel); cursor: pointer; overflow: hidden; }
+.shop-card-media {
+  position: relative; isolation: isolate; display: block; width: 100%;
+  /* A square, light product frame — the catalogue convention (a white tile with
+     the product whole inside it) — against the black card body. */
+  aspect-ratio: 1 / 1; padding: 0; border: 0;
+  background: var(--product-tile); cursor: pointer; overflow: hidden;
+}
 /* The space a photo does not fill is filled by the PHOTO ITSELF.
    `contain` never cuts the product, which means an upload whose ratio is not
    the frame's leaves a band on two sides — and that band used to be the card's
@@ -3049,20 +3101,26 @@ img.image-fallback-tile {
    never a hard black edge. `z-index: -1` inside the media's own stacking
    context puts it above the frame's background and under every overlay
    (photo, shade, badges), so nothing above it has to change. */
-.shop-card-backdrop { position: absolute; inset: -18%; z-index: -1; background-position: center; background-size: cover; filter: blur(16px) saturate(1.15); pointer-events: none; }
+/* The blurred halo is retired with the black frame: on an even, near-white tile
+   there is no hard edge left to hide, and a blurred copy of the photo behind it
+   was the thing that made a catalogue shot look like a collage. */
+.shop-card-backdrop { display: none; }
 /* The photo is shown WHOLE — never cut.
    `cover` filled the frame but chopped the top, the bottom or a corner off any
    product shot that was not exactly 25:22 (a bottle lost its cap, a box its
    lid), so the image is `contain`ed inside the frame instead. The 7px gutter
    keeps the product clear of the card's rounded corners, and there is no hover
    zoom any more: scaling a contained photo crops it again by definition. */
-.shop-card-image { width: 100%; height: 100%; padding: 7px; object-fit: contain; object-position: center; }
+.shop-card-image { width: 100%; height: 100%; padding: 9%; object-fit: contain; object-position: center; }
 /* Soft shade behind the badges so "% off" and the rating stay legible over a
    white product shot as well as a dark one. Short and light on purpose: at 46%
    of the frame reaching .6 black it darkened the bottom half of every product
    photo — on a white-background shot that read as a black band under the
    product rather than as a badge backdrop. */
-.shop-card-shade { position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(180deg, transparent, rgba(8, 8, 8, .45)); pointer-events: none; }
+/* No bottom shade: it was there to keep the badges legible over a dark photo. On
+   the light tile the badges carry their own chip, and a dark gradient across the
+   bottom of a catalogue shot reads as a stain. */
+.shop-card-shade { display: none; }
 .shop-off-badge { position: absolute; top: 9px; left: 9px; z-index: 2; padding: 3px 8px; border-radius: 8px; background: var(--gold); color: #14100a; font-size: 9.5px; font-weight: 600; letter-spacing: .03em; box-shadow: 0 4px 12px rgba(0, 0, 0, .32); }
 .shop-off-badge.inline { position: static; display: inline-block; margin-left: 0; vertical-align: middle; }
 .shop-card-rating { position: absolute; z-index: 2; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 8px; background: rgba(0, 0, 0, .66); color: #eafff2; font-size: 10px; font-weight: 600; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -3259,9 +3317,9 @@ img.image-fallback-tile {
    a laptop, where a full-width square would be taller than the fold. Like the
    cards, the band the photo does not fill is a blurred copy of the photo, so a
    white shot never sits in a black letterbox. */
-.shop-detail-hero { position: relative; isolation: isolate; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--panel); aspect-ratio: 4 / 3; max-height: 400px; }
-.shop-detail-hero-backdrop { position: absolute; inset: -18%; z-index: -1; background-position: center; background-size: cover; filter: blur(20px) saturate(1.15); pointer-events: none; }
-.shop-detail-hero-image { width: 100%; height: 100%; padding: 10px; object-fit: contain; object-position: center; }
+.shop-detail-hero { position: relative; isolation: isolate; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--product-tile); aspect-ratio: 1 / 1; max-height: 420px; }
+.shop-detail-hero-backdrop { display: none; }
+.shop-detail-hero-image { width: 100%; height: 100%; padding: 7%; object-fit: contain; object-position: center; }
 .shop-off-badge-hero { top: 10px; right: 10px; left: auto; }
 .shop-detail-thumbs { display: flex; gap: 8px; margin-top: 9px; }
 .shop-detail-thumb { width: 52px; height: 52px; flex: none; padding: 0; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); cursor: pointer; }

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="No product photo">
+  <!-- The light twin of product-placeholder.svg, for the catalogue tile: the same
+       jar-with-lid mark in a mid grey on a transparent field, so a product with
+       no photo still reads as a catalogue item on the near-white frame instead
+       of a black square punched into it. -->
+  <g fill="#b3b3b3">
+    <rect x="200" y="104" width="112" height="44" rx="14" />
+    <path d="M182 172h148a26 26 0 0 1 26 26v180a34 34 0 0 1-34 34H190a34 34 0 0 1-34-34V198a26 26 0 0 1 26-26z" />
+  </g>
+  <g fill="#f4f4f4">
+    <rect x="196" y="238" width="120" height="86" rx="14" />
+  </g>
+  <g fill="#b3b3b3">
+    <rect x="214" y="262" width="84" height="10" rx="5" opacity=".9" />
+    <rect x="226" y="286" width="60" height="10" rx="5" opacity=".55" />
+  </g>
+</svg>
