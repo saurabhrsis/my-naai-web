@@ -424,6 +424,19 @@ export const api = {
   // admin panel's data now, not this bundle's constants. Public: the
   // registration screen must show the prices BEFORE anyone has an account.
   salonPlanList: () => post('/api/salons/plans/list', {}, { auth: false }),
+  // Start the free booking trial on the server, once, for this salon.
+  //
+  // The client's rule is that a salon is "ready to receive online bookings only
+  // after the salon owner activates the trial" — a booking request must not be
+  // creatable against a salon that has only registered. That is a server fact
+  // (the customer list and the request endpoint both need to honour it), so the
+  // portal asks the backend to start the trial when Start Free Trial is pressed.
+  //
+  // Until the route is deployed the call can fail: `lib/bookingActivation`
+  // carries the local record that opens the booking tabs on this device, and
+  // App.startFreeTrial never blocks the owner on this request. See
+  // docs/BACKEND-SALON-PLANS-API.md §"Booking activation" for the contract.
+  startBookingTrial: () => post('/api/salons/start-booking-trial', {}),
   salonProfile: ({ salonId }) => post('/api/salons/get-salon', { salonId }),
   deleteSalonService: serviceId => post('/api/salons/delete-service', { serviceId }),
   // The whole menu in one request — every service, in order, plus the ids to take

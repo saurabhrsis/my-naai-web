@@ -116,6 +116,41 @@ refused instead of quietly charging the 30-day default.
 When no `totalAmount` is sent the check is skipped — older app builds keep working,
 and the order is still created from the price the client fetched.
 
+## Booking activation — the salon is not on sale until the owner starts the trial
+
+The client's rule for point 9: *"The salon should become ready to receive online
+bookings only after the salon owner activates the trial. Until then, the salon
+owner should still be able to access the Shop section."* Wholesale is the
+business; booking is the upsell the owner is invited into later.
+
+The portal does its half today (`src/lib/bookingActivation.js`,
+`BookingActivationScreen`, `src/lib/salonRegistration.js`): registration creates
+the salon on the free plan with no payment, the owner lands in the dashboard on
+the **Naai Shop**, Customer queue / Booking requests / Booking history show
+*"Get More Bookings with MyNaai"* until **Start Free Trial** is pressed, and the
+shop is never gated. What the portal cannot do on its own is stop a **customer**
+from finding and booking the salon, because that is decided by the salon list and
+the booking-request endpoint.
+
+**The server contract the portal now calls** (`api.startBookingTrial`, fired by
+Start Free Trial — allowed to fail while the route is absent):
+
+| # | Endpoint / rule | Behaviour |
+| --- | --- | --- |
+| 1 | `POST /api/salons/start-booking-trial` *(salon bearer)* | Starts the free trial once: `planType = Free`, `planStartDate = now`, `planEndDate = now + defaultTrialDays()`, `bookingReady = true`. Idempotent — a second call keeps the original start, never restarts the count. Answers `{ status: 'SUCCESS', data: { bookingReady: true, planType, planStartDate, planEndDate } }`. |
+| 2 | `create-salon-with-plan` with the **free** plan | Creates the salon with `bookingReady = false` and **no** plan window (`planStartDate`/`planEndDate` null) — the free row is a price, not a subscription. A **paid** plan still starts immediately (`bookingReady = true`) because it has been paid for. |
+| 3 | `/api/salons/salon-list`, `/api/salons/salon-list-public`, `get-salon-by-id` | Only salons with `bookingReady = true` are listed to customers. A registered-but-not-activated salon is invisible in customer search until the owner presses Start Free Trial. |
+| 4 | `POST /api/bookingRequest/create` | Refuses a request against a salon with `bookingReady = false` (`"This salon is not taking online bookings yet."`). |
+| 5 | `renew-salon-plan` / paid purchase | Sets `bookingReady = true` as part of the purchase. |
+| 6 | Everywhere else (shop products, cart, orders, shop orders, profile, account) | Unchanged — a salon that has not started its trial can buy stock the whole time. |
+
+Until 1–4 are deployed, the portal's local record starts the trial on the device
+that pressed the button and keeps the flow honest on that device; the call above
+is already in place, so the moment the route exists the salon becomes bookable
+for customers with no further frontend release. `salonLogin`'s "first login
+creates the trial" path must not fire before activation either — otherwise the
+gate is bypassed on the second sign-in.
+
 ## Seeded rows
 
 | id | label | price | days | flags |
