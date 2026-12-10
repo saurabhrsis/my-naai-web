@@ -133,7 +133,11 @@ describe('an expired plan closes only the queue and the history', () => {
 
     expect(modal(), 'the notice is on screen').toBeTruthy();
     expect(container.textContent).toContain('Your subscription has ended');
-    expect(container.textContent).toContain('Renew your subscription to open this feature again');
+    expect(container.textContent).toContain('Renew your subscription to bring all three back');
+    // The client's point 8: an expired plan is a grey state, not a padlock.
+    expect(container.querySelectorAll('.subscription-ended-tab-lock, .plan-lock-mark')).toHaveLength(0);
+    expect(container.querySelector('svg.lucide-lock, svg.lucide-lock-keyhole')).toBeNull();
+    expect(container.textContent).not.toMatch(/lock icon|padlock|locked/i);
     // The three closed tabs are named one per row, not run together in a
     // sentence — the phone reading of this notice.
     const rows = Array.from(container.querySelectorAll('.subscription-ended-tabs li')).map(node => node.textContent.trim());
@@ -204,7 +208,7 @@ describe('an expired plan closes only the queue and the history', () => {
     }
   });
 
-  it('marks the three closed tabs with a lock but leaves them tappable', async () => {
+  it('marks the three closed tabs as muted but leaves them tappable', async () => {
     signInSalon('/account');
     await mount();
 
@@ -217,7 +221,12 @@ describe('an expired plan closes only the queue and the history', () => {
     // The phone bar marks the same three.
     expect(container.querySelectorAll('.mobile-nav .plan-locked')).toHaveLength(3);
 
-    // Tapping a locked tab is not blocked — it opens the modal that explains why.
+    // The client's rule: no padlock for an expired plan, only a greyish state.
+    expect(container.querySelector('.plan-lock-mark')).toBeNull();
+    expect(container.querySelector('.subscription-ended-tab-lock')).toBeNull();
+    expect(container.querySelector('.subscription-ended-mark svg.lucide-lock-keyhole')).toBeNull();
+
+    // Tapping a muted tab is not blocked — it opens the modal that explains why.
     const requestsButton = Array.from(container.querySelectorAll('.sidebar-nav button')).find(node => node.textContent.includes('Booking requests'));
     await act(async () => { requestsButton.click(); });
     await flush();

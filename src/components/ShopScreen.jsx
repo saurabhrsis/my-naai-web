@@ -48,7 +48,8 @@ import {
   getErrorMessage,
 } from './Shared';
 
-const PRODUCT_PLACEHOLDER = '/assets/brand/product-placeholder.svg';
+// The catalogue tile is near-white, so it takes the light twin of the mark.
+const PRODUCT_PLACEHOLDER = '/assets/brand/product-placeholder-tile.svg';
 
 // One small helper all shop screens share: the account the cart and orders
 // belong to. Salons keep their bare account id (their stored carts and history

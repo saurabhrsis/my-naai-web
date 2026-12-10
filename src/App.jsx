@@ -12,7 +12,6 @@ import {
   BellRing,
   Inbox,
   Info,
-  LockKeyhole,
   LogOut,
   MapPin,
   Menu,
@@ -59,7 +58,7 @@ import { armStoredReminders } from './lib/reminders';
 import { popPendingRoute, stashPendingRoute } from './lib/pendingRoute';
 import { legacyHashToRoute, parseRoutePath, routeToPath, softNavigate } from './lib/routes';
 import { DEFAULT_SERVICES } from './lib/defaultServices';
-import { getSubscriptionState } from './lib/planDetails';
+import { getSubscriptionState, freePlanForScreen, getLivePlanCatalog } from './lib/planDetails';
 import { getSalonSubscriptionProfile, salonProfileFromResponse, salonProfileNeedsCompletion as salonNeedsProfileCompletion } from './lib/salonProfile';
 import { flagIsFalse, flagIsTrue } from './lib/flags';
 import { STATE_OPTIONS } from './lib/stateOptions';
@@ -91,6 +90,9 @@ import {
 import { EditSalonServicesScreen } from './components/EditSalonServices';
 import { SalonLeadsScreen } from './components/SalonLeads';
 import { SubscriptionEndedModal } from './components/SubscriptionEndedModal';
+import { BookingActivationScreen } from './components/BookingActivationScreen';
+import { isBookingReady, markBookingReady, salonBookingReady } from './lib/bookingActivation';
+import { createSalonOnFreePlan } from './lib/salonRegistration';
 import { ImageSourcePicker } from './components/ImageSourcePicker';
 import { clearPendingSalonPhotos, stashPendingSalonPhotos } from './lib/pendingSalonPhotos';
 import { ShopProductDetailScreen, ShopScreen } from './components/ShopScreen';
@@ -386,6 +388,12 @@ function AppRoot() {
     };
   }, []);
   const completeAuth = useCallback(async nextSession => {
+    // A one-shot landing tab for the session that is being created right now
+    // (a salon that has just finished registering lands on the Shop — wholesale
+    // product sales are the business priority, booking activation comes later).
+    // It is stripped before the session is stored, so a later reload goes back
+    // to the normal role home.
+    const landing = nextSession?.landing;
     let resolvedSession = nextSession;
     // Some salon login responses expose isNewSalon while others only expose
     // profileCompleted on the profile endpoint. Check both so an incomplete
@@ -450,7 +458,8 @@ function AppRoot() {
         }
       }
     }
-    const stored = saveSession(resolvedSession);
+    const { landing: _landing, ...sessionToStore } = resolvedSession || {};
+    const stored = saveSession(sessionToStore);
     setSession(stored);
     // A visitor who filled a cart before signing in keeps every line: the
     // basket moves off this browser's guest slot onto the account (and up to
@@ -464,7 +473,7 @@ function AppRoot() {
     // back to that exact salon; everyone else lands on their role home.
     const resume = resolveResumeRoute(stored.role, popPendingRoute());
     const needsSalonProfile = stored.role === 'SALON' && stored.isNewSalon;
-    const nextRoute = needsSalonProfile ? 'editProfile' : resume?.name || (stored.role === 'SALON' ? 'queue' : 'home');
+    const nextRoute = needsSalonProfile ? 'editProfile' : resume?.name || (landing && stored.role === 'SALON' ? landing : (stored.role === 'SALON' ? 'queue' : 'home'));
     const nextParams = needsSalonProfile ? { isOnboarding: 'true' } : resume?.params || {};
     setRoute({ name: nextRoute, params: nextParams });
     window.history.replaceState({}, '', routeToPath(nextRoute, nextParams));
@@ -1162,11 +1171,48 @@ function SalonRegistration({ initialData, onBack, onComplete }) {
       }
       const token = await resolveDeviceToken({ patient: true });
       // Do not carry a previously minted token into salon creation. If Firebase
-      // cannot return the current subscription, the plan screen must ask for a
-      // fresh token rather than sending a stale browser/PWA token to the backend.
+      // cannot return the current subscription, the screen must ask for a fresh
+      // token rather than sending a stale browser/PWA token to the backend.
       setRegistrationPushToken(token);
       setRegistrationPhotos(photoUrls);
-      setStep('plans');
+
+      // ── The account is created here, not behind a paywall ────────────────
+      // The client: "After a salon owner creates an account and completes
+      // registration, allow direct entry to the salon dashboard. Do not force
+      // subscription activation immediately after registration." The salon is
+      // created on the free plan (₹0, no gateway) and the owner lands in the
+      // dashboard; the trial itself is started later, from the activation page
+      // behind Customer queue / Booking requests / Booking history.
+      const payload = {
+        ...profile,
+        phoneNumber: mobile,
+        genderType: business.genderType,
+        agentCode: business.agentCode,
+        latitude: Number(latitude),
+        longitude: Number(longitude),
+        businessHours: { openingTime: `${business.openingTime}:00`, closingTime: `${business.closingTime}:00`, breakStartTime: null, breakEndTime: null },
+        services: DEFAULT_SERVICES[business.genderType.toLowerCase()] || [],
+        imagesArray: photoUrls,
+      };
+      const freePlanId = freePlanForScreen(getLivePlanCatalog()).id;
+      try {
+        let deviceToken = normalizeDeviceToken(token);
+        if (!deviceToken && isPushConfigured()) deviceToken = normalizeDeviceToken(await getPushToken({ requestPermission: false }));
+        const created = await createSalonOnFreePlan({ payload, tempToken, deviceToken, planId: freePlanId });
+        if (deviceToken) rememberLoginToken({ role: 'SALON', userId: created.userId }, deviceToken);
+        // `landing: 'shop'` is this one navigation only: wholesale product sales
+        // are the business, and the booking upsell is what the queue shows until
+        // the trial is started.
+        onComplete({ role: 'SALON', token: created.token, user: created.user, userId: created.userId, isNewSalon: false, landing: 'shop' });
+        return;
+      } catch (freePlanError) {
+        // A backend that will not create a salon on the free plan still has the
+        // plan screen — registration must never dead-end here.
+        const reason = getErrorMessage(freePlanError, '');
+        setError(reason ? `${reason} Choose a plan to finish setting up your salon.` : 'Choose a plan to finish setting up your salon.');
+        setStep('plans');
+        return;
+      }
     } catch (businessError) {
       setError(getErrorMessage(businessError, 'We could not finish setup. Please try again.'));
     } finally { setBusy(false); }
@@ -1176,13 +1222,13 @@ function SalonRegistration({ initialData, onBack, onComplete }) {
     return <SubscriptionScreen params={{ registrationData: { ...profile, phoneNumber: mobile, tempToken, genderType: business.genderType, agentCode: business.agentCode, deviceToken: effectiveToken, latitude: Number(latitude), longitude: Number(longitude), businessHours: { openingTime: `${business.openingTime}:00`, closingTime: `${business.closingTime}:00`, breakStartTime: null, breakEndTime: null }, services: DEFAULT_SERVICES[business.genderType.toLowerCase()] || [], imagesArray: registrationPhotos }, onBack }} notify={(type, message) => setError(message)} onAuthComplete={onComplete} />;
   }
   const title = step === 'profile' ? 'Tell us about you.' : 'Set up your day.';
-  return <div className="auth-page registration-page"><div className="registration-back"><button className="icon-btn ghost" onClick={step === 'profile' ? onBack : () => setStep('profile')} aria-label="Go back"><ChevronRight size={19} className="rotate-180" /></button><Brand /><InstallAppButton className="registration-install-button" /></div><div className="registration-card"><div className="registration-progress"><span className="active" /><span className={step === 'business' ? 'active' : ''} /><span /><span /></div><span className="eyebrow">SALON PARTNER · STEP {step === 'profile' ? '2' : '3'} OF 3</span><h1>{title}</h1><p className="auth-subtitle">{step === 'profile' ? 'A few details help customers find you.' : 'Tell us when you are ready for your next customer.'}</p><NotificationSetupCard compact />{error && <div className="form-error"><Info size={16} />{error}</div>}{step === 'profile' && <form onSubmit={continueProfile}><Field label="Mobile number"><div className="phone-input"><span>+91</span><input inputMode="numeric" value={mobile} readOnly aria-label="Registered mobile number" /></div></Field><Field label="Owner name"><input value={profile.ownerName} onChange={event => setProfile(current => ({ ...current, ownerName: event.target.value }))} placeholder="Your full name" autoFocus /></Field><Field label="Salon name"><input value={profile.salonName} onChange={event => setProfile(current => ({ ...current, salonName: event.target.value }))} placeholder="What is your salon called?" /></Field><Field label="Address line 1"><textarea rows="3" value={profile.addressLine1} onChange={event => setProfile(current => ({ ...current, addressLine1: event.target.value }))} placeholder="Area, street, building" /></Field><Field label="Address line 2" hint="Optional"><input value={profile.addressLine2} onChange={event => setProfile(current => ({ ...current, addressLine2: event.target.value }))} placeholder="Landmark" /></Field><div className="form-two-col"><Field label="City"><input value={profile.city} onChange={event => setProfile(current => ({ ...current, city: event.target.value }))} placeholder="City" /></Field><SelectField label="State" value={profile.state} onChange={event => setProfile(current => ({ ...current, state: event.target.value }))} options={STATE_OPTIONS} placeholder="Select state" /></div><div className="form-two-col"><Field label="Pincode" hint="Optional"><input inputMode="numeric" maxLength="6" value={profile.pincode} onChange={event => setProfile(current => ({ ...current, pincode: event.target.value.replace(/\D/g, '').slice(0, 6) }))} placeholder="Pincode" /></Field><Field label="Email" hint="Optional"><input type="email" value={profile.email} onChange={event => setProfile(current => ({ ...current, email: event.target.value }))} placeholder="owner@example.com" /></Field></div><div className={cx('registration-location', latitude !== null && longitude !== null && 'ready')}><MapPin size={15} /><span>{latitude !== null && longitude !== null ? `Location ready · ${Number(latitude).toFixed(4)}, ${Number(longitude).toFixed(4)}` : locationError || (locationAllowed ? 'Detecting salon location…' : 'Allow location so customers can find your salon nearby.')}</span><button type="button" onClick={detectLocation} disabled={locationBusy}>{locationBusy ? 'Detecting…' : locationAllowed ? 'Retry' : 'Allow location'}</button></div><PermissionSheet
+  return <div className="auth-page registration-page"><div className="registration-back"><button className="icon-btn ghost" onClick={step === 'profile' ? onBack : () => setStep('profile')} aria-label="Go back"><ChevronRight size={19} className="rotate-180" /></button><Brand /><InstallAppButton className="registration-install-button" /></div><div className="registration-card"><div className="registration-progress" aria-hidden="true"><span className="active" /><span className="active" /><span className={step === 'business' ? 'active' : ''} /></div><span className="eyebrow">SALON PARTNER · STEP {step === 'profile' ? '2' : '3'} OF 3</span><h1>{title}</h1><p className="auth-subtitle">{step === 'profile' ? 'A few details help customers find you.' : 'Tell us when you are ready for your next customer.'}</p><NotificationSetupCard compact />{error && <div className="form-error"><Info size={16} />{error}</div>}{step === 'profile' && <form onSubmit={continueProfile}><Field label="Mobile number"><div className="phone-input"><span>+91</span><input inputMode="numeric" value={mobile} readOnly aria-label="Registered mobile number" /></div></Field><Field label="Owner name"><input value={profile.ownerName} onChange={event => setProfile(current => ({ ...current, ownerName: event.target.value }))} placeholder="Your full name" autoFocus /></Field><Field label="Salon name"><input value={profile.salonName} onChange={event => setProfile(current => ({ ...current, salonName: event.target.value }))} placeholder="What is your salon called?" /></Field><Field label="Address line 1"><textarea rows="3" value={profile.addressLine1} onChange={event => setProfile(current => ({ ...current, addressLine1: event.target.value }))} placeholder="Area, street, building" /></Field><Field label="Address line 2" hint="Optional"><input value={profile.addressLine2} onChange={event => setProfile(current => ({ ...current, addressLine2: event.target.value }))} placeholder="Landmark" /></Field><div className="form-two-col"><Field label="City"><input value={profile.city} onChange={event => setProfile(current => ({ ...current, city: event.target.value }))} placeholder="City" /></Field><SelectField label="State" value={profile.state} onChange={event => setProfile(current => ({ ...current, state: event.target.value }))} options={STATE_OPTIONS} placeholder="Select state" /></div><div className="form-two-col"><Field label="Pincode" hint="Optional"><input inputMode="numeric" maxLength="6" value={profile.pincode} onChange={event => setProfile(current => ({ ...current, pincode: event.target.value.replace(/\D/g, '').slice(0, 6) }))} placeholder="Pincode" /></Field><Field label="Email" hint="Optional"><input type="email" value={profile.email} onChange={event => setProfile(current => ({ ...current, email: event.target.value }))} placeholder="owner@example.com" /></Field></div><div className={cx('registration-location', latitude !== null && longitude !== null && 'ready')}><MapPin size={15} /><span>{latitude !== null && longitude !== null ? `Location ready · ${Number(latitude).toFixed(4)}, ${Number(longitude).toFixed(4)}` : locationError || (locationAllowed ? 'Detecting salon location…' : 'Allow location so customers can find your salon nearby.')}</span><button type="button" onClick={detectLocation} disabled={locationBusy}>{locationBusy ? 'Detecting…' : locationAllowed ? 'Retry' : 'Allow location'}</button></div><PermissionSheet
     open={locationSheetOpen}
     kind="location"
     state={locationSheetState}
     onClose={() => setLocationSheetOpen(false)}
     onGranted={() => { setLocationSheetOpen(false); detectLocation(); }}
-  /><Button type="submit">Next <ChevronRight size={17} /></Button></form>}{step === 'business' && <form onSubmit={continueBusiness}><label className="field"><span className="field-label">Salon type</span><div className="type-option-grid">{['MALE', 'FEMALE', 'UNISEX'].map(type => <button type="button" key={type} className={business.genderType === type ? 'active' : ''} onClick={() => setBusiness(current => ({ ...current, genderType: type }))}>{type === 'UNISEX' ? 'Unisex' : `${type.charAt(0)}${type.slice(1).toLowerCase()}`}</button>)}</div></label><div className="form-two-col"><Field label="Opens"><input type="time" value={business.openingTime} onChange={event => setBusiness(current => ({ ...current, openingTime: event.target.value }))} /></Field><Field label="Closes"><input type="time" value={business.closingTime} onChange={event => setBusiness(current => ({ ...current, closingTime: event.target.value }))} /></Field></div><Field label="Agent code" hint="Optional · exactly 10 digits"><input inputMode="numeric" maxLength="10" value={business.agentCode} onChange={event => setBusiness(current => ({ ...current, agentCode: event.target.value.replace(/\D/g, '').slice(0, 10) }))} placeholder="Optional agent code" /></Field><Field label="Salon photos" hint="Optional · up to 4 · take one now or pick from your gallery"><div className="registration-photos">{photos.map((photo, index) => <div className="registration-photo" key={photo.preview}><img src={photo.preview} alt={`Salon photo ${index + 1}`} /><button type="button" onClick={() => removeRegistrationPhoto(index)} aria-label={`Remove salon photo ${index + 1}`}><X size={13} /></button></div>)}{photos.length < 4 && <ImageSourcePicker className="registration-photo-add" multiple title="Add salon photos" onFiles={addRegistrationPhotos}><Camera size={18} /><span>{photos.length ? 'Add more' : 'Add photo'}</span></ImageSourcePicker>}</div></Field><Button type="submit" loading={busy}>Choose a plan <ChevronRight size={17} /></Button></form>}</div></div>;
+  /><Button type="submit">Next <ChevronRight size={17} /></Button></form>}{step === 'business' && <form onSubmit={continueBusiness}><label className="field"><span className="field-label">Salon type</span><div className="type-option-grid">{['MALE', 'FEMALE', 'UNISEX'].map(type => <button type="button" key={type} className={business.genderType === type ? 'active' : ''} onClick={() => setBusiness(current => ({ ...current, genderType: type }))}>{type === 'UNISEX' ? 'Unisex' : `${type.charAt(0)}${type.slice(1).toLowerCase()}`}</button>)}</div></label><div className="form-two-col"><Field label="Opens"><input type="time" value={business.openingTime} onChange={event => setBusiness(current => ({ ...current, openingTime: event.target.value }))} /></Field><Field label="Closes"><input type="time" value={business.closingTime} onChange={event => setBusiness(current => ({ ...current, closingTime: event.target.value }))} /></Field></div><Field label="Agent code" hint="Optional · exactly 10 digits"><input inputMode="numeric" maxLength="10" value={business.agentCode} onChange={event => setBusiness(current => ({ ...current, agentCode: event.target.value.replace(/\D/g, '').slice(0, 10) }))} placeholder="Optional agent code" /></Field><Field label="Salon photos" hint="Optional · up to 4 · take one now or pick from your gallery"><div className="registration-photos">{photos.map((photo, index) => <div className="registration-photo" key={photo.preview}><img src={photo.preview} alt={`Salon photo ${index + 1}`} /><button type="button" onClick={() => removeRegistrationPhoto(index)} aria-label={`Remove salon photo ${index + 1}`}><X size={13} /></button></div>)}{photos.length < 4 && <ImageSourcePicker className="registration-photo-add" multiple title="Add salon photos" onFiles={addRegistrationPhotos}><Camera size={18} /><span>{photos.length ? 'Add more' : 'Add photo'}</span></ImageSourcePicker>}</div></Field><Button type="submit" loading={busy}>Create my salon <ChevronRight size={17} /></Button></form>}</div></div>;
 }
 function Brand({ light = false }) {
   return (
@@ -1235,6 +1281,11 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
   const [subscriptionGate, setSubscriptionGate] = useState(() =>
     !isSalon || session.isNewSalon ? 'active' : 'checking'
   );
+  // The plan record the gate last read. The booking gate needs more than
+  // "active": a free plan is a trial that the owner starts from the activation
+  // page, while a paid plan is live the moment it is bought.
+  const [bookingPlan, setBookingPlan] = useState(() => getSubscriptionState(getSalonSubscriptionProfile(session)).plan || null);
+  const [trialStarted, setTrialStarted] = useState(() => isSalon && isBookingReady(session.userId));
   const routeName = useRef(route.name);
   useEffect(() => { routeName.current = route.name; }, [route.name]);
   // Keep the latest session available to the device-token sync effect.
@@ -1273,6 +1324,7 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
         if (cancelled) return;
         const profile = salonProfileFromResponse(response);
         const state = getSubscriptionState(profile);
+        setBookingPlan(state.plan || null);
         // The subscription record (planStartDate / planEndDate / isPlanActive)
         // is checked BEFORE any stale signal: a response that still carries a
         // PLAN_EXPIRED status from a cached salon document must not force
@@ -1301,6 +1353,7 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
         // purchase made in the mobile app must survive a web login.
         const errorState = getSubscriptionState(salonProfileFromResponse({ data: error?.data }));
         const cachedState = getSubscriptionState(getSalonSubscriptionProfile(sessionRef.current));
+        setBookingPlan(errorState.plan || cachedState.plan || null);
         if (errorState.active || (!errorState.known && cachedState.active)) {
           setSubscriptionGate('active');
           return;
@@ -1576,7 +1629,24 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
     else if (explicitlyExpired) setSubscriptionGate('expired');
   }, [isSalon, onSessionUpdate]);
 
+  // Re-read the trial flag when the salon changes (another partner signs in on
+  // the same device) — the flag is per salon, never global.
+  useEffect(() => { setTrialStarted(isSalon ? isBookingReady(session.userId) : false); }, [isSalon, session.userId]);
+
   const isPlanExpired = isSalon && subscriptionGate === 'expired';
+  // Booking readiness, in the client's terms: a paid plan is live on its own, the
+  // free plan is a trial the owner starts from the activation page, and a plan
+  // record we cannot read is left to the paywall gate above.
+  const isBookingReadyForSalon = isSalon && salonBookingReady({ plan: bookingPlan, expired: isPlanExpired, ready: trialStarted });
+  const startFreeTrial = useCallback(() => {
+    if (!isSalon) return;
+    markBookingReady(session.userId);
+    setTrialStarted(true);
+    // The free plan is the trial: there is nothing to pay, so the only record is
+    // the plan already on the salon plus this start.
+    notify?.('success', 'Your free trial has started — your salon can take online bookings.');
+    navigate('queue', {}, { replace: true });
+  }, [isSalon, navigate, notify, session.userId]);
   // A partner who signs out from the app chrome is usually coming straight back
   // (renewing, switching device, fixing a login), so their sign-out lands on the
   // LOGIN page with the Salon partner role already selected instead of on the
@@ -1584,9 +1654,13 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
   const signOut = isSalon && onLogoutToLogin ? onLogoutToLogin : onLogout;
   const isCheckingSubscription = isSalon && !session.isNewSalon && subscriptionGate === 'checking';
   const isSubscriptionGateScreen = isCheckingSubscription;
-  // The three tabs an expired plan closes. Everything else — profile, shop, shop
-  // orders, notifications, account — stays usable.
+  // The three booking tabs. An expired plan closes them behind the renewal
+  // notice; a salon whose trial has not started opens the activation page here
+  // instead. Everything else — profile, shop, shop orders, notifications,
+  // account — is never gated.
   const planBlocksRoute = isPlanExpired && RESTRICTED_SALON_ROUTES.has(route.name);
+  const bookingActivationRoute = isSalon && !isPlanExpired && !isBookingReadyForSalon && RESTRICTED_SALON_ROUTES.has(route.name);
+  const bookingMutedRoutes = isSalon && (!isBookingReadyForSalon || isPlanExpired) ? RESTRICTED_SALON_ROUTES : null;
   const render = () => {
     const navForScreens = navigate;
     const props = { session, navigate: navForScreens, notify, onSessionUpdate: handleSessionUpdate };
@@ -1647,9 +1721,11 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
   // the app straight onto the queue sees a usable page under the notice.
   const content = isCheckingSubscription
     ? <SubscriptionGateLoading />
-    : planBlocksRoute
-      ? <ShopScreen session={session} navigate={navigate} notify={notify} onSessionUpdate={handleSessionUpdate} />
-      : render();
+    : bookingActivationRoute
+      ? <BookingActivationScreen onStart={startFreeTrial} onOpenShop={() => navigate('shop')} />
+      : planBlocksRoute
+        ? <ShopScreen session={session} navigate={navigate} notify={notify} onSessionUpdate={handleSessionUpdate} />
+        : render();
   const shellNavigate = navigate;
   const renewSubscription = () => navigate('subscription', { mode: 'RENEW' });
   const cancelToShop = () => navigate('shop');
@@ -1657,7 +1733,7 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
   // public site (home, salon page, About/FAQ/Terms/Privacy, Contact) drop their
   // marketing footer and review carousel here. See SurfaceProvider in Shared.jsx.
   return <SurfaceProvider value="app"><div className={cx('app-shell', isSalon && 'salon-shell', isSubscriptionGateScreen && 'subscription-gate-shell', !showBottomNav && 'utility-shell')}>
-    {!isSubscriptionGateScreen && <Sidebar session={session} nav={nav} route={route} navigate={shellNavigate} onLogout={signOut} lockedRoutes={isPlanExpired ? RESTRICTED_SALON_ROUTES : null} />}
+    {!isSubscriptionGateScreen && <Sidebar session={session} nav={nav} route={route} navigate={shellNavigate} onLogout={signOut} lockedRoutes={bookingMutedRoutes} />}
     <main className="workspace">
       {!isSubscriptionGateScreen && <MobileShellBar
         session={session}
@@ -1670,7 +1746,7 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
         {content}
       </div>
     </main>
-    {!isSubscriptionGateScreen && showBottomNav && <MobileNav nav={nav} route={route} navigate={shellNavigate} lockedRoutes={isPlanExpired ? RESTRICTED_SALON_ROUTES : null} />}
+    {!isSubscriptionGateScreen && showBottomNav && <MobileNav nav={nav} route={route} navigate={shellNavigate} lockedRoutes={bookingMutedRoutes} />}
     <div className="alert-dock">
       {toast && <div className={cx('toast', `toast-${toast.type || 'info'}`)} role="status"><span className="toast-mark">{toast.type === 'error' ? '!' : '✓'}</span><span>{toast.message}</span><button onClick={() => setToast(null)} aria-label="Dismiss"><X size={15} /></button></div>}
       {isSalon && <SubscriptionEndedModal open={planBlocksRoute} onRenew={renewSubscription} onCancel={cancelToShop} />}
@@ -1716,7 +1792,7 @@ function Sidebar({ session, nav, route, navigate, onLogout, lockedRoutes = null 
   const isSalon = session.role === 'SALON';
   const confirm = useConfirm();
   const signOut = async () => { if (await confirm(LOGOUT_CONFIRM)) onLogout?.(); };
-  return <aside className="sidebar"><Brand /><div className="sidebar-role"><span className="role-mark">{isSalon ? <Store size={15} /> : <Scissors size={15} />}</span><span><small>Signed in as</small><strong>{isSalon ? 'Salon partner' : 'Customer'}</strong></span></div><nav className="sidebar-nav"><button className={route.name === 'notifications' ? 'active' : ''} onClick={() => navigate('notifications')}><Bell size={18} /><span>Notifications</span>{route.name === 'notifications' && <i />}</button>{nav.map(item => <button key={item.name} className={cx(route.name === item.name ? 'active' : '', lockedRoutes?.has(item.name) && 'plan-locked')} onClick={() => navigate(item.name)} aria-label={lockedRoutes?.has(item.name) ? `${item.label} — renew your plan to open` : undefined}><item.icon size={18} /><span>{item.label}</span>{lockedRoutes?.has(item.name) ? <LockKeyhole size={13} className="plan-lock-mark" aria-hidden="true" /> : null}{route.name === item.name && <i />}</button>)}</nav><div className="sidebar-bottom"><InstallControl variant="sidebar" /><div className="sidebar-tip"><Sparkles size={16} /><p>{isSalon ? 'Keep your profile fresh to stand out nearby.' : 'Your next great look is closer than you think.'}</p></div><button className="sidebar-logout" onClick={signOut}><LogOut size={16} /> Sign out</button></div></aside>;
+  return <aside className="sidebar"><Brand /><div className="sidebar-role"><span className="role-mark">{isSalon ? <Store size={15} /> : <Scissors size={15} />}</span><span><small>Signed in as</small><strong>{isSalon ? 'Salon partner' : 'Customer'}</strong></span></div><nav className="sidebar-nav"><button className={route.name === 'notifications' ? 'active' : ''} onClick={() => navigate('notifications')}><Bell size={18} /><span>Notifications</span>{route.name === 'notifications' && <i />}</button>{nav.map(item => <button key={item.name} className={cx(route.name === item.name ? 'active' : '', lockedRoutes?.has(item.name) && 'plan-locked')} onClick={() => navigate(item.name)} aria-label={lockedRoutes?.has(item.name) ? `${item.label} — inactive` : undefined}><item.icon size={18} /><span>{item.label}</span>{route.name === item.name && <i />}</button>)}</nav><div className="sidebar-bottom"><InstallControl variant="sidebar" /><div className="sidebar-tip"><Sparkles size={16} /><p>{isSalon ? 'Keep your profile fresh to stand out nearby.' : 'Your next great look is closer than you think.'}</p></div><button className="sidebar-logout" onClick={signOut}><LogOut size={16} /> Sign out</button></div></aside>;
 }
 
 // The in-app top bar for phones and tablets (the sidebar takes over at 1024px).
@@ -1834,6 +1910,6 @@ function useReportNavHeight(ref) {
 function MobileNav({ nav, route, navigate, lockedRoutes = null }) {
   const navRef = useRef(null);
   useReportNavHeight(navRef);
-  return <nav className="mobile-nav" ref={navRef} style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>{nav.map(item => <button key={item.name} className={cx(route.name === item.name ? 'active' : '', lockedRoutes?.has(item.name) && 'plan-locked')} aria-current={route.name === item.name ? 'page' : undefined} onClick={() => navigate(item.name)}><item.icon size={20} /><span>{item.short || item.label}</span>{lockedRoutes?.has(item.name) ? <LockKeyhole size={11} className="plan-lock-mark" aria-hidden="true" /> : null}</button>)}</nav>; }
+  return <nav className="mobile-nav" ref={navRef} style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>{nav.map(item => <button key={item.name} className={cx(route.name === item.name ? 'active' : '', lockedRoutes?.has(item.name) && 'plan-locked')} aria-current={route.name === item.name ? 'page' : undefined} onClick={() => navigate(item.name)}><item.icon size={20} /><span>{item.short || item.label}</span></button>)}</nav>; }
 
 function PartnerInfo({ type, navigate }) { const content = type === 'about' ? SALON_ABOUT_CONTENT : type === 'faq' ? SALON_FAQ_CONTENT : SALON_TERMS_CONTENT; return <div className="screen info-screen"><div className="page-header"><div className="page-header-leading"><button className="icon-btn ghost" onClick={() => navigate(-1)} aria-label="Go back"><ChevronRight size={19} className="rotate-180" /></button><div><span className="eyebrow">{content.eyebrow}</span><h1>{content.title}</h1></div></div></div><div className="info-intro"><Sparkles size={18} /><p>{content.intro || 'Everything you need to know about partnering with My Naai.'}</p></div><div className="info-sections">{content.sections.map(section => <section key={section.title}><h2>{section.title}</h2><p>{section.text}</p></section>)}</div><div className="info-contact"><span className="info-contact-icon"><HelpCircle size={18} /></span><div><strong>Need more help?</strong><p>Call our partner team on 8380017393</p></div><button onClick={() => window.open('tel:8380017393')}><ChevronRight size={17} /></button></div></div>; }

@@ -291,8 +291,12 @@ describe('ShopScreen', () => {
 
   // Reported with a screenshot: a portrait upload inside the wider frame left
   // two bands of the card's flat black around a white product shot, which read
-  // as a broken image. The band is now a blurred copy of the photo itself.
-  it('fills the space around a photo with a blurred copy of it', async () => {
+  // as a broken image. The band became a blurred copy of the photo — and then the
+  // client asked for a Flipkart-style catalogue, where the space around a photo
+  // is simply the frame's own near-white card. The blurred layer stays in the
+  // markup (it is the fallback the phone card can still use) but the catalogue
+  // hides it, so the photo sits on the tile and nothing halos around a cut-out.
+  it('sets the photo on the catalogue tile, not on a blurred copy of itself', async () => {
     const product = {
       id: 'p1', name: 'Ghar face wash', image: 'face-wash.jpg', price: 149, mrp: 229,
       category: 'skin-face', gender: 'unisex', rating: 4.9, available: true, salonName: '',
@@ -319,8 +323,9 @@ describe('ShopScreen', () => {
     const media = shopCssRules().find(rule => /\.shop-card-media\b/.test(rule.selector));
     expect(media?.body).toMatch(/isolation:\s*isolate/);
     const layer = shopCssRules().find(rule => /\.shop-card-backdrop\b/.test(rule.selector));
-    expect(layer?.body).toMatch(/z-index:\s*-1/);
-    expect(layer?.body).toMatch(/filter:\s*blur\(/);
+    expect(layer?.body).toMatch(/display:\s*none/);
+    // …and the frame it sits on is the light product tile, not black.
+    expect(media?.body).toMatch(/background:\s*var\(--product-tile\)/);
   });
 
   // "Redesign the product card — our users are on mobile." Two per row IS the
