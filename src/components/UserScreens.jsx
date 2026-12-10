@@ -921,14 +921,17 @@ export function HomeScreen({ session, navigate, notify }) {
         <Button onClick={() => navigate('shop')}>Shop now <ChevronRight size={16} /></Button>
       </section>
       <div className="home-trust-row"><ShieldCheck size={16} /><span>Verified listings</span><i /><Clock3 size={16} /><span>Book in minutes</span><i /><Heart size={16} /><span>Made for your time</span></div>
-      {/* Website chrome, website only. The review wall and the multi-column
-          footer are how the marketing site closes a page; inside the panel the
-          Discovery tab ends at the salon list, and a second navigation block
-          under a bottom bar is noise. Both components also refuse the app
-          surface themselves (useIsAppSurface) — the rule is stated here as
-          well, where the decision is made, so a signed-in customer never
-          renders either one even if the shell around them changes. */}
-      {isGuest && <TestimonialSection />}
+      {/* Website chrome, website only. The multi-column footer is how the
+          marketing site closes a page; inside the panel the Discovery tab ends
+          at the salon list, and a second navigation block under a bottom bar is
+          noise. The footer refuses the app surface itself (useIsAppSurface) —
+          the rule is stated here as well, where the decision is made, so a
+          signed-in customer never renders it even if the shell around them
+          changes.
+          The review wall is NOT on this page any more: the client asked for the
+          reviews to leave the home page, which every visitor sees before signing
+          in. The wall itself is unchanged and still closes the salon-partner
+          page (/salon-partner), where a reader is already weighing the product. */}
       {isGuest && <SiteFooter />}
       <PermissionSheet
         open={locationSheetOpen}

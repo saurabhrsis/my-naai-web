@@ -143,12 +143,18 @@ describe('Website pages for guests', () => {
     // Hero band (greeting/search/ads) and salon band are separate sections…
     expect(container.querySelector('.home-hero-band')).not.toBeNull();
     expect(container.querySelector('.home-salons-band')).not.toBeNull();
-    // …testimonials and the footer still close the page, in that order.
+    // …the footer closes the page. The review wall is deliberately absent from
+    // the home page now (the client asked for it to be hidden there), so the
+    // footer is the last section, directly under the trust row.
     const children = Array.from(container.querySelector('.home-screen').children).map(node => node.className);
-    expect(children.indexOf('testimonial-section')).toBe(children.indexOf('site-footer') - 1);
+    expect(children.indexOf('site-footer')).toBe(children.length - 1);
+    expect(children.indexOf('testimonial-section')).toBe(-1);
   });
 
   it('shows the customer reviews on a phone instead of folding them away', async () => {
+    // The wall lives on the salon-partner page now (the home page no longer
+    // carries it), so this phone reading is checked there.
+    setPath('/salon-partner');
     // Reported from a phone, signed out: "customer reviews are not showing".
     // They were behind a collapsed button ("Read what customers & salon owners
     // say") — 44px tall and easy to read as the end of the page — so the one

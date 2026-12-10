@@ -242,14 +242,24 @@ describe('The app has no website footer or reviews', () => {
     expect(container.querySelector('.testimonial-section')).toBeNull();
   });
 
-  it('KEEPS both on the public website for logged-out visitors', async () => {
+  it('KEEPS the footer on the public website, and no reviews on the home page', async () => {
     setPath('/');
     await mount();
 
-    // Guests still get the full marketing page — this is the control case that
-    // proves the change is scoped to the signed-in shell.
+    // Guests still get the footer — this is the control case that proves the
+    // app rule is scoped to the signed-in shell. The review wall is separate:
+    // the client asked for it to leave the home page, so it is absent here even
+    // though this is the logged-out marketing page.
     expect(container.querySelector('.guest-shell')).not.toBeNull();
     expect(container.querySelector('.site-footer')).not.toBeNull();
+    expect(container.querySelector('.testimonial-section')).toBeNull();
+  });
+
+  it('keeps the review wall on the salon partner page, where it still sells', async () => {
+    setPath('/salon-partner');
+    await mount();
+
+    expect(container.querySelector('.partner-screen')).not.toBeNull();
     expect(container.querySelector('.testimonial-section')).not.toBeNull();
   });
 });
