@@ -1171,7 +1171,12 @@ export function EditSalonProfileScreen({ params, session, navigate, notify, onSe
         navigate('subscription', isOnboarding ? { isUpgrade: true, isOnboarding: true } : { isUpgrade: true }, { replace: true });
       } else {
         notify?.('success', 'Salon profile saved.');
-        navigate('account', {}, { replace: true });
+        // A brand-new partner who has just finished the onboarding editor lands
+        // on the Naai Shop, exactly like a partner whose registration created
+        // the salon (App.completeAuth passes `landing: 'shop'`). Wholesale is
+        // the business; the booking trial is the later upsell the Customer queue
+        // tab offers. A routine edit still returns to Account, where it started.
+        navigate(isOnboarding ? 'shop' : 'account', {}, { replace: true });
       }
     } catch (error) {
       notify?.('error', getErrorMessage(error, 'Could not save salon profile.'));

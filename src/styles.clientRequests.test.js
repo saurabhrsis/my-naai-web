@@ -97,6 +97,34 @@ describe('4 — air between the top section and the search bar', () => {
   });
 });
 
+describe('4b — phone: a small gap, not a band of black', () => {
+  // The client revised point 4 for phones: "decrease the space above the search
+  // bar, we just need a small gap between top header and searchbar in mobile
+  // screen". The website shell's 14px gutter (17px in the app) plus this band's
+  // own 12px made 26–29px; the screen now starts 8px higher and the band keeps
+  // 4px, which measures 10px (website) and 13px (app) at 390px.
+  const phone = media('max-width: 639px');
+
+  it('pulls the phone home screen up under the header', () => {
+    expect(phone).toContain('.home-screen { margin-top: -8px; }');
+  });
+
+  it('keeps only a token padding above the search bar on the band itself', () => {
+    expect(phone).toContain('.home-hero-band { padding-top: 4px; }');
+    // …and the band's other sides stay as they were for the card edges.
+    expect(phone).toContain('padding: 12px 0;');
+  });
+
+  it('leaves the tablet and desktop gap alone — that one was meant to open', () => {
+    // The pull-up exists once, inside the phone block: no wider breakpoint and
+    // no base rule lifts the screen.
+    expect(css.split('.home-screen { margin-top: -8px; }').length - 1).toBe(1);
+    expect(bodies('.home-topline').join(' ')).toContain('margin-bottom: 30px');
+    expect(bodies('.home-topline').join(' ')).toContain('margin-bottom: 32px');
+    expect(body('.home-hero-band')).not.toContain('padding-top: 4px');
+  });
+});
+
 describe('5 — the bottom bar gives its four tabs room (counts unchanged)', () => {
   it('separates the tabs instead of stacking them edge to edge', () => {
     const bar = body('.mobile-nav');

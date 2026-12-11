@@ -3826,6 +3826,13 @@ img.image-fallback-tile {
     background: none;
     box-shadow: none;
   }
+  /* The header and the search bar read as one block on a phone. The shell's
+     14px gutter (17px in the app), this band's own 12px and the screen's top
+     edge added up to 26–29px of empty black between the top bar and the field
+     — the client asked for a small gap. Pulling the screen up 8px and keeping
+     4px on the band leaves 10px on the website and 13px in the app. */
+  .home-screen { margin-top: -8px; }
+  .home-hero-band { padding-top: 4px; }
   /* .home-band takes --shadow-1 further down this file, and that inset hairline
      was drawing a line across the top of both phone bands — a wrapper edge on
      something that no longer has a surface. Two classes so it still wins after
