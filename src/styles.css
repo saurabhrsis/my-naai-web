@@ -2703,6 +2703,17 @@ img.image-fallback-tile {
    touching desktop, and the OTP field keeps its own !important size. */
 @media (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select { font-size: 16px; }
+  /* One exception, on the client's instruction: "when we type in Search Input
+     the content font size is not proper, make it like the placeholder — decrease
+     that font size". The 16px above is a zoom guard, but the home search field's
+     placeholder is 12.5px, so the typed text landed two sizes larger than the
+     words it replaced. The search box is a one-line pill with its own focus ring
+     and no form fields under it; it takes the placeholder's size back. The
+     guard above is `input:not(...)` ×4 — four attribute selectors, so it beats
+     any sane class chain; `!important` is the same escape hatch the OTP field
+     already uses, and the scope is the home search row only, so every other
+     input keeps its 16px. */
+  .home-search-row .search-field input { font-size: 13px !important; }
 }
 
 /* Permission cards: an optional permission must not look like a blocker, and a

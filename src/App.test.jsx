@@ -2055,12 +2055,18 @@ describe('Login permission flow', () => {
     // per-browser guide instead of nothing at all.
     await act(async () => { installButton.click(); });
     await flush();
-    const guide = container.querySelector('.modal-card');
+    // The guide renders at <body>, not inside the top bar: the bar's
+    // backdrop-filter is the containing block for fixed children, so an inline
+    // modal collapsed into a strip of its own header.
+    expect(container.querySelector('.modal-card')).toBeNull();
+    const guide = document.querySelector('.modal-card');
     expect(guide).not.toBeNull();
     expect(guide.querySelectorAll('.ios-install-steps li').length).toBeGreaterThan(0);
-    await act(async () => { buttonByText('Got it').click(); });
+    const gotIt = Array.from(document.querySelectorAll('button')).find(node => node.textContent.trim() === 'Got it');
+    expect(gotIt).toBeTruthy();
+    await act(async () => { gotIt.click(); });
     await flush();
-    expect(container.querySelector('.modal-card')).toBeNull();
+    expect(document.querySelector('.modal-card')).toBeNull();
   });
 
   it('keeps the location action available until the user grants it', async () => {

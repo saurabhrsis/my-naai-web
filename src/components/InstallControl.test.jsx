@@ -41,8 +41,15 @@ describe('InstallControl always answers the tap', () => {
     expect(button.textContent).toContain('Install My Naai');
 
     await click(button);
-    expect(container.querySelector('.modal-card')).not.toBeNull();
-    expect(container.querySelector('.modal-card').textContent).toMatch(/install my naai/i);
+    // The guide is PORTALLED to <body>: the install pill lives in the top bar,
+    // whose `backdrop-filter` makes it the containing block for fixed children —
+    // inside the bar the guide collapsed to a 56px strip ("Got it" at the top of
+    // the page, scroll locked). It must not be anywhere inside the mount.
+    expect(container.querySelector('.modal-card')).toBeNull();
+    const guide = document.querySelector('.modal-card');
+    expect(guide).not.toBeNull();
+    expect(guide.closest('.modal-backdrop').parentElement).toBe(document.body);
+    expect(guide.textContent).toMatch(/install my naai/i);
   });
 
   it('opens the browser dialog and never hangs on the button', async () => {
@@ -62,7 +69,7 @@ describe('InstallControl always answers the tap', () => {
     const { container } = await render(<InstallControl variant="sidebar" />);
 
     await click(container.querySelector('.install-side-button'));
-    expect(container.querySelector('.modal-card')).toBeNull();
+    expect(document.querySelector('.modal-card')).toBeNull();
     // …but the control is still there for a second attempt.
     expect(container.querySelector('.install-side-button')).not.toBeNull();
   });
@@ -74,7 +81,7 @@ describe('InstallControl always answers the tap', () => {
     await click(container.querySelector('.install-side-button'));
     await click(container.querySelector('.install-side-button'));
 
-    const modal = container.querySelector('.modal-card');
+    const modal = document.querySelector('.modal-card');
     expect(modal).not.toBeNull();
     expect(modal.querySelectorAll('.ios-install-steps li').length).toBeGreaterThan(0);
   });
@@ -96,7 +103,7 @@ describe('InstallControl always answers the tap', () => {
       expect(button.textContent).toContain('Opening');
 
       await act(async () => { await vi.advanceTimersByTimeAsync(1400); });
-      const note = container.querySelector('.install-fallback-note');
+      const note = document.querySelector('.install-fallback-note');
       expect(note).not.toBeNull();
       expect(note.textContent).toMatch(/did not open the install dialog/i);
       act(() => root.unmount());
@@ -116,6 +123,6 @@ describe('InstallControl always answers the tap', () => {
     const row = menu.container.querySelector('.mobile-shell-menu-install');
     expect(row.textContent).toContain('Install My Naai');
     await click(row);
-    expect(menu.container.querySelector('.modal-card')).not.toBeNull();
+    expect(document.querySelector('.modal-card')).not.toBeNull();
   });
 });
