@@ -192,8 +192,11 @@ describe('Install affordances render without a ReferenceError', () => {
     await act(async () => { install.click(); });
     await flush();
 
-    // …and the tap produces the step-by-step guide instead of silence.
-    const guide = container.querySelector('.modal-card');
+    // …and the tap produces the step-by-step guide instead of silence. It is
+    // portalled to <body> (the bar's backdrop-filter would otherwise clip a
+    // fixed overlay to the bar itself), so it is not inside the mount.
+    expect(container.querySelector('.modal-card')).toBeNull();
+    const guide = document.querySelector('.modal-card');
     expect(guide).not.toBeNull();
     expect(guide.textContent).toMatch(/install my naai/i);
     expect(guide.querySelectorAll('.ios-install-steps li').length).toBeGreaterThan(0);

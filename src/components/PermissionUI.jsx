@@ -12,6 +12,7 @@
 //     recoverable; if the API ever insists on a deviceToken the sheet says so
 //     plainly and retries the action for the user.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Bell,
   BellRing,
@@ -1033,9 +1034,26 @@ export function NotificationSetupCard({ compact = false, onEnabled }) {
 }
 
 // ── Install guides ───────────────────────────────────────────────────────────
+// The guide has to render at the BODY, not where the button lives.
+//
+// Reported: "when we click on install button it is showing 'Got it' on top and
+// getting stuck." The install pill sits in the top bar, and `.site-navbar` /
+// `.mobile-shell-bar` carry `backdrop-filter` — which makes the bar the
+// containing block for `position: fixed` descendants. The guide's full-screen
+// backdrop was therefore clipped to the bar itself: a 56px strip with the
+// "Got it" button poking out of the top of the page, over a body whose scroll
+// had been locked. Portalled, the same modal covers the window like every other
+// one, and closing it releases the page.
+function InstallGuideModal(props) {
+  const [host, setHost] = useState(null);
+  useEffect(() => { setHost(document.body); }, []);
+  if (!host) return null;
+  return createPortal(<Modal {...props} />, host);
+}
+
 export function IosInstallHelp({ open, onClose, note = '' }) {
   return (
-    <Modal open={open} onClose={onClose} title="Install My Naai on iPhone" footer={<Button onClick={onClose}>Got it</Button>}>
+    <InstallGuideModal open={open} onClose={onClose} title="Install My Naai on iPhone" footer={<Button onClick={onClose}>Got it</Button>}>
       {note && <p className="install-fallback-note">{note}</p>}
       <p className="modal-lede">iPhone only allows web notifications after My Naai is added to your Home Screen. It takes a few seconds:</p>
       <ol className="ios-install-steps">
@@ -1045,7 +1063,7 @@ export function IosInstallHelp({ open, onClose, note = '' }) {
         <li>Tap <strong>Allow alerts</strong> and choose <strong>Allow</strong> when asked.</li>
       </ol>
       <p className="permission-help-note">Once installed, notifications and the buzzer work in the background just like the mobile app — on Safari and Chrome on iOS when opened from the Home Screen.</p>
-    </Modal>
+    </InstallGuideModal>
   );
 }
 
@@ -1092,12 +1110,12 @@ export function InstallStepsHelp({ open, onClose, note = '' }) {
   const browser = detectBrowser();
   const steps = INSTALL_STEPS[browser] || INSTALL_STEPS.other;
   return (
-    <Modal open={open} onClose={onClose} title="Install My Naai" footer={<Button onClick={onClose}>Got it</Button>}>
+    <InstallGuideModal open={open} onClose={onClose} title="Install My Naai" footer={<Button onClick={onClose}>Got it</Button>}>
       {note && <p className="install-fallback-note">{note}</p>}
       <p className="modal-lede">A few taps in {browserLabel(browser)}:</p>
       <ol className="ios-install-steps install-steps">{steps.map((step, index) => <li key={`${browser}-${index + 1}`}>{step}</li>)}</ol>
       <p className="permission-help-note">Once installed: full-screen app, one-tap launch, and booking alerts with the buzzer even when the browser is closed.</p>
-    </Modal>
+    </InstallGuideModal>
   );
 }
 
