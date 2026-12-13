@@ -35,22 +35,33 @@ const coarse = (() => {
   return '';
 })();
 
-describe('the home search input on a phone', () => {
-  it('types at the placeholder’s size, not the 16px zoom guard’s', () => {
-    const field = rule('.home-search-row .search-field input');
-    expect(field).toContain('font-size: 13px !important');
+describe('search inputs on a phone', () => {
+  it('types the value at the placeholder’s size, not the 16px zoom guard’s', () => {
+    expect(coarse).toContain('.search-field input { font-size: 12.5px !important; }');
     // The guard itself stays: every other input keeps 16px so iOS does not zoom.
     expect(coarse).toContain('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select { font-size: 16px; }');
   });
 
-  it('keeps the placeholder and the typed text within half a pixel of each other', () => {
-    // 13px typed vs 12.5px placeholder on a phone; 13/13 on desktop.
-    expect(rule('.search-field input')).toContain('font-size: 13px');
+  it('leaves the placeholder exactly where it was', () => {
+    // Only the typed value shrank: the placeholder keeps 12.5px (12px on the
+    // narrowest phones) and is never re-sized by the value's rule.
     expect(css).toContain('.search-field input::placeholder { overflow: hidden; font-size: 12.5px;');
-    expect(rule('.search-field input') + rule('.search-field input::placeholder')).not.toContain('font-size: 16px');
+    expect(css).toContain('.search-field input::placeholder { font-size: 12px; }');
+    const placeholder = rule('.search-field input::placeholder');
+    expect(placeholder).not.toContain('16px');
+    expect(placeholder).not.toContain('important');
   });
 
-  it('does not loosen the guard anywhere else — the exemption is the search row only', () => {
+  it('covers every search box, not just the home one', () => {
+    // Shop (`.shop-search`), Products (`.product-search`) and Select services
+    // (`.service-search`) are all `.search-field`, so the same rule reaches the
+    // boxes where the guard had never been overridden at all.
+    expect(coarse).not.toContain('.home-search-row .search-field input');
+    expect(css).toContain('.shop-search input { height: 42px; font-size: 12.5px; }');
+    expect(rule('.search-field input')).toContain('font-size: 13px');
+  });
+
+  it('does not loosen the guard anywhere else — the exemption is search only', () => {
     // No document-wide small input size: `.field input`, the editor and the OTP
     // field are untouched by this change.
     expect(css).not.toMatch(/(^|\})\s*input\s*\{[^}]*font-size:\s*1[0-5]px/);
