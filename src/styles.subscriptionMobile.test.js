@@ -63,7 +63,7 @@ describe('the renewal screen on a phone', () => {
     expect(bar).toContain('position: sticky');
     expect(bar).toContain('bottom: max(10px, var(--safe-bottom))');
     // A surface of its own, so copy scrolling underneath cannot read through it.
-    expect(bar).toContain('background: rgba(12, 12, 12, .92)');
+    expect(bar).toContain('background: rgba(10, 10, 10, .92)');
     expect(bar).toContain('backdrop-filter: blur(16px)');
     expect(phone).toMatch(/\.subscription-cta \.subscription-continue \{[^}]*min-height: 50px/);
     // …and the screen leaves room for it, so the Sign out footer is not covered.
