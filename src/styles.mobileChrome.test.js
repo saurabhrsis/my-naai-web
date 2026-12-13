@@ -77,7 +77,10 @@ describe('a long salon name can never hide the card buttons', () => {
     // One shared rule — colour, radius and type — and a phone-only width.
     const cta = /\.card-book-button \{([^}]*)\}/.exec(css)[1];
     expect(cta).toContain('min-height: 34px');
-    expect(cta).toContain('linear-gradient(180deg, var(--gold-soft), var(--gold))');
+    // Flat gold fill, black words — no gradient.
+    expect(cta).toContain('background: var(--gold)');
+    expect(cta).not.toContain('gradient');
+    expect(cta).toContain('color: var(--black)');
     expect(cta).toContain('border-radius: 999px');
     expect(cta).toContain('font-size: 11.5px');
     // No breakpoint may repaint it differently: the old ≤520px override turned

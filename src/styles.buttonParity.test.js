@@ -76,10 +76,13 @@ describe('one button, two widths', () => {
     const base = exact(shared, '.card-book-button');
     expect(base).toBeTruthy();
     const body = base.body;
-    // The filled gold pill, the dark label, the 11.5px type a phone used to have
-    // and a laptop used to print at 10px.
-    expect(body).toContain('linear-gradient(180deg, var(--gold-soft), var(--gold))');
-    expect(body).toContain('color: #16110a');
+    // The filled gold pill, the black label, the 11.5px type a phone used to
+    // have and a laptop used to print at 10px. The fill is FLAT — the gradient
+    // was removed on the client's instruction, so the same colour is printed
+    // whether or not the button is hovered.
+    expect(body).toContain('background: var(--gold)');
+    expect(body).not.toContain('gradient');
+    expect(body).toContain('color: var(--black)');
     expect(body).toContain('border-radius: 999px');
     expect(body).toContain('font-size: 11.5px');
     expect(body).toContain('min-height: 34px');
@@ -105,8 +108,9 @@ describe('one button, two widths', () => {
     const base = exact(shared, '.shop-add-button');
     expect(base).toBeTruthy();
     const body = base.body;
-    expect(body).toContain('linear-gradient(180deg, var(--gold-soft), var(--gold))');
-    expect(body).toContain('color: #14100a');
+    expect(body).toContain('background: var(--gold)');
+    expect(body).not.toContain('gradient');
+    expect(body).toContain('color: var(--black)');
     expect(body).toContain('font-size: 12px');
     expect(body).toContain('min-height: 34px');
     // The gold-wash outline it used to be on a laptop is gone.

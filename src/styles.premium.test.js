@@ -66,12 +66,17 @@ describe('the premium layer', () => {
     expect(css).toMatch(/\.bookmark-button,\s*\.stock-label\s*\{\s*z-index: 1/);
   });
 
-  it('keeps actions outlined, gold-lit only when they are the primary one', () => {
-    // The outline treatment itself still belongs to the theme…
-    expect(body('.btn-primary')).toContain('background: transparent');
+  it('keeps the secondary actions outlined and the primary one flat', () => {
+    // The primary action is a FLAT gold fill with black words (client: remove
+    // the gradient); everything that is not primary keeps the outline, so a
+    // screen still has exactly one filled control.
+    const primary = body('.btn-primary');
+    expect(primary).toContain('background: var(--gold)');
+    expect(primary).toContain('color: var(--black)');
+    expect(css).toMatch(/\.btn-secondary\s*\{[^}]*background: transparent/);
     expect(body('.btn')).toContain('border-radius: 999px');
-    // …and the premium layer only adds light to it.
-    expect(css).toMatch(/\.btn-primary:hover:not\(:disabled\)\s*\{[^}]*var\(--glow-gold\)/);
+    // …and the premium layer adds no gloss to the filled gold.
+    expect(css).toMatch(/\.btn-primary,\s*\n\.btn-primary:hover:not\(:disabled\)\s*\{\s*box-shadow: none; \}/);
     // A pressed control settles instead of bouncing.
     expect(css).toMatch(/\.btn:active:not\(:disabled\),\s*\.icon-btn:active\s*\{\s*transform: scale\(\.985\)/);
   });
@@ -80,8 +85,8 @@ describe('the premium layer', () => {
     // The override adds deeper glass than the bar's first rule.
     expect(css).toMatch(/\.site-navbar\s*\{[^}]*backdrop-filter: blur\(18px\) saturate\(1\.25\)/);
     expect(css).toMatch(/\.mobile-nav\s*\{[^}]*backdrop-filter: blur\(22px\)/);
-    // The app's top bar is a pane: black gradient plus a 1px light edge.
-    expect(css).toMatch(/\.mobile-shell-bar\s*\{[^}]*linear-gradient\(180deg, #070707/);
+    // The app's top bar is a pane: page black plus a 1px light edge.
+    expect(css).toMatch(/\.mobile-shell-bar\s*\{\s*background: var\(--black\);/);
   });
 
   it('animates a screen in with opacity only, and can be switched off', () => {

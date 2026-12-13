@@ -36,7 +36,7 @@ describe('the theme', () => {
     // (#F2B96B, pinned by brandIcons.test.js) — a CSS token may never be a
     // reason to touch the supplied file.
     expect(token('--gold')).toBe('#f1b96c');
-    expect(token('--gold-wash')).toBe('rgba(241, 185, 108, .12)');
+    expect(token('--gold-wash')).toBe('rgba(241, 185, 108, 0.12)');
   });
 
   it('carries no second gold and no stray greys on a surface', () => {
@@ -76,14 +76,26 @@ describe('the theme', () => {
     expect(css).toMatch(/small,[\s\S]{0,200}font-weight: var\(--weight-subheading\)/);
   });
 
-  it('draws buttons as borders, not as blocks of colour', () => {
+  it('fills the primary action with flat gold and black words', () => {
+    // Client, on matching the app: "Primary buttons … flat fill #F1B96C with
+    // text #000000. Remove the gradient."
     const primary = ruleBody('.btn-primary');
     expect(primary).toContain('border-color: var(--gold)');
-    expect(primary).toContain('background: transparent');
-    expect(primary).toContain('color: var(--gold)');
+    expect(primary).toContain('background: var(--gold)');
+    expect(primary).toContain('color: var(--black)');
+    // …and no gradient anywhere on it.
+    expect(primary).not.toContain('gradient');
 
+    // Everything that is not the primary action keeps the outline, so the screen
+    // still has exactly one filled control.
     const secondary = ruleBody('.btn-secondary');
     expect(secondary).toContain('background: transparent');
+
+    // A disabled (closed) action is the outline, not a filled block.
+    const disabled = ruleBody('.btn:disabled');
+    expect(disabled).toContain('background: transparent');
+    expect(disabled).toContain('border-color: var(--gold)');
+    expect(disabled).toContain('color: var(--gold)');
 
     // The state buttons keep their meaning, moved from the fill into the outline.
     expect(ruleBody('.btn-success')).toContain('border-color: var(--green)');

@@ -38,10 +38,11 @@ describe('the shop tab on the My Naai palette', () => {
   });
 
   it('puts the interactive accents in gold', () => {
-    // ADD is the filled gold gradient with a dark label at every width now — the
-    // laptop used to draw it as an outline while the phone filled it.
-    expect(rule('.shop-add-button')).toContain('linear-gradient(180deg, var(--gold-soft), var(--gold))');
-    expect(rule('.shop-add-button')).toContain('color: #14100a');
+    // ADD is a FLAT gold fill with a black label at every width — the laptop
+    // used to draw it as an outline while the phone filled it.
+    expect(rule('.shop-add-button')).toContain('background: var(--gold)');
+    expect(rule('.shop-add-button')).toContain('color: var(--black)');
+    expect(rule('.shop-add-button')).not.toContain('gradient');
     expect(rule('.shop-add-button')).not.toContain('var(--shop-green)');
     expect(rule('.shop-stepper')).not.toContain('var(--shop-green)');
     expect(rule('.shop-header-count')).toContain('background: var(--gold)');
@@ -53,8 +54,8 @@ describe('the shop tab on the My Naai palette', () => {
   it('keeps green where it is a status, not an accent', () => {
     // In stock, free delivery and order success still read green.
     expect(css).toContain('.shop-detail-tag.in-stock');
-    expect(css).toMatch(/\.shop-bill-free \{ color: var\(--shop-green-soft\)/);
-    expect(css).toMatch(/\.shop-success-icon \{ color: var\(--shop-green-soft\)/);
+    expect(css).toMatch(/\.shop-bill-free \{ color: var\(--green\)/);
+    expect(css).toMatch(/\.shop-success-icon \{ color: var\(--green\)/);
   });
 
   it('gives the facet strip the same 44px rhythm as the search field', () => {

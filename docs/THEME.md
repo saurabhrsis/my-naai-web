@@ -1,4 +1,4 @@
-# The theme: black, one gold, Poppins, outlined buttons
+# The theme: black, one gold, Poppins, one flat gold primary
 
 The client's reference is a true-black app with a single accent. This document is
 what that means in `src/styles.css` — the tokens, the type scale, the button
@@ -10,18 +10,27 @@ three golds and four weights.
 
 ## 1. Colour
 
+These twelve values are the client's list, and they are the same twelve in the
+mobile app — "use exactly the same colours as the mobile app… do not add any
+other colour to the website or the app".
+
 | Token | Value | Used for |
 | --- | --- | --- |
 | `--black` | `#000000` | the page. Not "very dark grey" — black |
-| `--panel` | `#0c0c0c` | inputs, list wells, image placeholders (a step up from the page) |
-| `--card` | `#121212` | cards and sheets |
-| `--card-raised` | `#1a1a1a` | a card inside a card, a hovered row |
-| `--line` | `rgba(255,255,255,.10)` | a border that separates, not one that decorates |
-| `--gold` | **`#f1b96c`** | the one accent: primary outlines, active tab, eyebrow, prices |
+| `--panel` / `--card` | `#000000` | panels, cards, fields: the page black, separated by the hairline and the sheen |
+| `--card-raised` | `#0a0a0a` | a card inside a card, a hovered row |
+| `--line` | `rgba(255, 255, 255, 0.10)` | a border that separates, not one that decorates |
+| `--gold` | **`#f1b96c`** | the one accent: the primary button, active tab, eyebrow, prices |
 | `--gold-soft` | `#f8cd94` | hover of a gold thing |
-| `--gold-wash` | `rgba(241,185,108,.12)` | the fill a gold outline gets on hover |
-| `--white` | `#ffffff` | type |
+| `--gold-wash` | `rgba(241, 185, 108, 0.12)` | chips and highlights |
 | `--muted` / `--muted-light` | `#9aa1a3` / `#c6cbcc` | secondary type |
+| `--white` | `#ffffff` | type |
+| `--red` / `--green` | `#f27b74` / `#6ed19e` | errors / success ("Open now") |
+| `--product-tile` | `#f4f4f4` | the light frame behind a product photo |
+
+Alpha values are those colours thinned, never new colours: a 30% gold hairline
+(`--line-strong`) and the white sheen are the same two hues. `--yellow` and the
+shop's emerald are gone; a warning is gold, a status is green.
 
 Three rules:
 
@@ -38,7 +47,7 @@ Three rules:
 splash agree with the page.
 
 The second half of the client's reference — the profile screen, which is where
-the outline-button language and the "no subtitle" rule are clearest:
+the button language and the "no subtitle" rule are clearest:
 
 ![theme reference, profile](theme-reference-profile.jpeg)
 
@@ -67,21 +76,25 @@ serif.
 
 ## 3. Buttons
 
-Every button is a **border on black**, never a block of colour:
+One filled control per screen: the **primary** action is a flat gold block with
+black words, exactly as in the app.
 
-| Class | Outline | Label |
-| --- | --- | --- |
-| `.btn-primary` | gold | gold |
-| `.btn-secondary` | white 24% | white |
-| `.btn-success` / `.btn-danger` / `.btn-warning` | green / red / yellow | same colour |
+| Class | Fill | Border | Label |
+| --- | --- | --- | --- |
+| `.btn-primary` | `var(--gold)` (flat) | gold | `var(--black)` |
+| `.btn-secondary` | transparent | white 24% | white |
+| `.btn-success` / `.btn-danger` | transparent | green / red | same colour |
+| `.btn:disabled`, a closed salon's CTA | transparent | gold | gold |
 
-All are `border-radius: 999px`, one border's width of separation from the page,
-and a tinted wash on hover instead of a fill. `.icon-btn` follows the same rule:
-a gold outline, transparent inside (`.icon-btn.ghost` is the white one).
+No gradient and no gloss on the gold: "flat fill #F1B96C with text #000000,
+remove the gradient" is the client's instruction, and the salon card's Book now,
+the shop's ADD and every `.btn-primary` follow it. Hover moves the fill to
+`--gold-soft`; it never re-introduces a gradient.
 
-Why: a filled accent button changes the contrast of the surface behind it, and
-in a black theme that reads as a hole in the page. An outline keeps the screen
-quiet and still marks the one thing to press.
+Everything that is not the primary action keeps the outline — including a
+disabled or closed action, which must read as "not now" rather than as a filled
+slab. A shared screenshot of the app is the reason: the app's screens each have
+exactly one gold block on them.
 
 ## 4. No page subtitles
 
@@ -114,7 +127,7 @@ under an `h1`. The two exceptions, both deliberate:
   <PageHeader title="Booking requests" action={<button className="refresh-text-button">Refresh</button>} />
   <section className="card">…</section>
   <div className="screen-actions">
-    <Button>Primary — gold outline</Button>
+    <Button>Primary — flat gold</Button>
     <Button variant="secondary">Secondary — white outline</Button>
   </div>
 </div>
@@ -152,8 +165,9 @@ Rules of thumb for anything new on a phone:
   so a laptop never sees them.
 * The tab wording is the app's wording: **Home** (not "Discover") and
   **Profile** (not "Account").
-* Everything is outlined: gold for the primary action (Book Now, Edit Profile,
-  Logout, View All), `var(--line)` for the rest.
+* One filled control per screen: the primary action (Book Now, Edit Profile) is
+  the flat gold block with black words; Logout, View All and everything else are
+  outlined, `var(--line)` for the rest.
 * `styles.phoneApp.test.js` pins the block and `HomePhoneLayout.test.jsx` pins
   the ordering, the four-card cap and the tiles' actions — run both after
   touching the phone home.
@@ -179,23 +193,22 @@ Three ideas, in order of how much they matter:
 2. **Quiet depth.** Shadows are black and low-contrast; nothing floats in a grey
    halo. Hover lifts a card 2px on a real pointer only (`@media (hover: hover)`),
    so a phone never leaves a card stuck in its hover state.
-3. **Gold as jewellery.** Gold lights the primary outline, the bell, the active
-   tab and the rating — never a large background.
+3. **Gold as jewellery.** Gold is the primary button's flat fill, the bell, the
+   active tab and the rating — never a large background.
 
 Two practical rules:
 
-* **Surfaces are neutral black.** Every dark surface was re-cut to a neutral
-  grey (`#121212`, `#1a1a1a`, `#101514` → `#141414` …). A green- or blue-cast
-  grey next to `#f1b96c` reads as cheap in the same way a second gold does —
-  add a new surface with `var(--card)` / `var(--panel)`, never a hand-picked
-  green-grey.
+* **Surfaces are the page black.** A card, a panel and a field are all
+  `var(--black)`; what separates them is `--line` and `--sheen`, never a lighter
+  fill. A hand-picked grey next to `#f1b96c` reads as cheap in the same way a
+  second gold does.
 * **Motion is opt-out.** A screen fades in with `opacity` only (a transform
   would trap `position: fixed` sheets inside it), and
   `@media (prefers-reduced-motion: reduce)` switches every animation and
   transition off.
 
 `src/styles.premium.test.js` pins all of it: the tokens, the bloom, the sheen,
-the scrim order, the outlined primary button, the glass bars, the opacity-only
+the scrim order, the flat gold primary, the glass bars, the opacity-only
 fade, the reduced-motion block — and that the palette and the two type weights
 are still the theme's.
 

@@ -103,12 +103,13 @@ describe('phone home = the app screen', () => {
   it('outlines the closed salon button the way Logout is outlined', () => {
     // One state rule for both widths, so a phone and a laptop print it alike.
     const closed = /\.card-book-button\.disabled \{([^}]*)\}/.exec(css)[1];
-    expect(closed).toContain('border-color: rgba(241, 185, 108, .55)');
+    expect(closed).toContain('border-color: var(--gold)');
     expect(closed).toContain('color: var(--gold)');
     expect(closed).toContain('background: transparent');
-    // The open salon keeps the filled gold, so the two states still differ.
+    // The open salon keeps the flat filled gold, so the two states still differ.
     const open = /\.card-book-button \{([^}]*)\}/.exec(css)[1];
-    expect(open).toContain('linear-gradient(180deg, var(--gold-soft), var(--gold))');
+    expect(open).toContain('background: var(--gold)');
+    expect(open).toContain('color: var(--black)');
     // The Logout pill it is matched to — also one treatment at every width now.
     expect(css).toMatch(/\.customer-logout \{[^}]*border: 1px solid var\(--gold\)[^}]*color: var\(--gold\)[^}]*background: transparent/);
     expect(css).toMatch(/\.customer-logout \{[^}]*font-size: 13px/);
@@ -129,7 +130,7 @@ describe('phone home = the app screen', () => {
     expect(block).toMatch(/\.salon-card\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*104px minmax\(0, 1fr\)/);
     // Same button as on a laptop: the shared rule carries the gold border, the
     // filled gradient and the 999px radius; the phone only makes it full width.
-    expect(css).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid rgba\(241, 185, 108, \.6\)[^}]*border-radius:\s*999px/);
+    expect(css).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid var\(--gold\)[^}]*border-radius:\s*999px/);
     expect(block).toMatch(/\.card-book-button \{ width: 100%/);
     // Open/closed and distance are still on the phone card — as the compact
     // metadata row, not as chips laid over the photo.
