@@ -112,7 +112,7 @@ describe('phone home = the app screen', () => {
     expect(open).toContain('color: var(--black)');
     // The Logout pill it is matched to — also one treatment at every width now.
     expect(css).toMatch(/\.customer-logout \{[^}]*border: 1px solid var\(--gold\)[^}]*color: var\(--gold\)[^}]*background: transparent/);
-    expect(css).toMatch(/\.customer-logout \{[^}]*font-size: 13px/);
+    expect(css).toMatch(/\.customer-logout \{[^}]*font-size: 14px/);
   });
 
   it('shows the whole list — nothing is held back behind a View All', () => {
@@ -143,7 +143,9 @@ describe('phone home = the app screen', () => {
     const icon = /\.mobile-nav button > svg:first-child \{([^}]*)\}/.exec(css)[1];
     expect(icon).not.toContain('border-radius');
     expect(icon).not.toContain('background');
-    expect(css).toMatch(/\.mobile-nav button\.active\s*\{[^}]*color:\s*var\(--gold\)[^}]*font-weight:\s*600/);
+    // The active tab is told apart by the gold, at the same Regular weight the
+    // app keeps for both tab states.
+    expect(css).toMatch(/\.mobile-nav button\.active\s*\{[^}]*color:\s*var\(--gold\)[^}]*font-weight:\s*var\(--weight-body\)/);
   });
 
   it('draws the brand tagline only on the phone lockup', () => {

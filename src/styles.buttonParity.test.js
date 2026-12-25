@@ -55,7 +55,8 @@ describe('one button, two widths', () => {
   it('gives the shared .btn one size at every width', () => {
     const btn = exact(shared, '.btn');
     expect(btn).toBeTruthy();
-    expect(btn.body).toContain('font-size: 13px');
+    // The app's button label is 14 SemiBold (its 13px rows snap to 14).
+    expect(btn.body).toContain('font-size: 14px');
     // Regular is body copy; a button's label is one of the few SemiBold things.
     expect(btn.body).toContain('font-weight: var(--weight-heading)');
 
@@ -77,15 +78,15 @@ describe('one button, two widths', () => {
     const base = exact(shared, '.card-book-button');
     expect(base).toBeTruthy();
     const body = base.body;
-    // The filled gold pill, the black label, the 11.5px type a phone used to
-    // have and a laptop used to print at 10px. The fill is FLAT — the gradient
+    // The filled gold pill, the black label, the app's 12 Medium type. The fill is FLAT — the gradient
     // was removed on the client's instruction, so the same colour is printed
     // whether or not the button is hovered.
     expect(body).toContain('background: var(--gold)');
     expect(body).not.toContain('gradient');
     expect(body).toContain('color: var(--black)');
     expect(body).toContain('border-radius: 999px');
-    expect(body).toContain('font-size: 11.5px');
+    expect(body).toContain('font-size: 12px');
+    expect(body).toContain('font-weight: var(--weight-medium)');
     expect(body).toContain('min-height: 34px');
 
     // A breakpoint may widen it; it may not recolour or re-type it.
@@ -112,7 +113,8 @@ describe('one button, two widths', () => {
     expect(body).toContain('background: var(--gold)');
     expect(body).not.toContain('gradient');
     expect(body).toContain('color: var(--black)');
-    expect(body).toContain('font-size: 12px');
+    // The app's ADD is a 14 SemiBold label on the gold block.
+    expect(body).toContain('font-size: 14px');
     expect(body).toContain('min-height: 34px');
     // The gold-wash outline it used to be on a laptop is gone.
     expect(body).not.toContain('var(--gold-wash)');
@@ -130,7 +132,7 @@ describe('one button, two widths', () => {
     expect(body).toContain('color: var(--gold)');
     expect(body).toContain('background: transparent');
     expect(body).toContain('border-radius: 999px');
-    expect(body).toContain('font-size: 13px');
+    expect(body).toContain('font-size: 14px');
 
     // It used to be a red #f27b74 block on a laptop and a gold pill on a phone.
     rules.filter(rule => rule.context && /customer-logout/.test(rule.selector))

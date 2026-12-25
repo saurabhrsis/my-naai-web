@@ -49,23 +49,29 @@ describe('the theme', () => {
     expect(greys.length).toBeGreaterThan(0);
   });
 
-  it('sets type in Poppins, self-hosted, at the two weights the theme uses', () => {
+  it('sets type in Poppins, self-hosted, at the three weights the app ships', () => {
     expect(token('--font-sans').startsWith("'Poppins'")).toBe(true);
+    // The mobile app registers Poppins Regular, Medium and SemiBold; the web
+    // ships the same three files so a card title is the same weight in both.
     expect(main).toContain("import '@fontsource/poppins/400.css'");
+    expect(main).toContain("import '@fontsource/poppins/500.css'");
     expect(main).toContain("import '@fontsource/poppins/600.css'");
     // …and nothing else: a weight that is not shipped would be synthesised by
-    // the browser, which is how a type scale quietly becomes four weights.
-    expect(main).not.toMatch(/@fontsource\/poppins\/(300|500|700|800|900)/);
+    // the browser, which is how a type scale quietly becomes five weights.
+    expect(main).not.toMatch(/@fontsource\/poppins\/(300|700|800|900)/);
 
     expect(token('--weight-heading')).toBe('600');
+    expect(token('--weight-medium')).toBe('500');
     expect(token('--weight-subheading')).toBe('400');
-    // Regular is body copy; 600 is spent on headings, titles, prices, badges,
-    // button labels and the tab you are on — not on everything.
+    // Regular is body copy, Medium is a name/label/input (the app's rule) and
+    // SemiBold is headings, prices, badges and button labels.
     expect(token('--weight-body')).toBe('400');
 
-    // No rule may ask for a weight that is not loaded.
-    const weights = new Set((css.match(/font-weight:\s*(\d+)/g) || []).map((line) => line.replace(/\D/g, '')));
-    expect([...weights].sort()).toEqual(['400', '600']);
+    // No rule may ask for a weight that is not loaded — and Medium must
+    // actually be in use, through its token.
+    const literals = new Set((css.match(/font-weight:\s*(\d+)/g) || []).map((line) => line.replace(/\D/g, '')));
+    for (const weight of literals) expect(['400', '500', '600']).toContain(weight);
+    expect(css).toContain('var(--weight-medium)');
   });
 
   it('gives body copy the body weight and secondary copy the subheading weight', () => {

@@ -12,6 +12,7 @@ import { loadRuntimeConfig, reportAlertConfigOnStartup } from './lib/runtimeConf
 // three unicode subsets behind `unicode-range`, so a phone downloads the Latin
 // file and nothing else, and a Devanagari name still renders in Poppins.
 import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/500.css';
 import '@fontsource/poppins/600.css';
 import './styles.css';
 

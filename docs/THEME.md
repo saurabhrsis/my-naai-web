@@ -25,7 +25,7 @@ other colour to the website or the app".
 | `--gold-wash` | `rgba(241, 185, 108, 0.12)` | chips and highlights |
 | `--muted` / `--muted-light` | `#9aa1a3` / `#c6cbcc` | secondary type |
 | `--white` | `#ffffff` | type |
-| `--red` / `--green` | `#f27b74` / `#6ed19e` | errors / success ("Open now") |
+| `--red` / `--green` | `#f27b74` / `#6ed19e` | a form error and a success dot ("Open now") — **never a surface**; an informational row is a gold wash (`--gold-wash`) under a gold hairline |
 | `--product-tile` | `#f4f4f4` | the light frame behind a product photo |
 
 Alpha values are those colours thinned, never new colours: a 30% gold hairline
@@ -55,31 +55,45 @@ the button language and the "no subtitle" rule are clearest:
 
 Poppins, **self-hosted** through `@fontsource/poppins` (imported in
 `src/main.jsx`), never a font CDN: this is an installed PWA and it must render
-its own type offline, on the first paint, without a third-party request. Two
-weights ship — `400` and `600` — and nothing else may be asked for, because a
-weight that is not shipped is a weight the browser fakes by smearing the nearest
-one.
+its own type offline, on the first paint, without a third-party request. Three
+weights ship — the same three the mobile app registers: `400`, `500`, `600`.
+Nothing else may be asked for, because a weight that is not shipped is a weight
+the browser fakes by smearing the nearest one.
 
 | Role | Token | Weight | Where |
 | --- | --- | --- | --- |
-| Heading | `--weight-heading` | **600** | `h1`–`h6`, page titles, the name of a thing (service, product, salon, barber), a price, a badge, a button label, the tab you are on, `<strong>` |
-| Body | `--weight-body` | **400** | everything that is read rather than scanned: sentences, descriptions, list rows and their values, form input text, fine print |
-| Subheading | `--weight-subheading` | **400** | the secondary line, `small`, a caption, a timestamp, a "why am I here" note |
+| Heading | `--weight-heading` | **600** | `h1`–`h6`, page titles, section heads, a price, a badge, a button label, `<strong>` |
+| Medium | `--weight-medium` | **500** | the name of a thing (product, salon, service), a field label, the value inside an input, a secondary action such as *Book now* or *each* |
+| Body | `--weight-body` | **400** | everything that is read rather than scanned: sentences, descriptions, list rows and their values, meta, captions, tabs |
+| Subheading | `--weight-subheading` | **400** | the secondary line, `small`, a timestamp, a "why am I here" note |
 
 **Regular is the default; SemiBold is the exception.** The client's note was
 "we don't need to make all fonts bold … compare Flipkart": a commerce screen
-reads as labels at 600 and content at 400, never everything at 600. So a card
-name is 600 and the ten words under it are 400; a price is 600 and "each" is
-400; a form's label is 600 and the value the customer typed is 400. If a whole
-paragraph is 600, it is a mistake, and `<strong>` inside body copy is the only
-way to lift a phrase.
+reads as headings at 600, names and labels at 500, content at 400 — never
+everything at 600. So a card name is 500 and the ten words under it are 400; a
+price is 600 and "each" is 400; a form's label is 500 and the value the customer
+typed is 500. If a whole paragraph is 600, it is a mistake, and `<strong>` inside
+body copy is the only way to lift a phrase.
 
-Hierarchy comes from size, colour and space — not from a third weight. Type runs
-from 9.5px (the smallest acceptable label, and only on a phone) through 11–12.5px
-(metadata and secondary copy), 13–15px (content and values) to 21px (page title)
-and 25–34px (a number that is the point of the screen). Poppins is a geometric
-face, so tracking is gentle (`-.02em` on large headings, not the `-.04em` the old
-Roboto sheet used).
+The bottom tab bar is deliberately the exception: both states are 400 and only
+the colour changes, exactly as in the app.
+
+**The ladder is the app's ladder.** On a phone the theme snaps every size to one
+of six steps, so a web screen and an app screen are set from the same sheet:
+
+| Step | Used for |
+| --- | --- |
+| **24 / 600** | a page headline (tracking `-1px`, matching the app) |
+| **20 / 600** | a section heading, a page title inside the bars |
+| **16 / 500** | card and product names, the value inside an input, a price at 600 |
+| **14 / 400** | body copy, a primary button label at 600 |
+| **12 / 400** | labels, field labels (500), meta, secondary actions |
+| **11 / 400** | captions, tabs, badges, MRP, fine print |
+
+Desktop may still interpolate between those steps with `clamp()`; the phone does
+not, and the phone block at the end of `src/styles.css` has the last word.
+Poppins is a geometric face, so tracking is gentle (`-.02em` on large headings,
+not the `-.04em` the old Roboto sheet used).
 
 `--font-sans` keeps `'Roboto Local'` in the stack as the fallback, so a browser
 that cannot load the woff2 still sets something legible rather than a system
@@ -146,7 +160,9 @@ under an `h1`. The two exceptions, both deliberate:
 
 * No `subtitle=` — the prop no longer exists.
 * Use the tokens (`var(--gold)`, `var(--card)`, `var(--muted)`), never a hex.
-* Use `600` for anything that is read, `400` for anything that is glanced at.
+* Use `600` for a heading, a price, a badge or a button label, `500` for the
+  name of a thing, a label or an input value, and `400` for everything that is
+  read as a sentence. Never all three in one block.
 * `min-width: 0` and wrapping labels on anything that sits in a flex row, so a
   long label grows the button instead of spilling out of it (see
   `styles.buttonFit.test.js`).
@@ -231,7 +247,7 @@ Two practical rules:
 
 `src/styles.premium.test.js` pins all of it: the tokens, the bloom, the sheen,
 the scrim order, the flat gold primary, the glass bars, the opacity-only
-fade, the reduced-motion block — and that the palette and the two type weights
+fade, the reduced-motion block — and that the palette and the three type weights
 are still the theme's.
 
 ## 8. Applying the same theme to the admin panel

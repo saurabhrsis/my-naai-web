@@ -96,7 +96,7 @@ describe('open/closed and distance live under the name, not over the photo', () 
 
   it('shrinks the row on a phone so the fixed-height card still fits', () => {
     const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
-    expect(phone).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 20px[^}]*font-size: 9\.5px/);
+    expect(phone).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 20px[^}]*font-size: 11px/);
   });
 });
 

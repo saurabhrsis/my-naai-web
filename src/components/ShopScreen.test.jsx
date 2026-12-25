@@ -346,7 +346,8 @@ describe('ShopScreen', () => {
     // 4:3, not square: a square photo made the card as tall as it is wide and
     // pushed the buying copy into a stripe at the bottom.
     expectPhone('.shop-card-media', /aspect-ratio:\s*4\s*\/\s*3/);
-    expectPhone('.shop-card-body h3', /font-size:\s*13px/);
+    // The card's name is the app's 16 Medium on a phone.
+    expectPhone('.shop-card-body h3', /font-size:\s*16px/);
     // No reserved second line: a one-line name used to leave a gap the height
     // of another line between the name and the brand line.
     expect(phone('.shop-card-body h3').body).not.toMatch(/min-height/);

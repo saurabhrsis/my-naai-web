@@ -37,7 +37,7 @@ describe('the three reading pages', () => {
     expect(parseFloat(rule('.site-info-card p').match(/font-size: ([^;]+)/)?.[1] || 0)).toBeGreaterThanOrEqual(13);
     expect(rule('.site-info-card p')).toContain('line-height: 1.7');
     expect(parseFloat(rule('.site-info-card h2').match(/font-size: ([^;]+)/)?.[1] || 0)).toBeGreaterThanOrEqual(16);
-    expect(css).toMatch(/\.partner-benefit p,\s*\.partner-step p \{ font-size: 13px/);
+    expect(css).toMatch(/\.partner-benefit p,\s*\.partner-step p \{ font-size: 14px/);
   });
 
   it('gives the support arrow a real tap target', () => {
