@@ -324,8 +324,8 @@ describe('ShopScreen', () => {
     expect(media?.body).toMatch(/isolation:\s*isolate/);
     const layer = shopCssRules().find(rule => /\.shop-card-backdrop\b/.test(rule.selector));
     expect(layer?.body).toMatch(/display:\s*none/);
-    // …and the frame it sits on is the light product tile, not black.
-    expect(media?.body).toMatch(/background:\s*var\(--product-tile\)/);
+    // …and the frame it sits on is the card's own black, not a grey tile.
+    expect(media?.body).toMatch(/background:\s*var\(--black\)/);
   });
 
   // "Redesign the product card — our users are on mobile." Two per row IS the
@@ -346,11 +346,14 @@ describe('ShopScreen', () => {
     // 4:3, not square: a square photo made the card as tall as it is wide and
     // pushed the buying copy into a stripe at the bottom.
     expectPhone('.shop-card-media', /aspect-ratio:\s*4\s*\/\s*3/);
-    // The card's name is the app's 16 Medium on a phone.
-    expectPhone('.shop-card-body h3', /font-size:\s*16px/);
+    // The card's name is 14 Medium on a phone — one rung down from the 16 it
+    // used to fill the card with, so the price and ADD lead ("products ka naam
+    // … thode chote").
+    expectPhone('.shop-card-body h3', /font-size:\s*14px/);
     // No reserved second line: a one-line name used to leave a gap the height
     // of another line between the name and the brand line.
     expect(phone('.shop-card-body h3').body).not.toMatch(/min-height/);
+    expectPhone('.shop-card-body h3', /line-height:\s*18px/);
     // A long MRP ellipsises instead of wrapping the price onto a second line.
     expectPhone('.shop-card-price-row', /flex-wrap:\s*nowrap/);
     expectPhone('.shop-card-price-row', /min-height:\s*22px/);
