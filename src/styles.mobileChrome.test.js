@@ -177,6 +177,11 @@ describe('tab names are whole at every width', () => {
     expect(body('.mobile-nav')).toContain('padding: 8px 9px');
     // …and the bar is exactly as wide as the salon card (the 15px gutter).
     expect(body('.mobile-nav')).toContain('left: max(15px, var(--safe-left))');
+
+    // The card's gutter moves with the band above 640px, and the bar moves
+    // with it: a bar that keeps the viewport's gutter ends up wider than every
+    // card under it.
+    expect(css).toContain('@media (min-width: 640px) and (max-width: 759px) {\n  .mobile-nav { left: max(30px, var(--safe-left)); right: max(30px, var(--safe-right)); }');
   });
 
   it('wraps the filter chips instead of scrolling the last one off the edge', () => {
@@ -219,7 +224,7 @@ describe('tab names are whole at every width', () => {
     const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
     expect(desktopSource).toContain('.salon-status, .salon-distance { min-height: 24px;');
     expect(desktopSource).toContain('.booking-tabs button { min-height: 36px;');
-    expect(css).toContain('.mobile-nav { padding: 8px 6px; height: 64px; left: max(12px, var(--safe-left));');
+    expect(css).toContain('.mobile-nav { padding: 8px 6px; height: 64px; left: max(15px, var(--safe-left));');
     // …and the Male/Female filter stays beside the search box even here, at the
     // same height as the field.
     expect(css).toContain('.home-search-row .gender-toggle { padding: 3px; }');

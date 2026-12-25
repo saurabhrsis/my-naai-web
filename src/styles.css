@@ -1471,6 +1471,14 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
   .lead-detail-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; }
   .lead-detail-fact.services { grid-column: 1 / -1; }
 }
+/* Between 640 and 759px the salon list is still one column inside a band that
+   carries its own 14px padding, so its cards start at 30px, not 15. The bar
+   follows the card rather than the viewport: at 15px it was the widest thing
+   on the screen, hanging a card's gutter outside every card above it. */
+@media (min-width: 640px) and (max-width: 759px) {
+  .mobile-nav { left: max(30px, var(--safe-left)); right: max(30px, var(--safe-right)); }
+}
+
 @media (min-width: 760px) {
   .lead-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .lead-card { padding: 15px 16px; }
@@ -4543,7 +4551,9 @@ h1, h2, h3 { text-wrap: balance; }
   .gender-toggle button { min-width: 36px; min-height: 38px; padding: 0 9px; font-size: 11px; }
   .search-field input { font-size: 12px !important; }
   .search-field input::placeholder { font-size: 12px; }
-  .mobile-nav { padding: 8px 6px; height: 64px; left: max(12px, var(--safe-left)); right: max(12px, var(--safe-right)); }
+  /* Same gutter as the salon card even here — the card does not get narrower
+     below 380px, so neither does the bar. */
+  .mobile-nav { padding: 8px 6px; height: 64px; left: max(15px, var(--safe-left)); right: max(15px, var(--safe-right)); }
   .mobile-nav button { gap: 2px; padding: 1px; font-size: 11px; }
   .mobile-nav button > svg:first-child { width: 24px; height: 24px; }
   .booking-tabs button { padding: 0 9px; font-size: 11px; }

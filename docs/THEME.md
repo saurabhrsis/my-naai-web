@@ -201,9 +201,13 @@ Rules of thumb for anything new on a phone:
 
 ### The bottom bar
 
-One black bar, the same `var(--black)` as the salon card, and exactly as wide as
-the card: `left`/`right: max(15px, var(--safe-left|right))` (12px at ≤380px), so
-its edges line up with every card above it instead of sitting 5px outside them.
+One black bar, the same `var(--black)` as the salon card, and **exactly as wide
+as the card at every size**: `left`/`right: max(15px, var(--safe-left|right))` on
+a phone (the same 15px at ≤380px, because the card does not narrow there), and
+`30px` between 640 and 759px, where the salon band adds its own 14px of padding
+and the cards therefore start at 30. The bar follows the card, never the
+viewport — at a viewport gutter it was the widest thing on the screen, hanging a
+gutter's width outside every card above it.
 No grey, no white tint, no blur, no sheen — "no need to gryish color. need black
 only". The tabs are Instagram-style: a flat 21px icon over a label, with no
 circle or chip behind the icon. The selected tab is a gold icon (a soft
