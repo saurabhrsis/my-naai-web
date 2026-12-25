@@ -26,6 +26,15 @@ export function stashPendingRoute(hash) {
   try { sessionStorage.setItem(KEY, value); } catch { /* private mode: resume skipped */ }
 }
 
+// The same value WITHOUT consuming it. The login page's "Browse salons" control
+// is a real link, so it needs a destination at render time; the click handler
+// still goes through popPendingRoute() so the stash is cleared exactly once.
+export function peekPendingRoute() {
+  let value = '';
+  try { value = normalize(sessionStorage.getItem(KEY) || ''); } catch { /* sessionStorage unavailable */ }
+  return value.startsWith('/') ? value : '';
+}
+
 export function popPendingRoute() {
   let value = '';
   try {
