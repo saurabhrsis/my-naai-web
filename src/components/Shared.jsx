@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -355,15 +355,161 @@ export function Field({ label, hint, error, required = false, children, classNam
   );
 }
 
-export function SelectField({ label, value, onChange, options, placeholder = 'Select', required = false, hint, error, className = '', ...props }) {
+// ── Select ───────────────────────────────────────────────────────────────────
+// A native <select> opens the DEVICE's own menu, and on some Androids that menu
+// is a narrow popup that wraps every long option onto two lines — the client's
+// screenshot of the state list read "Andhra / Pradesh" and "Chhattisg / arh".
+// The width of that popup belongs to the platform, not to this stylesheet, so
+// the menu is drawn here instead: the trigger on the theme's black, and one
+// fixed-position panel whose width comes from the longest option and is clamped
+// to the viewport. A state list then reads the same on every phone.
+const SELECT_GUTTER = 12;
+
+export function SelectField({ label, value, onChange, options = [], placeholder = 'Select', required = false, hint, error, className = '', ...props }) {
+  const { 'aria-label': ariaLabel, disabled = false, autoFocus = false, ...nativeProps } = props;
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const [active, setActive] = useState(0);
+  const wrapRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const currentValue = value === null || value === undefined ? '' : String(value);
+  const current = options.find(option => String(option.value) === currentValue);
+  const selectedIndex = options.findIndex(option => String(option.value) === currentValue);
+
+  // Fixed positioning, measured from the trigger: an absolutely-positioned panel
+  // inside a narrow grid column is exactly the squeeze this replaces.
+  const place = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const viewport = window.innerWidth;
+    const width = Math.min(Math.max(rect.width, 236), viewport - SELECT_GUTTER * 2);
+    const left = Math.min(Math.max(SELECT_GUTTER, rect.left), viewport - width - SELECT_GUTTER);
+    const wanted = Math.min(options.length * 44 + 12, 320);
+    const below = window.innerHeight - rect.bottom - SELECT_GUTTER - 8;
+    const above = rect.top - SELECT_GUTTER - 8;
+    const flip = below < Math.min(wanted, 180) && above > below;
+    setPos({
+      left: Math.round(left),
+      width: Math.round(width),
+      maxHeight: Math.round(Math.max(132, Math.min(wanted, flip ? above : below))),
+      ...(flip ? { bottom: Math.round(window.innerHeight - rect.top + 8) } : { top: Math.round(rect.bottom + 8) }),
+    });
+  }, [options.length]);
+
+  useLayoutEffect(() => {
+    if (!open) { setPos(null); return; }
+    place();
+  }, [open, place]);
+
+  // A menu is a popover: a tap outside, a resize or a page scroll closes it —
+  // scrolling INSIDE the list must not, which is the one thing this filter is
+  // for. Escape and Tab are handled on the trigger.
+  useEffect(() => {
+    if (!open) return undefined;
+    const dismiss = event => {
+      if (event?.target instanceof Node && menuRef.current?.contains(event.target)) return;
+      setOpen(false);
+    };
+    const onPointerDown = event => {
+      if (wrapRef.current?.contains(event.target)) return;
+      dismiss(event);
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('resize', dismiss);
+    window.addEventListener('scroll', dismiss, true);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('resize', dismiss);
+      window.removeEventListener('scroll', dismiss, true);
+    };
+  }, [open]);
+
+  const choose = option => {
+    onChange?.({ target: { value: option.value, name: nativeProps.name } });
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+  const openMenu = () => {
+    setActive(selectedIndex >= 0 ? selectedIndex : 0);
+    setOpen(true);
+  };
+  const closeMenu = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+  const onKeyDown = event => {
+    const last = options.length - 1;
+    if (!open) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
+        event.preventDefault();
+        openMenu();
+      }
+      return;
+    }
+    if (event.key === 'Escape') { event.preventDefault(); closeMenu(); }
+    else if (event.key === 'Tab') { setOpen(false); }
+    else if (event.key === 'ArrowDown') { event.preventDefault(); setActive(index => Math.min(last, index + 1)); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); setActive(index => Math.max(0, index - 1)); }
+    else if (event.key === 'Home') { event.preventDefault(); setActive(0); }
+    else if (event.key === 'End') { event.preventDefault(); setActive(last); }
+    else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (options[active]) choose(options[active]); }
+  };
+
   return (
     <Field label={label} required={required} hint={hint} error={error} className={className}>
-      <span className="select-wrap">
-        <select value={value} onChange={onChange} aria-required={required || undefined} {...props}>
+      <span className={cx('select-wrap', open && 'is-open')} ref={wrapRef}>
+        <button
+          type="button"
+          ref={triggerRef}
+          className="select-trigger"
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-activedescendant={open && options[active] ? `${listId}-${active}` : undefined}
+          aria-label={ariaLabel || undefined}
+          aria-required={required || undefined}
+          disabled={disabled}
+          autoFocus={autoFocus}
+          onClick={() => (open ? closeMenu() : openMenu())}
+          onKeyDown={onKeyDown}
+        >
+          <span className={cx('select-value', !current && 'is-placeholder')}>{current ? current.label : placeholder}</span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+        {/* The choice is still a real form value: a password manager, an
+            autofill rule or a native <form> reads it exactly as before. */}
+        <select className="select-native" value={currentValue} onChange={onChange} aria-required={required || undefined} tabIndex={-1} aria-hidden="true" {...nativeProps}>
           <option value="">{placeholder}</option>
           {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
-        <ChevronDown size={16} />
+        {open && pos && (
+          <div className="select-menu" id={listId} role="listbox" aria-label={label || ariaLabel} ref={menuRef} style={pos}>
+            {options.length
+              ? options.map((option, index) => {
+                const selected = String(option.value) === currentValue;
+                return (
+                  <button
+                    key={option.value}
+                    id={`${listId}-${index}`}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    className={cx('select-option', index === active && 'is-active', selected && 'is-selected')}
+                    onPointerEnter={() => setActive(index)}
+                    onClick={() => choose(option)}
+                  >
+                    <span>{option.label}</span>
+                    {selected && <Check size={15} aria-hidden="true" />}
+                  </button>
+                );
+              })
+              : <p className="select-empty">No options</p>}
+          </div>
+        )}
       </span>
     </Field>
   );

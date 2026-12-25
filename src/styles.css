@@ -241,9 +241,47 @@ img { display: block; max-width: 100%; }
 .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--gold); background: var(--black); color: var(--white); outline: none; }
 .field input:disabled, .field input[readonly] { color: var(--muted-light); background: var(--black); cursor: not-allowed; }
 .field input[type="time"] { color-scheme: dark; }
+/* ── Select ──────────────────────────────────────────────────────────────────
+   Drawn here, not by the platform: the native popup is a different control on
+   every Android build and on some of them it squeezes the list until every long
+   option wraps ("Andhra / Pradesh"). The trigger takes the field's box, and the
+   menu is one fixed panel positioned from the trigger's rect — so it can be as
+   wide as its longest option needs and still never leave the screen. */
 .select-wrap { position: relative; display: flex; align-items: center; }
-.select-wrap select { appearance: none; padding-right: 38px; }
-.select-wrap > svg { pointer-events: none; position: absolute; right: 13px; color: var(--gold); }
+.select-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; min-width: 0; min-height: 50px; padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, .15); border-radius: 12px;
+  background: var(--black); color: var(--white);
+  font-family: inherit; font-size: 16px; font-weight: var(--weight-medium); line-height: 1.45;
+  text-align: left; cursor: pointer; transition: border .2s, background .2s;
+}
+.select-trigger:focus-visible, .select-wrap.is-open .select-trigger { border-color: var(--gold); outline: none; }
+.select-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-trigger > svg { flex: none; color: var(--gold); transition: transform .18s var(--ease); }
+.select-wrap.is-open .select-trigger > svg { transform: rotate(180deg); }
+.select-value.is-placeholder { color: var(--muted); font-weight: 400; }
+.field-is-required .select-trigger { border-color: rgba(241, 185, 108, .34); }
+/* The value still lives in a real <select> — a password manager, an autofill
+   rule or a native form reads it as before — but its popup is never shown. */
+.select-native { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; clip-path: inset(50%); }
+.select-menu {
+  position: fixed; z-index: 130; display: flex; flex-direction: column; gap: 2px;
+  padding: 6px; overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .72);
+}
+.select-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 42px; padding: 0 12px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--white);
+  font-family: inherit; font-size: 14px; font-weight: var(--weight-medium); line-height: 1.2;
+  text-align: left; white-space: nowrap; cursor: pointer;
+}
+.select-option:hover, .select-option.is-active { background: rgba(255, 255, 255, .06); }
+.select-option.is-selected { color: var(--gold); background: var(--gold-wash); }
+.select-option > svg { flex: none; color: var(--gold); }
+.select-empty { margin: 0; padding: 12px; color: var(--muted); font-size: 12px; }
 .form-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .form-three-col { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(72px, .65fr) minmax(72px, .7fr); gap: 8px; }
 .form-three-col input, .editor-item input { min-width: 0; }
@@ -3834,8 +3872,8 @@ img.image-fallback-tile {
   .shop-address-card .field { gap: 6px; }
   .shop-address-card .field-label { font-size: 11px; letter-spacing: .05em; }
   .shop-address-card .field input { min-height: 44px; padding: 0 12px; border-radius: 10px; }
-  /* Keeps room for the chevron the select wraps around itself. */
-  .shop-address-card .field select { min-height: 44px; padding: 0 36px 0 12px; border-radius: 10px; }
+  /* Keeps room for the chevron the select draws inside itself. */
+  .shop-address-card .field select, .shop-address-card .select-trigger { min-height: 44px; padding: 0 36px 0 12px; border-radius: 10px; }
   .shop-address-card h3 { font-size: 14px; margin-bottom: 10px; }
   .shop-address-card form > .checkout-location > h3 { margin-bottom: 5px; }
   .shop-checkout-terms { font-size: 11px; }
@@ -4648,6 +4686,11 @@ h1, h2, h3 { text-wrap: balance; }
     font-size: 20px; line-height: 1.18; white-space: normal; text-overflow: clip;
   }
   .page-header-action { flex: none; align-items: flex-start; }
+  /* Every flow's last step reads the same way on a phone: the label, then the
+     pill. The schedule's total was squeezing "Pay at salon" onto two lines
+     beside a button it could not share the row with. */
+  .sticky-continue,
+  .schedule-total { flex-direction: column; align-items: stretch; }
 
   /* ── The phone view is the mobile app ───────────────────────────────────────
      The last word on a phone: the same ladder the app's `globalFont.js` snaps
@@ -4682,3 +4725,36 @@ h1, h2, h3 { text-wrap: balance; }
   .page-header-leading h1 { font-size: 20px; }
 }
 
+
+/* ── One primary action at the foot of a flow ──────────────────────────────────
+   "Continue button, Confirm Booking Button, Select service continue button,
+   make all Same and also decrease the width of button." They were three
+   different controls: 11px type on a 42px pill in the sticky bars ("Book salon",
+   "Choose a time", "Review & confirm"), 14px on a 44px pill in the review sheet
+   ("Send request"), and a 100%-wide block on the shop checkout ("Place order").
+   One rule draws all of them now — the same 14px SemiBold on the same 44px gold
+   pill — and none of them fills the bar it sits in: the pill is sized by its own
+   label, centred, with a 208px floor so the shortest label still reads as a
+   button rather than a chip. */
+.sticky-continue .btn,
+.schedule-total .btn,
+.booking-review-actions .btn:not(.btn-secondary),
+.shop-proceed-button {
+  flex: none;
+  align-self: center;
+  /* A wrapped line of the sticky bar has one item in it, so the auto margins
+     are what keep the pill centred under the label instead of left-aligned. */
+  margin-inline: auto;
+  width: auto;
+  min-width: 208px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 24px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+/* The review sheet keeps Back on the left and the action on the right, and the
+   checkout's button is block-level so `margin: auto` centres it rather than the
+   inline-flex box the rest of the buttons use. */
+.booking-review-actions .btn:not(.btn-secondary) { margin-left: auto; margin-right: 0; }
+.shop-proceed-button { display: flex; justify-content: center; margin: 0 auto; }
