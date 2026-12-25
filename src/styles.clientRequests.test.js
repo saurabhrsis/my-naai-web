@@ -146,12 +146,27 @@ describe('5 — the bottom bar gives its four tabs room (counts unchanged)', () 
 });
 
 describe('7 — the shop reads as a product catalogue', () => {
-  it('gives every product photo a light frame of its own', () => {
-    expect(token('--product-tile')).toBe('#f4f4f4');
-    expect(body('.shop-card-media')).toContain('background: var(--product-tile)');
+  it('gives every product photo a frame of its own, in the card black', () => {
+    // "products … full black": the light catalogue tile was the last grey
+    // surface on the site, so the frame is the card black and there is no
+    // second colour token for it any more.
+    expect(token('--product-tile')).toBe('');
+    expect(body('.shop-card-media')).toContain('background: var(--black)');
     expect(body('.shop-card-media')).toContain('aspect-ratio: 1 / 1');
-    expect(body('.shop-detail-hero')).toContain('background: var(--product-tile)');
+    expect(body('.shop-detail-hero')).toContain('background: var(--black)');
     expect(body('.shop-detail-hero')).toContain('aspect-ratio: 1 / 1');
+  });
+
+  it('draws the product name a rung smaller, in the grid and on its own page', () => {
+    // "products ka naam andar aur bahar se thode chote kijiye": the card's name
+    // steps from 16 to 14 on the app's ladder, and the product page's name from
+    // 20 to 16, so the price leads the card and the photo leads the page.
+    expect(body('.shop-card-body h3')).toContain('font-size: 14px');
+    expect(body('.shop-card-body h3')).toContain('line-height: 18px');
+    expect(body('.shop-card-body h3')).toContain('font-weight: var(--weight-medium)');
+    expect(body('.shop-detail-name')).toContain('font-size: 16px');
+    // The desktop page keeps one rung above it, never the 24 it had.
+    expect(css).toContain('.shop-detail-name { font-size: 20px; }');
   });
 
   it('lets the photo sit whole inside the frame', () => {

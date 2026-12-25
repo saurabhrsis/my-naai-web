@@ -10,9 +10,11 @@ three golds and four weights.
 
 ## 1. Colour
 
-These twelve values are the client's list, and they are the same twelve in the
+These eleven values are the client's list, and they are the same eleven in the
 mobile app — "use exactly the same colours as the mobile app… do not add any
-other colour to the website or the app".
+other colour to the website or the app". The app's twelfth, a `#F4F4F4` product
+tile, is retired: "products … full black" and "no grey surfaces" outrank it, so
+a product photo now sits on the card's own black.
 
 | Token | Value | Used for |
 | --- | --- | --- |
@@ -26,19 +28,21 @@ other colour to the website or the app".
 | `--muted` / `--muted-light` | `#9aa1a3` / `#c6cbcc` | secondary type |
 | `--white` | `#ffffff` | type |
 | `--red` / `--green` | `#f27b74` / `#6ed19e` | a form error and a success dot ("Open now") — **never a surface**; an informational row is a gold wash (`--gold-wash`) under a gold hairline |
-| `--product-tile` | `#f4f4f4` | the light frame behind a product photo |
 
 Alpha values are those colours thinned, never new colours: a 30% gold hairline
 (`--line-strong`) and the white sheen are the same two hues. `--yellow` and the
 shop's emerald are gone; a warning is gold, a status is green.
 
-Three rules:
+Four rules:
 
 1. **One gold.** No second accent, no orange, no "gold" sampled from a
    screenshot. Tints of `#f1b96c` are the only variation allowed.
 2. **Type is white.** Grey is for a line that is not the point (a timestamp, a
    helper); body copy and labels are white.
-3. **The logo is not a CSS colour.** The supplied artwork is drawn in `#F2B96B`
+3. **No grey surfaces.** A product photo's frame, like every other frame, is the
+   card's black — a light catalogue tile was the last exception and it is gone.
+   A photo that ships with a white background is the photo, not a surface.
+4. **The logo is not a CSS colour.** The supplied artwork is drawn in `#F2B96B`
    and `src/brandIcons.test.js` pins that file byte-for-byte. Never recolour,
    lighten, silhouette or re-cut the mark to match a token.
 
@@ -221,13 +225,21 @@ Rules of thumb for anything new on a phone:
 
 ### The bottom bar
 
-One black bar, the same `var(--black)` as the salon card, and **exactly as wide
-as the card at every size**: `left`/`right: max(15px, var(--safe-left|right))` on
-a phone (the same 15px at ≤380px, because the card does not narrow there), and
-`30px` between 640 and 759px, where the salon band adds its own 14px of padding
-and the cards therefore start at 30. The bar follows the card, never the
-viewport — at a viewport gutter it was the widest thing on the screen, hanging a
-gutter's width outside every card above it.
+One black bar, the same `var(--black)` as the salon card, and **never wider than
+the card at every size**: `left`/`right: max(32px, var(--safe-left|right))` on a
+phone — 32px in from each edge (the card's gutter is 15px), so the dock sits
+inside the cards' edges, 326px against the card's 360px at a 390px viewport
+("decrease the width of the navigation bar"); the same 32px at ≤380px, where the
+card keeps its 15px gutter. `44px` between 640 and 759px, where the salon band
+adds its own padding and the cards start at 30. The bar follows the card, never
+the viewport — at a viewport gutter it was the widest thing on the screen,
+hanging a gutter's width outside every card above it.
+
+A label's clip is horizontal only. `.mobile-nav button > span` carries
+`padding-bottom: 2px` and the matching `margin-bottom: -2px`: a 12px line box is
+shorter than an 11px Poppins line with a descender, so `overflow: hidden` for
+the ellipsis was also cutting the bottom of "Login"'s g. The padding widens the
+clip box by the descender, the negative margin keeps the bar exactly 64px.
 No grey, no white tint, no blur, no sheen — "no need to gryish color. need black
 only". The tabs are Instagram-style: a flat 21px icon over a label, with no
 circle or chip behind the icon. The selected tab is a gold icon (a soft
