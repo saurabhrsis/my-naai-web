@@ -756,7 +756,7 @@ export function GuestShell({ route, navigate, showBuzzerCheck = false, notify: n
           <button
             key={tab.name}
             type="button"
-            className={cx(active && 'active', tab.name === 'login' && 'guest-nav-login')}
+            className={cx(active && 'active')}
             aria-current={active ? 'page' : undefined}
             onClick={() => goToSitePage(tab.name)}
           >

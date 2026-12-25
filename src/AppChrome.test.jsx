@@ -628,8 +628,29 @@ describe('Signed-out bottom bar', () => {
       .toEqual(['Home', 'Shop', 'Partner', 'Login']);
     // Every tab draws an icon — the bar is icon-over-label like the app's.
     expect(bar().querySelectorAll('button > svg')).toHaveLength(4);
-    // Login is the gold one, because it is the only one that needs an account.
-    expect(tab('Login').className).toContain('guest-nav-login');
+    // Gold marks the page you are on and nothing else. The Login tab used to
+    // carry a gold icon on every page, which read as a permanently active
+    // profile icon; the gold Login pill in the header is the call to action.
+    expect(tab('Login').className).not.toContain('active');
+    expect(tab('Login').className).not.toContain('guest-nav-login');
+  });
+
+  it('lights exactly one tab — the page you are on', async () => {
+    await mount();
+
+    const gold = () => Array.from(bar().querySelectorAll('button'))
+      .filter(node => node.className.split(/\s+/).includes('active'))
+      .map(node => node.textContent.trim());
+    expect(gold()).toEqual(['Home']);
+
+    // …and it moves with the page instead of sticking to the profile icon.
+    setPath('/shop');
+    await mount();
+    expect(gold()).toEqual(['Shop']);
+
+    setPath('/partner');
+    await mount();
+    expect(gold()).toEqual(['Partner']);
   });
 
   it('marks the page you are on', async () => {
