@@ -118,6 +118,15 @@ describe('no promised waiting time', () => {
     expect(document.querySelector('.detail-status-line').textContent).toContain('12:00 am');
   });
 
+  it('names the salon once, in the page header, not twice down the page', async () => {
+    mounted = (await render(<SalonDetailScreen session={session} params={{ salonId: SALON.salonId, salon: SALON }} navigate={navigate} notify={notify} />)).root;
+    const headings = [...document.querySelectorAll('h1, h2')].map(node => node.textContent.trim());
+    // The hero used to repeat the header's "Golden Scissors" 40px below it.
+    expect(headings.filter(text => text === (SALON.salonName || SALON.name))).toHaveLength(1);
+    expect(document.querySelector('.detail-title-row')).toBeNull();
+    expect(document.querySelector('.page-header h1').textContent.trim()).toBe(SALON.salonName || SALON.name);
+  });
+
   it('shows the salon\'s opening hours on the card, not a queue estimate', async () => {
     mounted = (await render(<HomeScreen session={session} navigate={navigate} notify={notify} />)).root;
     await waitFor(() => document.querySelector('.salon-card .salon-hours-copy'));

@@ -934,7 +934,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .detail-title-row h2 { margin: 5px 0 0; font-size: 20px; letter-spacing: -.02em; }
 .detail-status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 13px 0; color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); }
 .detail-status-line > span:last-child { display: inline-flex; align-items: center; gap: 5px; }
-.detail-location { width: 100%; display: flex; align-items: flex-start; gap: 8px; padding: 0; color: var(--gold); background: transparent; text-align: left; font-size: 12px; line-height: 1.4; }
+.detail-location { width: 100%; display: flex; align-items: flex-start; gap: 8px; padding: 0; color: var(--gold); background: transparent; text-align: left; font-size: 12px; font-weight: var(--weight-medium); line-height: 1.4; }
 .detail-location svg:first-child { flex: none; }
 .detail-location span { flex: 1; }
 .detail-location svg:last-child { flex: none; margin-top: 2px; color: var(--muted); }
@@ -943,7 +943,12 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .detail-stat-grid svg { flex: none; color: var(--gold); }
 .detail-stat-grid span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .detail-stat-grid small { color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); }
-.detail-stat-grid strong { overflow: hidden; font-size: 12px; font-weight: var(--weight-heading); text-overflow: ellipsis; white-space: nowrap; }
+/* A label/value pair is not two headings. The uppercase label is 600 because
+   it is scanned, the value under it is 500 because it is read: an address, a
+   count, a phone number or a name at 600 reads as shouting, and a whole screen
+   of them leaves nothing to stand out. Prices (the `<b>` in a service row) are
+   the exception and stay 600 — a price is the thing being compared. */
+.detail-stat-grid strong { overflow: hidden; font-size: 12px; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .arrival-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 16px; padding: 11px; border-radius: 11px; color: var(--muted); background: var(--gold-wash); font-size: 12px; font-weight: var(--weight-subheading); line-height: 1.4; }
 .arrival-note svg { flex: none; color: var(--gold); }
 .arrival-note strong { color: var(--gold); }
@@ -960,12 +965,12 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .detail-info-icon { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 11px; color: var(--gold); background: var(--gold-wash); }
 .detail-info-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .detail-info-copy small { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
-.detail-info-copy strong { color: var(--white); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.detail-info-copy strong { color: var(--white); font-size: 12px; font-weight: var(--weight-medium); line-height: 1.45; overflow-wrap: anywhere; }
 .detail-info-chev { flex: none; color: var(--muted); }
 .detail-service-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .detail-service-row { min-width: 0; display: flex; align-items: center; gap: 11px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .detail-service-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; text-align: left; }
-.detail-service-copy strong { overflow: hidden; font-size: 14px; font-weight: var(--weight-heading); text-overflow: ellipsis; white-space: nowrap; }
+.detail-service-copy strong { overflow: hidden; font-size: 14px; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .detail-service-copy small { overflow: hidden; color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); text-overflow: ellipsis; white-space: nowrap; }
 .detail-service-row > b { flex: none; color: var(--gold); font-size: 14px; }
 .detail-hours-card { display: flex; flex-direction: column; gap: 13px; padding: 15px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
@@ -981,11 +986,11 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 @supports (aspect-ratio: 1 / 1) {
   .detail-barber-image { height: auto; aspect-ratio: 1 / 1; }
 }
-.detail-barber-card strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.detail-barber-card strong { overflow: hidden; font-size: 12px; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .detail-barber-card > span { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
 .detail-barber-card > span i { width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
 .detail-barber-card > span.available { color: var(--green); }
-.detail-barber-card > sprber-card > span.available i { background: var(--green); }
+.detail-barber-card > span.available i { background: var(--green); }
 .detail-barber-card small { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-size: 11px; }
 .detail-empty-note { margin: 0; padding: 14px; border: 1px dashed rgba(241, 185, 108, .35); border-radius: 13px; color: var(--muted-light); font-size: 12px; line-height: 1.55; }
 .service-preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1000,14 +1005,16 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .sticky-continue .btn, .schedule-total .btn { flex: none; min-height: 42px; padding: 0 15px; font-size: 11px; }
 .selection-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; padding: 12px; border-radius: 13px; background: var(--gold-wash); color: var(--gold); font-size: 12px; }
 .selection-summary span { display: inline-flex; align-items: center; gap: 6px; }
-.selection-summary strong { color: var(--white); font-size: 12px; font-weight: var(--weight-heading); }
+/* The running total is a value: 500 beside the 400 "Pick one or more", with
+   the amount itself still lifted by `.selection-summary strong b` if it has one. */
+.selection-summary strong { color: var(--white); font-size: 12px; font-weight: var(--weight-medium); }
 .select-service-grid { display: grid; grid-template-columns: 1fr; gap: 9px; padding-bottom: 15px; }
 .select-service-card { position: relative; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 14px 12px; border: 1px solid var(--line); border-radius: 15px; color: var(--white); background: var(--card); text-align: left; }
 .select-service-card.active { border-color: var(--gold); background: linear-gradient(90deg, rgba(241,185,108,.13), rgba(241,185,108,.03)); }
 .service-select-icon { width: 31px; height: 31px; display: flex; flex: none; align-items: center; justify-content: center; border-radius: 10px; color: var(--gold); background: var(--gold-wash); }
 .select-service-card.active .service-select-icon { color: var(--black); background: var(--gold); }
 .service-card-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; }
-.service-card-copy strong { overflow: hidden; font-size: 14px; font-weight: var(--weight-heading); text-overflow: ellipsis; white-space: nowrap; }
+.service-card-copy strong { overflow: hidden; font-size: 14px; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .service-card-copy small { overflow: hidden; color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); text-overflow: ellipsis; white-space: nowrap; }
 .select-service-card > b { color: var(--gold); font-size: 12px; }
 /* "We have a lot of services — let the customer search." The same field as the
@@ -1210,7 +1217,9 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .history-fact { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
 .history-fact > svg { flex: none; margin-top: 2px; color: var(--gold); }
 .history-fact em { display: block; margin-bottom: 2px; color: var(--muted); font-size: 11px; font-style: normal; font-weight: 600; letter-spacing: .1em; line-height: 1.3; text-transform: uppercase; }
-.history-fact strong { display: block; color: var(--muted-light); font-size: 14px; font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
+/* A fact's value is 500 — never 600 (that is the label's job) and never 400
+   (which made the services inside an appointment look like fine print). */
+.history-fact strong { display: block; color: var(--muted-light); font-size: 14px; font-weight: var(--weight-medium); line-height: 1.4; overflow-wrap: anywhere; }
 /* The customer's mobile on a history row: a real `tel:` link, so the salon can
    tap it on a phone, in the gold the partner screens use for "this does
    something". It is a 40px pill now, not a 9px link lost in a meta row. */
@@ -1275,7 +1284,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .service-editor-row.has-error { border-color: rgba(242,123,116,.55); }
 .service-editor-row-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .service-editor-index { flex: none; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--gold); background: rgba(241,185,108,.14); font-size: 11px; font-weight: 600; }
-.service-editor-row-head strong { min-width: 0; overflow: hidden; color: var(--white); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.service-editor-row-head strong { min-width: 0; overflow: hidden; color: var(--white); font-size: 12px; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .service-editor-badge { flex: none; padding: 2px 7px; border-radius: 999px; color: var(--gold); background: rgba(241,185,108,.16); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .service-editor-tools { flex: none; display: flex; gap: 4px; margin-left: auto; }
 .service-editor-tools .icon-btn { width: 32px; height: 32px; }
@@ -1292,7 +1301,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .service-editor-fields [aria-invalid="true"] { border-color: rgba(242,123,116,.7); }
 .service-editor-actions { position: sticky; z-index: 10; bottom: max(8px, var(--safe-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding: 11px 12px; border: 1px solid rgba(241,185,108,.2); border-radius: 16px; background: rgba(10, 10, 10, .96); box-shadow: 0 14px 35px rgba(0,0,0,.34); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .service-editor-actions > div:first-child { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.service-editor-actions strong { color: var(--white); font-size: 12px; }
+.service-editor-actions strong { color: var(--white); font-size: 12px; font-weight: var(--weight-medium); }
 .service-editor-actions small { color: var(--muted); font-size: 11px; }
 .service-editor-buttons { flex: none; display: flex; gap: 7px; }
 .service-editor-buttons .btn { min-height: 40px; padding: 0 12px; font-size: 11px; }
@@ -2179,7 +2188,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .plan-card-meta svg { flex: none; margin-top: 2px; color: var(--gold); }
 .plan-card-meta span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .plan-card-meta small { color: var(--muted-light); font-size: 11px; }
-.plan-card-meta strong { color: var(--white); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-card-meta strong { color: var(--white); font-size: 12px; font-weight: var(--weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan-card .btn { align-self: flex-start; }
 .plan-unknown { border-style: dashed; }
 .add-inline-button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border-radius: 10px; color: var(--gold); background: rgba(241, 185, 108, .16); font-size: 12px; font-weight: 600; }

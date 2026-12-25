@@ -1299,7 +1299,10 @@ export function SalonDetailScreen({ session, params, navigate, notify }) {
           {images.length > 1 && <div className="gallery-thumbs">{images.map((image, index) => <button key={`${image}-${index}`} className={index === active ? 'active' : ''} onClick={() => setActive(index)}><ImageWithFallback src={image} fallback={USER_FALLBACK_IMAGE} alt="" /></button>)}</div>}
         </div>
         <div className="detail-overview">
-          <div className="detail-title-row"><div><span className="salon-type">{details.genderType || 'UNISEX'} SALON</span><h2>{details.name}</h2></div></div>
+          {/* The name is not repeated here: the page header above already carries the
+            salon's name and its type, and two identical 20/600 lines a photo
+            apart read as a mistake — the header is the title, this card starts
+            with the facts (open now, hours, address). */}
           <div className="detail-status-line">
             <StatusPill tone={status.isOpen ? 'open' : 'closed'} dot>{status.text}</StatusPill>
             {primaryHours.openingTime && <span><Clock3 size={14} /> {formatTime(primaryHours.openingTime)} – {formatTime(primaryHours.closingTime)}</span>}

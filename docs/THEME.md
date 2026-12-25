@@ -63,7 +63,7 @@ the browser fakes by smearing the nearest one.
 | Role | Token | Weight | Where |
 | --- | --- | --- | --- |
 | Heading | `--weight-heading` | **600** | `h1`–`h6`, page titles, section heads, a price, a badge, a button label, `<strong>` |
-| Medium | `--weight-medium` | **500** | the name of a thing (product, salon, service), a field label, the value inside an input, a secondary action such as *Book now* or *each* |
+| Medium | `--weight-medium` | **500** | the name of a thing (product, salon, service, specialist), **the value in a label/value row** (an address, a phone number, a count, opening hours, a plan date), a field label, the value inside an input, a secondary action such as *Book now* or *each* |
 | Body | `--weight-body` | **400** | everything that is read rather than scanned: sentences, descriptions, list rows and their values, meta, captions, tabs |
 | Subheading | `--weight-subheading` | **400** | the secondary line, `small`, a timestamp, a "why am I here" note |
 
@@ -77,6 +77,26 @@ body copy is the only way to lift a phrase.
 
 The bottom tab bar is deliberately the exception: both states are 400 and only
 the colour changes, exactly as in the app.
+
+### A label/value pair is not two headings
+
+The screen that broke this rule was the salon page: *Address* (11/600 uppercase)
+sat above the whole address in 12/600, *Working hours* above the hours in 600,
+and every service name beside its price in 600 — so the page had one weight and
+nothing stood out. The rule now, checked across every guest, customer and salon
+screen:
+
+* the **label** is 600, because it is scanned (`ADDRESS`, `WORKING HOURS`);
+* the **value** beside it is 500, because it is read (the address itself, the
+  hours, a count, a specialist's name, a service's name);
+* a **price** stays 600 — it is the one thing on the row being compared;
+* a `<strong>` inside a sentence stays 600, but a `<strong>` wrapped around a
+  whole value is a 500 in disguise.
+
+`styles.typeHierarchy.test.js` lists every value selector, so a new screen has
+to argue with that file before setting its data in 600. The salon page also
+carries its name once — in the page header — instead of again in the hero 40px
+below it.
 
 **The ladder is the app's ladder.** On a phone the theme snaps every size to one
 of six steps, so a web screen and an app screen are set from the same sheet:
