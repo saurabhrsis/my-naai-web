@@ -4484,10 +4484,13 @@ h1, h2, h3 { text-wrap: balance; }
    links fold into the hamburger), so the website read as a page rather than an
    app while the signed-in side had a floating bar. The guest bar is the same
    control, with Login as its gold item. */
-/* Login is the one tab that is always "on": its icon is gold, its label stays
-   quiet — the bar still reads as one active tab at a time, like Instagram's. */
-.guest-mobile-nav .guest-nav-login > svg:first-child { color: var(--gold); filter: drop-shadow(0 0 9px rgba(241, 185, 108, .3)); }
-.guest-mobile-nav .guest-nav-login:not(.active) { color: var(--muted); }
+/* One gold tab at a time: the page you are on. The Login tab used to keep a
+   gold icon and its glow on every page while its label stayed muted, which read
+   as "the profile icon is always active" — the reported bug. Gold is a
+   position marker in this bar, never a decoration; the call to sign in is the
+   gold Login pill in the header, which is on every screen anyway. So there is
+   deliberately no rule for the Login tab here: it is lit by `.active` like the
+   other three. */
 @media (max-width: 1023px) {
   /* The guest shell scrolls inside `.guest-content`, so its own padding — not
      the page's — decides whether the last row and the footer sit behind the

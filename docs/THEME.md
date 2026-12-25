@@ -231,8 +231,11 @@ gutter's width outside every card above it.
 No grey, no white tint, no blur, no sheen — "no need to gryish color. need black
 only". The tabs are Instagram-style: a flat 21px icon over a label, with no
 circle or chip behind the icon. The selected tab is a gold icon (a soft
-`drop-shadow`, not a glow box) plus a gold 600 label; the guest login tab is a
-gold icon and a muted label, because it is the one tab that is not a place.
+`drop-shadow`, not a glow box) plus a gold label; **exactly one tab is gold — the
+page you are on**. The guest bar used to keep the Login tab's icon gold with its
+glow on every page (a muted label beside it), which read as "the profile icon is
+always active"; the call to sign in is the gold Login pill in the header, not a
+permanently lit tab.
 
 ## 7. The premium layer
 
