@@ -278,8 +278,17 @@ img { display: block; max-width: 100%; }
 .registration-install-button { margin-left: auto; }
 /* Thin, low-noise "back to salons" escape on the login page — the guest shell
    promises browse-first, so the login page must never feel like a wall. */
-.login-back { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; margin: 0 0 10px; padding: 0; background: none; border: 0; color: var(--muted); font-size: 12px; font-weight: 600; }
-.login-back:hover { color: var(--gold); }
+/* A 40px-tall target, not a 32px one: this is the only way off the login page,
+   and it used to be missed by a thumb on a phone. The negative margin keeps the
+   word in exactly the place it was drawn while the hit area grows around it;
+   `touch-action: manipulation` drops the 300ms double-tap delay some mobile
+   browsers still apply, so the tap navigates on contact. It is a link, not a
+   button, because it goes somewhere — and a link still works if a script is
+   slow, which a dead button does not. */
+.login-back { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; margin: -4px 0 6px -9px; padding: 4px 9px; border-radius: 10px; background: none; border: 0; color: var(--muted); font-size: 12px; font-weight: 600; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.login-back:hover,
+.login-back:active { color: var(--gold); }
+.login-back:active { background: var(--gold-wash); }
 
 /* Official My Naai lockup — the white M monogram with "My Naai" hand-lettered
    underneath, straight from the supplied artwork. It is white on transparent,
@@ -4634,6 +4643,14 @@ h1, h2, h3 { text-wrap: balance; }
   /* Quick-action tiles under the hero use the app's caption weight. */
   .quick-action,
   .home-app-tiles button { font-weight: var(--weight-body); }
+
+  /* The login card is centred with `margin: auto`, and it grows once the
+     browser answers the two permission reads — so the whole card, and the
+     "Browse salons" link at its top, jumped ~60px a moment after the page drew,
+     under the thumb already reaching for the link. A phone aligns the card to
+     the top of the panel: a late row then grows downwards and nothing above it
+     moves. */
+  .auth-form-wrap { margin: 0 0 auto; }
 }
 @media (max-width: 380px) {
   .page-header-leading h1 { font-size: 20px; }

@@ -551,7 +551,24 @@ describe('Guest browsing flow', () => {
     expect(sessionStorage.getItem('mynaaiPendingRoute')).toBe('/salon/salon-9');
     expect(container.querySelector('.auth-page')).not.toBeNull();
     // The login page volunteers a way back to browsing — it must not feel trapped.
-    expect(buttonByText('Browse salons')).not.toBeNull();
+    const browse = container.querySelector('.login-back');
+    expect(browse).not.toBeNull();
+    // …and it goes where the guest came from, as a link, without using up the
+    // stash (the tap is what consumes it).
+    expect(browse.tagName).toBe('A');
+    expect(browse.getAttribute('href')).toBe('/salon/salon-9');
+    expect(sessionStorage.getItem('mynaaiPendingRoute')).toBe('/salon/salon-9');
+  });
+
+  it('focuses the phone field without scrolling the card the browse link sits in', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    setPath('/login');
+    await mount();
+
+    // The tap that "did nothing" was a real one: focusing the field below the
+    // fold scrolled the panel and moved the link out from under the thumb.
+    expect(focus.mock.calls.some(args => args[0] && args[0].preventScroll === true)).toBe(true);
+    focus.mockRestore();
   });
 
   it('gives the guest home a business-site footer: columns, badges, partner links', async () => {
@@ -741,7 +758,7 @@ describe('Guest browsing flow', () => {
     expect(currentPath()).toBe('/login');
     expect(sessionStorage.getItem('mynaaiPendingRoute')).toBe('/salon/salon-9');
 
-    await act(async () => { buttonByText('Browse salons').click(); });
+    await act(async () => { container.querySelector('.login-back').click(); });
     await flush();
     expect(currentPath()).toBe('/salon/salon-9');
     expect(sessionStorage.getItem('mynaaiPendingRoute')).toBeNull();

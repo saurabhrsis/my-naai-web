@@ -28,6 +28,20 @@ describe('login page — the card and its header', () => {
     expect(card).toContain('max-width: 500px');
   });
 
+  it('pins the card to the top of a phone so nothing above a tap moves', () => {
+    // The card grows when the browser answers the two permission reads (the
+    // rows are 122px). While it was centred, that growth moved the whole card
+    // — and "Browse salons" at its top — ~60px up a moment after the page drew,
+    // under the thumb already reaching for the link. The phone block aligns it
+    // to the panel's own padding instead, so a late row grows downwards.
+    const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
+    expect(phone).toContain('.auth-form-wrap { margin: 0 0 auto; }');
+    // …and the link itself is a real, thumb-sized target.
+    expect(css).toMatch(/\.login-back \{[^}]*min-height: 40px/);
+    expect(css).toMatch(/\.login-back \{[^}]*touch-action: manipulation/);
+    expect(css).toMatch(/\.login-back \{[^}]*text-decoration: none/);
+  });
+
   it('fills the top-right corner with the role chip', () => {
     const head = rule('.login-card-head');
     expect(head).toContain('justify-content: space-between');
