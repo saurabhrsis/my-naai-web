@@ -489,9 +489,9 @@ describe('the phone home lines everything up with the salon card', () => {
     const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const rule = css.match(/\.mobile-nav \{\s*border-color:([^}]*)\}/);
     expect(rule, 'the mobile nav has no surface rule').toBeTruthy();
-    expect(rule[1]).toMatch(/background-color:\s*rgba\(0, 0, 0/);
-    expect(rule[1]).toMatch(/background-image:\s*var\(--sheen\)/);
-    expect(rule[1]).not.toMatch(/linear-gradient|#1e1e1e|rgba\(18, 18, 18/);
+    // The bar is the page black — opaque, no sheen, nothing to see through.
+    expect(rule[1]).toMatch(/background:\s*var\(--black\)/);
+    expect(rule[1]).not.toMatch(/linear-gradient|#1e1e1e|rgba\(18, 18, 18|rgba\(0, 0, 0, \./);
   });
 
   it('keeps the quick-action tiles on the same granite as the cards', () => {

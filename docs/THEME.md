@@ -60,15 +60,26 @@ weights ship — `400` and `600` — and nothing else may be asked for, because 
 weight that is not shipped is a weight the browser fakes by smearing the nearest
 one.
 
-| Role | Weight | Where |
-| --- | --- | --- |
-| Heading | **600** | `h1`–`h6`, page titles, card titles, button labels |
-| Body | **600** | body copy, labels, list rows |
-| Subheading | **400** | the secondary line: help text under a field, `small`, a caption, a timestamp |
+| Role | Token | Weight | Where |
+| --- | --- | --- | --- |
+| Heading | `--weight-heading` | **600** | `h1`–`h6`, page titles, the name of a thing (service, product, salon, barber), a price, a badge, a button label, the tab you are on, `<strong>` |
+| Body | `--weight-body` | **400** | everything that is read rather than scanned: sentences, descriptions, list rows and their values, form input text, fine print |
+| Subheading | `--weight-subheading` | **400** | the secondary line, `small`, a caption, a timestamp, a "why am I here" note |
 
-Hierarchy comes from size, colour and space — not from a third weight. Poppins
-is a geometric face, so tracking is gentle (`-.02em` on large headings, not the
-`-.04em` the old Roboto sheet used).
+**Regular is the default; SemiBold is the exception.** The client's note was
+"we don't need to make all fonts bold … compare Flipkart": a commerce screen
+reads as labels at 600 and content at 400, never everything at 600. So a card
+name is 600 and the ten words under it are 400; a price is 600 and "each" is
+400; a form's label is 600 and the value the customer typed is 400. If a whole
+paragraph is 600, it is a mistake, and `<strong>` inside body copy is the only
+way to lift a phrase.
+
+Hierarchy comes from size, colour and space — not from a third weight. Type runs
+from 9.5px (the smallest acceptable label, and only on a phone) through 11–12.5px
+(metadata and secondary copy), 13–15px (content and values) to 21px (page title)
+and 25–34px (a number that is the point of the screen). Poppins is a geometric
+face, so tracking is gentle (`-.02em` on large headings, not the `-.04em` the old
+Roboto sheet used).
 
 `--font-sans` keeps `'Roboto Local'` in the stack as the fallback, so a browser
 that cannot load the woff2 still sets something legible rather than a system
@@ -171,6 +182,17 @@ Rules of thumb for anything new on a phone:
 * `styles.phoneApp.test.js` pins the block and `HomePhoneLayout.test.jsx` pins
   the ordering, the four-card cap and the tiles' actions — run both after
   touching the phone home.
+
+### The bottom bar
+
+One black bar, the same `var(--black)` as the salon card, and exactly as wide as
+the card: `left`/`right: max(15px, var(--safe-left|right))` (12px at ≤380px), so
+its edges line up with every card above it instead of sitting 5px outside them.
+No grey, no white tint, no blur, no sheen — "no need to gryish color. need black
+only". The tabs are Instagram-style: a flat 21px icon over a label, with no
+circle or chip behind the icon. The selected tab is a gold icon (a soft
+`drop-shadow`, not a glow box) plus a gold 600 label; the guest login tab is a
+gold icon and a muted label, because it is the one tab that is not a place.
 
 ## 7. The premium layer
 

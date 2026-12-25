@@ -56,7 +56,8 @@ describe('one button, two widths', () => {
     const btn = exact(shared, '.btn');
     expect(btn).toBeTruthy();
     expect(btn.body).toContain('font-size: 13px');
-    expect(btn.body).toContain('font-weight: var(--weight-body)');
+    // Regular is body copy; a button's label is one of the few SemiBold things.
+    expect(btn.body).toContain('font-weight: var(--weight-heading)');
 
     // No breakpoint re-types the bare `.btn` (the phone used to drop it to
     // 12.5px, which is what "font is different" meant).

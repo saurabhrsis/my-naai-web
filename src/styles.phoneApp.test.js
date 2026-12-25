@@ -137,9 +137,13 @@ describe('phone home = the app screen', () => {
     expect(block).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 20px/);
   });
 
-  it('gives the bottom bar the app’s circular icons', () => {
-    expect(css).toMatch(/\.mobile-nav button > svg:first-child\s*\{[^}]*border-radius:\s*50%/);
-    expect(css).toMatch(/\.mobile-nav button\.active > svg:first-child\s*\{[^}]*background:\s*var\(--gold-wash\)/);
+  it('draws the bottom bar’s tabs as flat icons, like Instagram’s', () => {
+    // No grey circle behind the icon: the bar is black and the active tab is a
+    // gold icon plus a gold label.
+    const icon = /\.mobile-nav button > svg:first-child \{([^}]*)\}/.exec(css)[1];
+    expect(icon).not.toContain('border-radius');
+    expect(icon).not.toContain('background');
+    expect(css).toMatch(/\.mobile-nav button\.active\s*\{[^}]*color:\s*var\(--gold\)[^}]*font-weight:\s*600/);
   });
 
   it('draws the brand tagline only on the phone lockup', () => {

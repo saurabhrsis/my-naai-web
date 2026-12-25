@@ -161,18 +161,18 @@ describe('the booking checkout actions stay one line', () => {
 describe('tab names are whole at every width', () => {
   it('never cuts a bottom-bar label in half, and never clips the icon', () => {
     const button = body('.mobile-nav button');
-    // The BUTTON must not clip: its icon circle (and the selected tab's glow)
-    // was cut at the bar's rounded corner. Only the label gives way.
-    expect(button).toContain('overflow: visible');
+    // The label is the only thing allowed to give way.
     expect(button).toContain('min-width: 0');
     expect(body('.mobile-nav button > span')).toContain('text-overflow: ellipsis');
     expect(body('.mobile-nav button > svg:first-child')).toContain('flex: none');
-    // …and the circle it is drawn in is a proper 50% radius, not a clipped box.
-    const iconCircle = css.match(/\.mobile-nav button > svg:first-child \{[^}]*border-radius: 50%;[^}]*\}/);
-    expect(iconCircle).not.toBeNull();
-    expect(iconCircle[0]).toContain('overflow: visible');
+    // A plain icon, Instagram-style: no grey circle behind it, no clipping.
+    const icon = body('.mobile-nav button > svg:first-child');
+    expect(icon).not.toContain('background');
+    expect(icon).not.toContain('border-radius');
     // The bar's own padding keeps every tab clear of its 20px corner radius.
     expect(body('.mobile-nav')).toContain('padding: 9px 9px 8px');
+    // …and the bar is exactly as wide as the salon card (the 15px gutter).
+    expect(body('.mobile-nav')).toContain('left: max(15px, var(--safe-left))');
   });
 
   it('wraps the filter chips instead of scrolling the last one off the edge', () => {
@@ -215,7 +215,7 @@ describe('tab names are whole at every width', () => {
     const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
     expect(desktopSource).toContain('.salon-status, .salon-distance { min-height: 24px;');
     expect(desktopSource).toContain('.booking-tabs button { min-height: 36px;');
-    expect(css).toContain('.mobile-nav { padding: 8px 6px 7px; }');
+    expect(css).toContain('.mobile-nav { padding: 8px 6px 7px; left: max(12px, var(--safe-left));');
     // …and the Male/Female filter stays beside the search box even here, at the
     // same height as the field.
     expect(css).toContain('.home-search-row .gender-toggle { padding: 3px; }');

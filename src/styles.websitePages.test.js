@@ -24,8 +24,8 @@ describe('the three reading pages', () => {
   it('sets body copy back to regular weight', () => {
     const page = rule('.site-info-screen, .partner-screen') || rule('.site-info-screen,\\n.partner-screen');
     expect(page || css).toContain('font-weight: 400');
-    // The token stays 600 — every other screen is labels, not prose.
-    expect(css).toContain('--weight-body: 600');
+    // …and that is now the whole app's body weight, not a local exception.
+    expect(css).toContain('--weight-body: 400');
   });
 
   it('keeps headings, eyebrows and buttons at 600 so the page still has hierarchy', () => {

@@ -59,7 +59,9 @@ describe('the theme', () => {
 
     expect(token('--weight-heading')).toBe('600');
     expect(token('--weight-subheading')).toBe('400');
-    expect(token('--weight-body')).toBe('600');
+    // Regular is body copy; 600 is spent on headings, titles, prices, badges,
+    // button labels and the tab you are on — not on everything.
+    expect(token('--weight-body')).toBe('400');
 
     // No rule may ask for a weight that is not loaded.
     const weights = new Set((css.match(/font-weight:\s*(\d+)/g) || []).map((line) => line.replace(/\D/g, '')));
