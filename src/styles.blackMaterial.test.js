@@ -54,7 +54,10 @@ describe('black background, black granite', () => {
     expect(body('.site-navbar')).toMatch(/background:\s*rgba\(0, 0, 0/);
     const nav = bodiesWith('.mobile-nav', 'border-color:');
     expect(nav.length, 'the bottom bar has no surface rule').toBeGreaterThan(0);
-    expect(nav[0]).toMatch(/background-color:\s*rgba\(0, 0, 0/);
+    // Black, and now opaque: it used to be rgba(0,0,0,.86) over a blur, which
+    // is the grey strip the client asked to remove.
+    expect(nav[0]).toMatch(/background:\s*var\(--black\)/);
+    expect(nav[0]).not.toMatch(/rgba\(0, 0, 0, \./);
     expect(body('.store-badge')).toMatch(/background:\s*var\(--black\)/);
     expect(body('.partner-hero-card')).toMatch(/background-color:\s*var\(--black\)/);
   });

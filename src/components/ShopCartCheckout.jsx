@@ -5,7 +5,6 @@ import {
   ChevronRight,
   CreditCard,
   LoaderCircle,
-  Lock,
   MapPin,
   ShieldCheck,
   ShoppingBag,
@@ -34,6 +33,7 @@ import { useShopSettings } from '../lib/shopSettings';
 import { normalizeStateName, stateOptionsWith } from '../lib/stateOptions';
 import { isShopGuest, shopCopy } from '../lib/shopBuyer';
 import { stashPendingRoute } from '../lib/pendingRoute';
+import { stashLoginNotice } from '../lib/loginNotice';
 import { formatCoordinates, mapsUrl, toPoint } from '../lib/geo';
 import { clearServerCart, queuePendingOrder, registerServerOrder } from '../lib/shopServerSync';
 import {
@@ -41,7 +41,6 @@ import {
   EmptyState,
   Field,
   ImageWithFallback,
-  Modal,
   PageHeader,
   SelectField,
   cx,
@@ -127,7 +126,15 @@ export function ShopCartScreen({ session, navigate, notify }) {
   const guest = isShopGuest(session);
   const { cart: lines, setQty, removeLine } = useSyncedCart(ownerId);
   const shopSettings = useShopSettings();
-  const [gateOpen, setGateOpen] = useState(false);
+  // A visitor may fill a cart freely; buying is where the account is needed.
+  // That used to open a dialog explaining the account. The client asked for the
+  // real login page instead, with one small line saying why: the dialog is
+  // gone, the cart is kept, and the login page resumes this checkout.
+  const signInToBuy = () => {
+    stashLoginNotice(copy.guestLoginNotice);
+    stashPendingRoute('/shopCheckout');
+    navigate('login', { returnTo: '/shopCheckout', role: 'USER', intent: 'shop' });
+  };
 
   const totals = cartTotals(lines, shopSettings);
   const gap = freeDeliveryGap(lines, shopSettings);
@@ -180,7 +187,7 @@ export function ShopCartScreen({ session, navigate, notify }) {
                   <div className="shop-delivery-progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
                 </>
               ) : (
-                <p>You have unlocked <strong>FREE delivery</strong> on this order 🎉</p>
+                <p>You have unlocked <strong>FREE delivery</strong> on this order</p>
               )}
             </div>
           </div>
@@ -216,7 +223,6 @@ export function ShopCartScreen({ session, navigate, notify }) {
           <ShopBillCard lines={lines} settings={shopSettings} stage="cart" />
         </aside>
       </div>
-      <ShopGuestGateDialog open={gateOpen} onClose={() => setGateOpen(false)} navigate={navigate} copy={copy} />
       <div className="shop-cart-footer">
         <div className="shop-cart-footer-amount">
           {/* The cart figure is the product value. It is NOT the amount that
@@ -228,10 +234,9 @@ export function ShopCartScreen({ session, navigate, notify }) {
           <strong>{formatCurrency(totals.subtotal)}</strong>
           <span>{cartCount(lines)} item{cartCount(lines) === 1 ? '' : 's'} · delivery at checkout</span>
         </div>
-        {/* A visitor's tap on "Proceed" opens the sign-in dialog right here —
-            no separate gate page, nothing said about accounts while they
-            shop. A signed-in account goes straight to checkout. */}
-        <Button size="large" onClick={() => (guest ? setGateOpen(true) : navigate('shopCheckout'))}>
+        {/* A visitor's tap on "Proceed" goes to the login page, with a small
+            line saying why; a signed-in account goes straight to checkout. */}
+        <Button size="large" onClick={() => (guest ? signInToBuy() : navigate('shopCheckout'))}>
           Proceed to checkout <ChevronRight size={17} />
         </Button>
       </div>
@@ -275,46 +280,22 @@ export function initialAddressFromSession(session) {
  * A visitor browses and fills a cart freely; the account is asked for at the
  * only moment it is genuinely needed: an order must belong to somebody the
  * delivery partner can call, the platform can track and the buyer can re-order
- * from My orders. So the shop says NOTHING about accounts while they shop —
- * this small dialog opens on "Proceed to checkout", states the three things
- * the account buys them, and then the OTP page takes over.
+ * from My orders. It is asked for by SENDING THEM TO THE LOGIN PAGE with one
+ * small line of copy ("instead of modal redirect to login page and just show
+ * small info to login"), not by a dialog full of bullet points.
  *
- * Signing in is not a dead end: the cart stays exactly as it is and
- * `completeAuth` merges it into the account (`adoptGuestCart`) before resuming
- * `/shopCheckout`, so the visitor lands on a prefilled checkout with the same
- * basket.
+ * Signing in is not a dead end: the cart stays exactly as it is, the checkout
+ * route is stashed, and `completeAuth` merges the cart into the account
+ * (`adoptGuestCart`) before resuming it, so the visitor lands on a prefilled
+ * checkout with the same basket.
  * ------------------------------------------------------------------ */
-export function ShopGuestGateDialog({ open, onClose, navigate, copy }) {
-  const returnTo = '/shopCheckout';
-  const signIn = () => {
-    // The resume target for the auth flow; `guestNavigate` stashes it too, and
-    // `completeAuth` resolves it for the USER role, so this works from the
-    // public shell as well as from any future signed-out branch.
-    stashPendingRoute(returnTo);
-    navigate('login', { returnTo, role: 'USER' });
-  };
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title={copy.guestCheckoutTitle}
-      size="sm"
-      footer={(
-        <div className="shop-gate-actions">
-          <Button onClick={signIn}>{copy.guestCheckoutCta}</Button>
-          <Button variant="secondary" onClick={onClose}>{copy.guestCheckoutBack}</Button>
-        </div>
-      )}
-    >
-      <span className="shop-gate-icon" aria-hidden="true"><Lock size={17} /></span>
-      <p className="shop-gate-lead">{copy.guestCheckoutLead}</p>
-      <ul className="shop-gate-points">
-        {copy.guestCheckoutPoints.map(point => (
-          <li key={point}><CheckCircle2 size={13} aria-hidden="true" /><span>{point}</span></li>
-        ))}
-      </ul>
-    </Modal>
-  );
+function GuestCheckoutRedirect({ navigate, copy }) {
+  useEffect(() => {
+    stashLoginNotice(copy.guestLoginNotice);
+    stashPendingRoute('/shopCheckout');
+    navigate('login', { returnTo: '/shopCheckout', role: 'USER', intent: 'shop' }, { replace: true });
+  }, [copy.guestLoginNotice, navigate]);
+  return <p className="shop-gate-redirect" role="status">{copy.guestLoginNotice}</p>;
 }
 
 export function ShopCheckoutScreen({ session, navigate, notify }) {
@@ -603,15 +584,15 @@ export function ShopCheckoutScreen({ session, navigate, notify }) {
     );
   }
 
-  // Visitors do not check out here. This route is public so a deep link (or a
-  // resume that raced the merge) lands somewhere sensible: the bill is behind
-  // the dialog, and closing it returns to the cart.
+  // Visitors do not check out here. This route stays public so a deep link (or
+  // a resume that raced the cart merge) lands somewhere sensible — and that
+  // somewhere is the login page, with the same one-line note the cart's
+  // Proceed button leaves. Nothing is bought without an account.
   if (isShopGuest(session)) {
     return (
       <div className="screen shop-checkout-screen">
         <PageHeader title="Checkout" onBack={() => navigate('shopCart')} />
-        <ShopGuestGateDialog open onClose={() => navigate('shopCart')} navigate={navigate} copy={copy} />
-        <ShopBillCard lines={lines} settings={shopSettings} stage="cart" title="Your cart" />
+        <GuestCheckoutRedirect navigate={navigate} copy={copy} />
       </div>
     );
   }

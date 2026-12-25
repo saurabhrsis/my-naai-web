@@ -50,7 +50,7 @@ describe('login page — the card and its header', () => {
 
   it('fits brand and chip on the narrowest phones instead of wrapping', () => {
     const small = css.slice(css.indexOf('@media (max-width: 379px)'));
-    expect(small).toContain('.login-card-head .login-hero-badge { padding: 5px 8px; font-size: 9.5px; }');
+    expect(small).toContain('.login-card-head .login-hero-badge { padding: 5px 8px; font-size: 11px; }');
     expect(small).toContain('.auth-form-wrap { padding: 16px; border-radius: 22px; }');
   });
 });
@@ -95,7 +95,7 @@ describe('login page — the role pills', () => {
 
   it('tightens the pills rather than wraps a word on a narrow phone', () => {
     expect(css).toContain('@media (max-width: 420px)');
-    expect(css).toContain('.role-switch button { gap: 5px; padding: 7px 9px; font-size: 11.5px; }');
+    expect(css).toContain('.role-switch button { gap: 5px; padding: 7px 9px; font-size: 12px; }');
     expect(css).toContain('.role-switch button svg { width: 14px; height: 14px; }');
   });
 });

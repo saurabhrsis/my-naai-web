@@ -671,14 +671,16 @@ describe('Guest browsing flow', () => {
     expect(container.querySelector('.auth-page')).toBeNull();
     expect(container.querySelector('.shop-cart-screen')).not.toBeNull();
 
-    // Checkout is where the account is asked for — a small dialog over the
-    // bill, never a bounce straight to the OTP form.
+    // Checkout is where the account is asked for — and it asks on the real
+    // login page, with one small line of copy, not a dialog.
     addToCart('guest', { id: 'sp1', name: 'Beard Oil 30ml', price: 199, image: '', category: 'beard-grooming', gender: 'men' });
     await act(async () => { goto('/shopCheckout'); });
     await flush();
-    expect(container.querySelector('.auth-page')).toBeNull();
-    expect(container.querySelector('.modal-card')).not.toBeNull();
-    expect(container.querySelector('.modal-card').textContent).toContain('Sign in to place this order');
+    expect(container.querySelector('.modal-card')).toBeNull();
+    expect(container.querySelector('.auth-page')).not.toBeNull();
+    // The page itself says why: it is the login page in "place your order" mode.
+    expect(container.textContent).toContain('Sign in to place your order');
+    expect(sessionStorage.getItem('mynaaiPendingRoute')).toBe('/shopCheckout');
 
     // Order history is NOT public: it belongs to the signed-in dashboard.
     await act(async () => { goto('/shopOrders'); });

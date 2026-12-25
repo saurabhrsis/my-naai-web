@@ -25,7 +25,7 @@ other colour to the website or the app".
 | `--gold-wash` | `rgba(241, 185, 108, 0.12)` | chips and highlights |
 | `--muted` / `--muted-light` | `#9aa1a3` / `#c6cbcc` | secondary type |
 | `--white` | `#ffffff` | type |
-| `--red` / `--green` | `#f27b74` / `#6ed19e` | errors / success ("Open now") |
+| `--red` / `--green` | `#f27b74` / `#6ed19e` | a form error and a success dot ("Open now") — **never a surface**; an informational row is a gold wash (`--gold-wash`) under a gold hairline |
 | `--product-tile` | `#f4f4f4` | the light frame behind a product photo |
 
 Alpha values are those colours thinned, never new colours: a 30% gold hairline
@@ -55,20 +55,45 @@ the button language and the "no subtitle" rule are clearest:
 
 Poppins, **self-hosted** through `@fontsource/poppins` (imported in
 `src/main.jsx`), never a font CDN: this is an installed PWA and it must render
-its own type offline, on the first paint, without a third-party request. Two
-weights ship — `400` and `600` — and nothing else may be asked for, because a
-weight that is not shipped is a weight the browser fakes by smearing the nearest
-one.
+its own type offline, on the first paint, without a third-party request. Three
+weights ship — the same three the mobile app registers: `400`, `500`, `600`.
+Nothing else may be asked for, because a weight that is not shipped is a weight
+the browser fakes by smearing the nearest one.
 
-| Role | Weight | Where |
-| --- | --- | --- |
-| Heading | **600** | `h1`–`h6`, page titles, card titles, button labels |
-| Body | **600** | body copy, labels, list rows |
-| Subheading | **400** | the secondary line: help text under a field, `small`, a caption, a timestamp |
+| Role | Token | Weight | Where |
+| --- | --- | --- | --- |
+| Heading | `--weight-heading` | **600** | `h1`–`h6`, page titles, section heads, a price, a badge, a button label, `<strong>` |
+| Medium | `--weight-medium` | **500** | the name of a thing (product, salon, service), a field label, the value inside an input, a secondary action such as *Book now* or *each* |
+| Body | `--weight-body` | **400** | everything that is read rather than scanned: sentences, descriptions, list rows and their values, meta, captions, tabs |
+| Subheading | `--weight-subheading` | **400** | the secondary line, `small`, a timestamp, a "why am I here" note |
 
-Hierarchy comes from size, colour and space — not from a third weight. Poppins
-is a geometric face, so tracking is gentle (`-.02em` on large headings, not the
-`-.04em` the old Roboto sheet used).
+**Regular is the default; SemiBold is the exception.** The client's note was
+"we don't need to make all fonts bold … compare Flipkart": a commerce screen
+reads as headings at 600, names and labels at 500, content at 400 — never
+everything at 600. So a card name is 500 and the ten words under it are 400; a
+price is 600 and "each" is 400; a form's label is 500 and the value the customer
+typed is 500. If a whole paragraph is 600, it is a mistake, and `<strong>` inside
+body copy is the only way to lift a phrase.
+
+The bottom tab bar is deliberately the exception: both states are 400 and only
+the colour changes, exactly as in the app.
+
+**The ladder is the app's ladder.** On a phone the theme snaps every size to one
+of six steps, so a web screen and an app screen are set from the same sheet:
+
+| Step | Used for |
+| --- | --- |
+| **24 / 600** | a page headline (tracking `-1px`, matching the app) |
+| **20 / 600** | a section heading, a page title inside the bars |
+| **16 / 500** | card and product names, the value inside an input, a price at 600 |
+| **14 / 400** | body copy, a primary button label at 600 |
+| **12 / 400** | labels, field labels (500), meta, secondary actions |
+| **11 / 400** | captions, tabs, badges, MRP, fine print |
+
+Desktop may still interpolate between those steps with `clamp()`; the phone does
+not, and the phone block at the end of `src/styles.css` has the last word.
+Poppins is a geometric face, so tracking is gentle (`-.02em` on large headings,
+not the `-.04em` the old Roboto sheet used).
 
 `--font-sans` keeps `'Roboto Local'` in the stack as the fallback, so a browser
 that cannot load the woff2 still sets something legible rather than a system
@@ -135,7 +160,9 @@ under an `h1`. The two exceptions, both deliberate:
 
 * No `subtitle=` — the prop no longer exists.
 * Use the tokens (`var(--gold)`, `var(--card)`, `var(--muted)`), never a hex.
-* Use `600` for anything that is read, `400` for anything that is glanced at.
+* Use `600` for a heading, a price, a badge or a button label, `500` for the
+  name of a thing, a label or an input value, and `400` for everything that is
+  read as a sentence. Never all three in one block.
 * `min-width: 0` and wrapping labels on anything that sits in a flex row, so a
   long label grows the button instead of spilling out of it (see
   `styles.buttonFit.test.js`).
@@ -171,6 +198,21 @@ Rules of thumb for anything new on a phone:
 * `styles.phoneApp.test.js` pins the block and `HomePhoneLayout.test.jsx` pins
   the ordering, the four-card cap and the tiles' actions — run both after
   touching the phone home.
+
+### The bottom bar
+
+One black bar, the same `var(--black)` as the salon card, and **exactly as wide
+as the card at every size**: `left`/`right: max(15px, var(--safe-left|right))` on
+a phone (the same 15px at ≤380px, because the card does not narrow there), and
+`30px` between 640 and 759px, where the salon band adds its own 14px of padding
+and the cards therefore start at 30. The bar follows the card, never the
+viewport — at a viewport gutter it was the widest thing on the screen, hanging a
+gutter's width outside every card above it.
+No grey, no white tint, no blur, no sheen — "no need to gryish color. need black
+only". The tabs are Instagram-style: a flat 21px icon over a label, with no
+circle or chip behind the icon. The selected tab is a gold icon (a soft
+`drop-shadow`, not a glow box) plus a gold 600 label; the guest login tab is a
+gold icon and a muted label, because it is the one tab that is not a place.
 
 ## 7. The premium layer
 
@@ -209,7 +251,7 @@ Two practical rules:
 
 `src/styles.premium.test.js` pins all of it: the tokens, the bloom, the sheen,
 the scrim order, the flat gold primary, the glass bars, the opacity-only
-fade, the reduced-motion block — and that the palette and the two type weights
+fade, the reduced-motion block — and that the palette and the three type weights
 are still the theme's.
 
 ## 8. Applying the same theme to the admin panel

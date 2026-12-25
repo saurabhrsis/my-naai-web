@@ -24,8 +24,8 @@ describe('the three reading pages', () => {
   it('sets body copy back to regular weight', () => {
     const page = rule('.site-info-screen, .partner-screen') || rule('.site-info-screen,\\n.partner-screen');
     expect(page || css).toContain('font-weight: 400');
-    // The token stays 600 — every other screen is labels, not prose.
-    expect(css).toContain('--weight-body: 600');
+    // …and that is now the whole app's body weight, not a local exception.
+    expect(css).toContain('--weight-body: 400');
   });
 
   it('keeps headings, eyebrows and buttons at 600 so the page still has hierarchy', () => {
@@ -37,7 +37,7 @@ describe('the three reading pages', () => {
     expect(parseFloat(rule('.site-info-card p').match(/font-size: ([^;]+)/)?.[1] || 0)).toBeGreaterThanOrEqual(13);
     expect(rule('.site-info-card p')).toContain('line-height: 1.7');
     expect(parseFloat(rule('.site-info-card h2').match(/font-size: ([^;]+)/)?.[1] || 0)).toBeGreaterThanOrEqual(16);
-    expect(css).toMatch(/\.partner-benefit p,\s*\.partner-step p \{ font-size: 13px/);
+    expect(css).toMatch(/\.partner-benefit p,\s*\.partner-step p \{ font-size: 14px/);
   });
 
   it('gives the support arrow a real tap target', () => {

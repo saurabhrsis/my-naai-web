@@ -50,7 +50,7 @@ describe('the expired-subscription notice on a phone', () => {
   });
 
   it('keeps the copy readable, not the app-wide bold default', () => {
-    expect(rule('.subscription-ended-body p')).toContain('font-size: 13px');
+    expect(rule('.subscription-ended-body p')).toContain('font-size: 14px');
     // Body copy is 600 by default in this app; paragraphs opt back to 400.
     expect(rule('.subscription-ended-body p')).toContain('font-weight: 400');
     expect(rule('.subscription-ended-list li')).toContain('font-weight: 400');
@@ -78,7 +78,7 @@ describe('the renewal screen on a phone', () => {
     expect(card).toContain("'note note'");
     expect(card).toContain('min-height: 0');
     // The price is still the biggest thing on the card.
-    expect(phone).toMatch(/\.plan-card > strong \{[^}]*font-size: 23px/);
+    expect(phone).toMatch(/\.plan-card > strong \{[^}]*font-size: 24px/);
   });
 
   it('stops the badge and the radio floating out of the card', () => {
@@ -92,7 +92,7 @@ describe('the renewal screen on a phone', () => {
 
   it('tightens the intro and the benefits instead of repeating the header', () => {
     expect(phone).toMatch(/\.subscription-intro \{[^}]*padding: 12px[^}]*margin-bottom: 14px/);
-    expect(phone).toMatch(/\.subscription-intro strong \{[^}]*font-size: 13\.5px/);
+    expect(phone).toMatch(/\.subscription-intro strong \{[^}]*font-size: 14px/);
     expect(phone).toMatch(/\.plan-benefits \{[^}]*font-size: 11px/);
   });
 });

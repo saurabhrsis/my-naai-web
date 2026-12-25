@@ -84,7 +84,9 @@ describe('the premium layer', () => {
   it('puts the header, the bottom bar and the site bar on glass', () => {
     // The override adds deeper glass than the bar's first rule.
     expect(css).toMatch(/\.site-navbar\s*\{[^}]*backdrop-filter: blur\(18px\) saturate\(1\.25\)/);
-    expect(css).toMatch(/\.mobile-nav\s*\{[^}]*backdrop-filter: blur\(22px\)/);
+    // The bottom bar is NOT glass any more: opaque black, like the cards.
+    expect(css).toMatch(/\.mobile-nav\s*\{[^}]*background: var\(--black\)/);
+    expect(css).not.toMatch(/\.mobile-nav\s*\{[^}]*backdrop-filter/);
     // The app's top bar is a pane: page black plus a 1px light edge.
     expect(css).toMatch(/\.mobile-shell-bar\s*\{\s*background: var\(--black\);/);
   });

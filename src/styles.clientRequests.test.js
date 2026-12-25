@@ -130,7 +130,8 @@ describe('5 — the bottom bar gives its four tabs room (counts unchanged)', () 
     const bar = body('.mobile-nav');
     // The bar's own padding still keeps each tab clear of the 20px corner; the
     // separation between the tabs is the gap.
-    expect(bar).toContain('padding: 9px 9px 8px');
+    expect(bar).toContain('height: 64px');
+    expect(bar).toContain('padding: 8px 9px');
     expect(bar).toContain('column-gap: 8px');
     // The grid is still driven by the tab count, not hard-coded.
     expect(bar).toContain('grid-template-columns: repeat(4, minmax(0, 1fr))');

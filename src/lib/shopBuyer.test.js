@@ -62,8 +62,9 @@ describe('shopCopy', () => {
     expect(customer.addressFieldLabel).toBe('Delivery address');
     expect(customer.cartEmptyHint).toContain('your door');
     expect(customer.deliveryLine).toContain('your address');
-    // A guest fills a cart and meets the sign-in gate at checkout.
+    // A guest fills a cart and is sent to the login page at checkout, where
+    // one small line says why (there is no dialog any more).
     expect(guest.isGuest).toBe(true);
-    expect(guest.guestCheckoutCta).toMatch(/sign in/i);
+    expect(guest.guestLoginNotice).toMatch(/sign in/i);
   });
 });

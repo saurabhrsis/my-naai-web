@@ -44,9 +44,9 @@ describe('button labels fit their buttons', () => {
   it('gives two-button action bars one row each on a phone', () => {
     // "Save and continue to payment" beside "Cancel" — the reported pair.
     expect(phone).toMatch(/\.editor-actions \.btn[^{]*\{[^}]*flex:\s*1 1 100%/);
-    // The label keeps the shared 13px: a phone used to drop it to 12.5px, which
+    // The label keeps the shared size (the app's 14px): a phone used to drop it, which
     // made the same button print in two different fonts across devices.
-    expect(btn).toMatch(/font-size:\s*13px/);
+    expect(btn).toMatch(/font-size:\s*14px/);
     expect(phone).not.toMatch(/(?:^|\n)\s*\.btn\s*\{[^}]*font-size:/);
   });
 

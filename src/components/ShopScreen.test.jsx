@@ -346,7 +346,8 @@ describe('ShopScreen', () => {
     // 4:3, not square: a square photo made the card as tall as it is wide and
     // pushed the buying copy into a stripe at the bottom.
     expectPhone('.shop-card-media', /aspect-ratio:\s*4\s*\/\s*3/);
-    expectPhone('.shop-card-body h3', /font-size:\s*13px/);
+    // The card's name is the app's 16 Medium on a phone.
+    expectPhone('.shop-card-body h3', /font-size:\s*16px/);
     // No reserved second line: a one-line name used to leave a gap the height
     // of another line between the name and the brand line.
     expect(phone('.shop-card-body h3').body).not.toMatch(/min-height/);
@@ -1427,52 +1428,41 @@ describe('the shop for customers and website visitors', () => {
     expect(more.textContent.replace(/\s+/g, ' ')).not.toMatch(/\(\d+\)/);
   });
 
-  it('opens a small sign-in dialog when a visitor tries to check out', async () => {
+  it('sends a visitor to the login page with one small line, not a dialog', async () => {
     addToCart('guest', { id: 'sp1', name: 'Beard Oil 30ml', price: 199, mrp: 0, image: '', category: 'beard-grooming', gender: 'men' });
+    sessionStorage.clear();
     const navigate = vi.fn();
     const { container } = await render(<ShopCartScreen session={null} navigate={navigate} notify={vi.fn()} />);
 
-    // The cart itself carries no account copy — the dialog is the only place.
+    // The cart itself carries no account copy — the login page says why.
     expect(container.querySelector('.shop-guest-note')).toBeNull();
     expect(container.textContent).not.toMatch(/sign in to place the order/i);
 
     await act(async () => { buttonsContaining('Proceed to checkout', container)[0].click(); });
-    // The dialog, not a gate page and not the login page yet.
-    expect(navigate).not.toHaveBeenCalled();
-    const dialog = document.querySelector('.modal-card');
-    expect(dialog).toBeTruthy();
-    expect(dialog.textContent).toContain('Sign in to place this order');
-    // Small, and it says what the account is for.
-    expect(dialog.textContent).toMatch(/phone number/i);
-    expect(dialog.textContent).toMatch(/tracked/i);
-    expect(dialog.querySelectorAll('li')).toHaveLength(3);
 
-    // "Keep shopping" closes it and leaves the cart where it was.
-    await act(async () => { buttonsContaining('Keep shopping', dialog)[0].click(); });
+    // Straight to the real login page: no dialog anywhere, and the checkout is
+    // stashed so signing in lands back on it with the cart intact.
     expect(document.querySelector('.modal-card')).toBeNull();
-    expect(navigate).not.toHaveBeenCalled();
-
-    // The sign-in action requests a CUSTOMER account and resumes checkout.
-    await act(async () => { container.querySelector('.shop-cart-footer .btn').click(); });
-    const again = document.querySelector('.modal-card');
-    await act(async () => { buttonsContaining('Sign in / Create account', again)[0].click(); });
-    expect(navigate).toHaveBeenCalledWith('login', { returnTo: '/shopCheckout', role: 'USER' });
+    expect(navigate).toHaveBeenCalledWith('login', { returnTo: '/shopCheckout', role: 'USER', intent: 'shop' });
+    expect(sessionStorage.getItem('mynaaiPendingRoute')).toBe('/shopCheckout');
+    // …and the one line it will show is the small info the client asked for.
+    expect(sessionStorage.getItem('mynaai:relogin-notice')).toMatch(/sign in to place this order/i);
+    expect(sessionStorage.getItem('mynaai:relogin-notice')).toMatch(/cart is saved/i);
   });
 
-  it('still explains itself on a direct /shopCheckout link, over the bill', async () => {
+  it('sends a direct /shopCheckout link to the login page too, over the bill', async () => {
     addToCart('guest', { id: 'sp1', name: 'Beard Oil 30ml', price: 199, mrp: 0, image: '', category: 'beard-grooming', gender: 'men' });
+    sessionStorage.clear();
     const navigate = vi.fn();
     const { container } = await render(<ShopCheckoutScreen session={null} navigate={navigate} notify={vi.fn()} />);
 
     // No address form for a visitor …
     expect(container.querySelector('input[autocomplete="name"]')).toBeNull();
-    // … the dialog is open over the bill, and closing it goes back to the cart.
-    expect(document.querySelector('.modal-card').textContent).toContain('Sign in to place this order');
-    // The bill underneath still totals the basket they filled.
-    expect(container.textContent).toMatch(/Item total/);
-    expect(container.querySelector('.shop-bill-card')).toBeTruthy();
-    await act(async () => { buttonsContaining('Keep shopping', document.querySelector('.modal-card'))[0].click(); });
-    expect(navigate).toHaveBeenCalledWith('shopCart');
+    // … and no dialog: the page hands over to login on the first paint.
+    expect(document.querySelector('.modal-card')).toBeNull();
+    expect(navigate).toHaveBeenCalledWith('login', { returnTo: '/shopCheckout', role: 'USER', intent: 'shop' }, { replace: true });
+    // The line that says why is on screen for the moment before the redirect.
+    expect(container.querySelector('.shop-gate-redirect').textContent).toMatch(/sign in to place this order/i);
   });
 
   it('prefills a customer checkout from the customer profile, and keeps the salon one for partners', async () => {

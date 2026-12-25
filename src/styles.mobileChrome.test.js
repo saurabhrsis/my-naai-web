@@ -82,7 +82,9 @@ describe('a long salon name can never hide the card buttons', () => {
     expect(cta).not.toContain('gradient');
     expect(cta).toContain('color: var(--black)');
     expect(cta).toContain('border-radius: 999px');
-    expect(cta).toContain('font-size: 11.5px');
+    // Book now carries the app's 12 Medium label.
+    expect(cta).toContain('font-size: 12px');
+    expect(cta).toContain('font-weight: var(--weight-medium)');
     // No breakpoint may repaint it differently: the old ≤520px override turned
     // it into a 9px-radius 10.5px box.
     expect(css).not.toMatch(/\.card-book-button \{[^}]*border-radius: 9px/);
@@ -161,18 +163,25 @@ describe('the booking checkout actions stay one line', () => {
 describe('tab names are whole at every width', () => {
   it('never cuts a bottom-bar label in half, and never clips the icon', () => {
     const button = body('.mobile-nav button');
-    // The BUTTON must not clip: its icon circle (and the selected tab's glow)
-    // was cut at the bar's rounded corner. Only the label gives way.
-    expect(button).toContain('overflow: visible');
+    // The label is the only thing allowed to give way.
     expect(button).toContain('min-width: 0');
     expect(body('.mobile-nav button > span')).toContain('text-overflow: ellipsis');
     expect(body('.mobile-nav button > svg:first-child')).toContain('flex: none');
-    // …and the circle it is drawn in is a proper 50% radius, not a clipped box.
-    const iconCircle = css.match(/\.mobile-nav button > svg:first-child \{[^}]*border-radius: 50%;[^}]*\}/);
-    expect(iconCircle).not.toBeNull();
-    expect(iconCircle[0]).toContain('overflow: visible');
+    // A plain icon, Instagram-style: no grey circle behind it, no clipping.
+    const icon = body('.mobile-nav button > svg:first-child');
+    expect(icon).not.toContain('background');
+    expect(icon).not.toContain('border-radius');
     // The bar's own padding keeps every tab clear of its 20px corner radius.
-    expect(body('.mobile-nav')).toContain('padding: 9px 9px 8px');
+    // The bar is the app's: 64px tall, 8px of padding inside it.
+    expect(body('.mobile-nav')).toContain('height: 64px');
+    expect(body('.mobile-nav')).toContain('padding: 8px 9px');
+    // …and the bar is exactly as wide as the salon card (the 15px gutter).
+    expect(body('.mobile-nav')).toContain('left: max(15px, var(--safe-left))');
+
+    // The card's gutter moves with the band above 640px, and the bar moves
+    // with it: a bar that keeps the viewport's gutter ends up wider than every
+    // card under it.
+    expect(css).toContain('@media (min-width: 640px) and (max-width: 759px) {\n  .mobile-nav { left: max(30px, var(--safe-left)); right: max(30px, var(--safe-right)); }');
   });
 
   it('wraps the filter chips instead of scrolling the last one off the edge', () => {
@@ -215,7 +224,7 @@ describe('tab names are whole at every width', () => {
     const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
     expect(desktopSource).toContain('.salon-status, .salon-distance { min-height: 24px;');
     expect(desktopSource).toContain('.booking-tabs button { min-height: 36px;');
-    expect(css).toContain('.mobile-nav { padding: 8px 6px 7px; }');
+    expect(css).toContain('.mobile-nav { padding: 8px 6px; height: 64px; left: max(15px, var(--safe-left));');
     // …and the Male/Female filter stays beside the search box even here, at the
     // same height as the field.
     expect(css).toContain('.home-search-row .gender-toggle { padding: 3px; }');
@@ -228,9 +237,10 @@ describe('tab names are whole at every width', () => {
 // rule by rule.
 describe('the type scale', () => {
   it('names four steps in the theme block', () => {
-    expect(root).toContain('--text-micro: 9.5px');
-    expect(root).toContain('--text-fine: 11px');
-    expect(root).toContain('--text-small: 12.5px');
+    // The app's ladder (globalFont.js): 11 / 12 / 14 / 16 / 20 / 24.
+    expect(root).toContain('--text-micro: 11px');
+    expect(root).toContain('--text-fine: 12px');
+    expect(root).toContain('--text-small: 12px');
     expect(root).toContain('--text-body: 14px');
   });
 
@@ -241,8 +251,11 @@ describe('the type scale', () => {
 
   it('uses the steps, and one weight apart for the selected tab', () => {
     expect(body('.mobile-nav button')).toContain('font-size: var(--text-micro)');
-    expect(body('.mobile-nav button')).toContain('font-weight: 400');
-    expect(body('.mobile-nav button.active')).toContain('font-weight: 600');
+    // The app keeps a tab label Regular in both states — the gold is what says
+    // which tab you are on, not a second weight.
+    expect(body('.mobile-nav button')).toContain('font-weight: var(--weight-body)');
+    expect(body('.mobile-nav button.active')).toContain('font-weight: var(--weight-body)');
+    expect(body('.mobile-nav button.active')).toContain('color: var(--gold)');
     expect(body('.booking-tabs button')).toContain('font-size: var(--text-fine)');
     expect(body('.booking-tabs button.active')).toContain('font-weight: 600');
     expect(body('.booking-mode-switch button')).toContain('font-size: var(--text-small)');
@@ -262,7 +275,7 @@ describe('page titles on a phone', () => {
     const block = mobileHeadings();
     const title = /\.page-header-leading h1 \{([^}]*)\}/.exec(block);
     expect(title).not.toBeNull();
-    expect(title[1]).toContain('font-size: 21px');
+    expect(title[1]).toContain('font-size: 20px');
     expect(title[1]).toContain('-webkit-line-clamp: 2');
     expect(title[1]).toContain('white-space: normal');
     // …and the desktop ellipsis is turned off, not merely inherited.
@@ -270,8 +283,10 @@ describe('page titles on a phone', () => {
     expect(title[1]).not.toContain('nowrap');
   });
 
-  it('keeps a smaller step for a 320–360px phone', () => {
-    const small = /@media \(max-width: 380px\) \{\s*\.page-header-leading h1 \{ font-size: 19px; \}/.exec(css);
+  it('keeps the title on the app one-step heading size on a 320–360px phone', () => {
+    // The app has no smaller title step: 19px would be off-ladder, and
+    // the heading already wraps rather than truncating.
+    const small = /@media \(max-width: 380px\) \{\s*\.page-header-leading h1 \{ font-size: 20px; \}/.exec(css);
     expect(small).not.toBeNull();
   });
 
@@ -319,7 +334,7 @@ describe('the mobile search row is one 46px line', () => {
 
   it('keeps the search icon and placeholder inside the shorter field', () => {
     const block = phoneBlock();
-    expect(block).toContain('.search-field input::placeholder { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; }');
+    expect(block).toContain('.search-field input::placeholder { overflow: hidden; font-size: 12px; text-overflow: ellipsis; }');
     expect(/\.home-search-row \.search-field \{([^}]*)\}/.exec(block)[1]).toContain('padding: 0 14px');
   });
 });
@@ -348,7 +363,7 @@ describe('every salon card fills its frame the same way', () => {
   });
 
   it('fits the search placeholder into the narrower field', () => {
-    expect(phoneBlock()).toContain('.search-field input::placeholder { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; }');
+    expect(phoneBlock()).toContain('.search-field input::placeholder { overflow: hidden; font-size: 12px; text-overflow: ellipsis; }');
     expect(css).toContain('.search-field input::placeholder { font-size: 12px; }');
   });
 });

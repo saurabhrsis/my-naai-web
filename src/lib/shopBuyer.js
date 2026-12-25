@@ -82,16 +82,8 @@ export function shopCopy(session) {
     // A visitor can look at everything AND fill a cart; the account is asked
     // for at the moment of purchase, when its value is obvious (the order has
     // to reach a person and be trackable afterwards). The shop itself says
-    // nothing about it — this copy is only used by the small dialog that opens
-    // when the visitor taps "Proceed to checkout".
-    guestCheckoutTitle: 'Sign in to place this order',
-    guestCheckoutLead: 'One OTP signs you in — and creates your account if you are new. Your cart is kept.',
-    guestCheckoutPoints: [
-      'Delivery needs a phone number we can call.',
-      'The order can be tracked and cancelled before it ships.',
-      'Reorder from My orders any time.',
-    ],
-    guestCheckoutCta: 'Sign in / Create account',
-    guestCheckoutBack: 'Keep shopping',
+    // nothing about it: tapping "Proceed to checkout" sends the visitor to the
+    // login page, and this is the one small line it shows there — no dialog.
+    guestLoginNotice: 'Sign in to place this order — your cart is saved and you come straight back to checkout.',
   };
 }
