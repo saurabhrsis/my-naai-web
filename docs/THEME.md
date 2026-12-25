@@ -145,6 +145,36 @@ disabled or closed action, which must read as "not now" rather than as a filled
 slab. A shared screenshot of the app is the reason: the app's screens each have
 exactly one gold block on them.
 
+### The action at the foot of a flow
+
+"Continue button, Confirm Booking Button, Select service continue button, make
+all Same and also decrease the width of button." They were three different
+controls — 11px type on a 42px pill in the sticky bars, 14px on a 44px pill in
+the review sheet, and a 100%-wide block on the shop checkout. One rule now draws
+all of them (`.sticky-continue .btn`, `.schedule-total .btn`,
+`.booking-review-actions .btn:not(.btn-secondary)`, `.shop-proceed-button`):
+
+* **14px SemiBold on a 44px pill**, radius 999, flat gold with black words.
+* **Narrower than the bar**: the pill is sized by its own label, centred, with a
+  208px floor so "Book salon" still reads as a button and not as a chip. It is
+  never `width: 100%` — that is what made the same action look like a different
+  control on each screen.
+* On a phone the sticky bar **stacks** (label, then the centred pill). At
+  ≥640px it is one row with the label on the left and the pill on the right.
+
+## 3a. Selects
+
+"In some device select is not showing correctly." A native `<select>` hands its
+menu to the platform, and on some Androids that popup is narrow enough to wrap
+every long option ("Andhra / Pradesh", "Chhattisg / arh"). `SelectField` therefore
+draws its own: a `.select-trigger` on the field's black box, and a
+`.select-menu` panel positioned from the trigger's rect — `position: fixed`,
+`white-space: nowrap` on every option, width from the longest label, clamped to
+the viewport, and flipped above the trigger when there is no room below. The
+value still lives in a hidden `.select-native` `<select>`, so a form, an autofill
+rule or a password manager reads it exactly as before. Keyboard: arrows move,
+Enter chooses, Escape closes; a tap outside or a page scroll closes it too.
+
 ## 4. No page subtitles
 
 `PageHeader` renders a title, an optional **eyebrow** above it, and the page's
