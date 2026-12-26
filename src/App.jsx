@@ -282,6 +282,23 @@ export function resolveResumeRoute(role, hash) {
   return knownRoutes.includes(parsed.name) ? parsed : null;
 }
 
+// Where a session that has just authenticated lands.
+//
+// "Salon account bante hi shop pe": a salon coming out of registration carries
+// `landing: 'shop'` — wholesale product sales are the business, booking
+// activation comes later — and that landing wins over everything else. It wins
+// over a stashed guest route (a partner who wandered in from a customer page
+// must not be resumed into it) and over the onboarding editor (registration
+// already collected the profile, so a slow or failed profile probe must not
+// divert a brand-new account there).
+export function landingRouteForSession({ role, landing, resumeName, isNewSalon }) {
+  const salon = String(role || '').toUpperCase() === 'SALON';
+  if (salon && landing) return landing;
+  if (salon && isNewSalon) return 'editProfile';
+  if (resumeName) return resumeName;
+  return salon ? 'queue' : 'home';
+}
+
 // Hand the API whatever token we have — and never hold the visitor hostage to
 // it. Alerts are the product's own feature, so they are offered, explained and
 // retryable; they are not a toll gate on the way in. If the API still insists on
@@ -463,6 +480,25 @@ function AppRoot() {
       }
     }
     const { landing: _landing, ...sessionToStore } = resolvedSession || {};
+    // A salon that has just come out of registration goes straight to the Shop,
+    // so nothing on the way may flag it as unfinished. The profile probe above
+    // counts a missing location or an empty service list as "needs completion",
+    // and neither is part of the registration form — without this the brand-new
+    // partner is bounced into the onboarding editor instead of the Shop. The
+    // flags are cleared at every level the session reader looks at
+    // (top-level, `user`, `user.salon`), because `persistSession` re-derives
+    // `isNewSalon` from them on the way to storage.
+    if (landing && String(sessionToStore.role || '').toUpperCase() === 'SALON') {
+      const user = sessionToStore.user && typeof sessionToStore.user === 'object' ? sessionToStore.user : {};
+      const salon = user.salon && typeof user.salon === 'object' ? user.salon : null;
+      sessionToStore.isNewSalon = false;
+      sessionToStore.user = {
+        ...user,
+        isNewSalon: false,
+        profileCompleted: true,
+        ...(salon ? { salon: { ...salon, isNewSalon: false, profileCompleted: true } } : {}),
+      };
+    }
     const stored = saveSession(sessionToStore);
     setSession(stored);
     // A visitor who filled a cart before signing in keeps every line: the
@@ -476,9 +512,15 @@ function AppRoot() {
     // Guests who landed here from a salon page (Book now → login) go straight
     // back to that exact salon; everyone else lands on their role home.
     const resume = resolveResumeRoute(stored.role, popPendingRoute());
-    const needsSalonProfile = stored.role === 'SALON' && stored.isNewSalon;
-    const nextRoute = needsSalonProfile ? 'editProfile' : resume?.name || (landing && stored.role === 'SALON' ? landing : (stored.role === 'SALON' ? 'queue' : 'home'));
-    const nextParams = needsSalonProfile ? { isOnboarding: 'true' } : resume?.params || {};
+    const nextRoute = landingRouteForSession({
+      role: stored.role,
+      landing,
+      resumeName: resume?.name,
+      isNewSalon: stored.isNewSalon,
+    });
+    const nextParams = nextRoute === 'editProfile'
+      ? { isOnboarding: 'true' }
+      : (resume?.name === nextRoute ? resume.params || {} : {});
     setRoute({ name: nextRoute, params: nextParams });
     window.history.replaceState({}, '', routeToPath(nextRoute, nextParams));
   }, []);

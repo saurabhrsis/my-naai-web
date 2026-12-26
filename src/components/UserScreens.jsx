@@ -1551,7 +1551,6 @@ export function ScheduleScreen({ params, navigate, notify }) {
   const [barber, setBarber] = useState(null);
   const [time, setTime] = useState('');
   const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(null);
   // How the customer intends to pay. "Pay at Salon" is the only method the
   // booking flow offers — My Naai takes no booking payment (Terms §4) — so it
   // is preselected and the request never asks for card, UPI or bank details.
@@ -1632,43 +1631,24 @@ export function ScheduleScreen({ params, navigate, notify }) {
       const response = await api.createBookingRequest({ salonId: salon.salonId || salon.id || salonId, barberId: barber?.barberId || barber?.id || '', bookingDate, bookingTime: time, services: services.map(item => item.serviceId || item.id) });
       if (response?.status && response.status !== 'SUCCESS') throw new Error(response.message || 'Booking failed');
       const salonName = salon.salonName || salon.name || 'the salon';
-      notify?.('success', `Booking request sent to ${salonName}.`);
       // A booking *request* is not a booking yet: the salon has to accept it, so
       // this is the moment to say exactly that — not to promise a 30-minute
       // reminder for a slot nobody has agreed to yet. The reminder is armed once
       // the salon confirms (see BookingsScreen), through the same single
       // notification permission push already uses.
-      setSent({ salonName, date: bookingDate, time, services, total, paymentMode });
+      notify?.('success', `Booking request sent to ${salonName}.`);
       setReviewOpen(false);
       bookingSelectionCache.delete(String(salonId || salon.salonId || salon.id));
+      // "Booking request dalte hi tab direct request pe jana chahiye": the
+      // request lands the customer on My bookings → Booking requests, where the
+      // salon's answer and its countdown live. There is no confirmation page in
+      // between to tap through, and `replace` keeps Back out of a schedule
+      // screen whose request has already left.
+      navigate('bookings', { tab: 'requests' }, { replace: true });
     } catch (error) { notify?.('error', getErrorMessage(error, 'Could not send booking request.')); } finally { setLoading(false); }
   };
   if (salonLoading) return <div className="screen schedule-screen"><PageHeader title="Schedule appointment" onBack={() => navigate(-1)} /><div className="detail-loading"><Spinner label="Loading the salon…" /></div></div>;
   if (!loadedSalon) return <div className="screen schedule-screen"><PageHeader title="Schedule appointment" onBack={() => navigate(-1)} /><EmptyState icon={Scissors} title="Salon unavailable" message="We could not load this salon. Please open it again from the list." action={<Button onClick={() => navigate('home')}>Back to salons</Button>} /></div>;
-  if (sent) {
-    // What the customer sees the second the request leaves: who has it, what
-    // happens next, and that nothing else is expected of them. The reminder is
-    // deliberately not offered here — a reminder for an unconfirmed slot is a
-    // promise the salon has not made.
-    return <div className="screen schedule-sent-screen">
-      <PageHeader title="Request sent" onBack={() => navigate('bookings')} />
-      <section className="request-sent-card" role="status">
-        <span className="request-sent-mark"><Clock3 size={20} /></span>
-        <h2>Booking sent to the salon</h2>
-        <p><strong>{sent.salonName}</strong> has received your request for <strong>{formatTime(sent.time)}</strong> on <strong>{formatDate(sent.date)}</strong>. Waiting for the salon to accept it — you will get an alert the moment they respond.</p>
-        <ul className="request-sent-points">
-          <li><Check size={15} /> Your slot is held while the salon reviews the request.</li>
-          <li><Bell size={15} /> We will alert you when the salon accepts or suggests another time.</li>
-          <li><Banknote size={15} /> Pay {formatCurrency(sent.total)} at the salon after your service — nothing was charged now.</li>
-          <li><CalendarDays size={15} /> Nothing to do now — the request is under My bookings → Booking requests, counting down the time the salon has to answer.</li>
-        </ul>
-        <div className="request-sent-actions">
-          <Button onClick={() => navigate('bookings', { tab: 'requests' })}>Watch the request <Clock3 size={17} /></Button>
-          <Button variant="secondary" onClick={() => navigate('home')}>Book another salon</Button>
-        </div>
-      </section>
-    </div>;
-  }
   return (
     <div className="screen schedule-screen">
       <PageHeader title="Schedule appointment" eyebrow={salon.salonName || salon.name} onBack={() => navigate(-1)} />

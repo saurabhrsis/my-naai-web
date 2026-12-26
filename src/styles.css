@@ -2455,15 +2455,6 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 
 /* The screen a customer lands on right after a booking request: what was sent,
    who has it, and that nothing is expected of them until the salon answers. */
-.request-sent-card { width: 100%; max-width: 560px; margin: 0 auto; padding: 20px; border: 1px solid var(--line-strong); border-radius: 20px; background: linear-gradient(155deg, rgba(241, 185, 108, .1), rgba(255, 255, 255, .02)), var(--card); text-align: center; }
-.request-sent-mark { width: 46px; height: 46px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--gold); background: var(--gold-wash); border: 1px solid rgba(241, 185, 108, .3); }
-.request-sent-card h2 { margin: 0; color: var(--white); font-size: 20px; letter-spacing: -.02em; }
-.request-sent-card > p { margin: 9px 0 0; color: var(--muted-light); font-size: 12px; line-height: 1.6; }
-.request-sent-card > p strong { color: var(--white); }
-.request-sent-points { margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; list-style: none; text-align: left; }
-.request-sent-points li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted-light); font-size: 12px; line-height: 1.5; }
-.request-sent-points svg { flex: none; margin-top: 1px; color: var(--green); }
-.request-sent-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 20px; }
 
 /* The actionable booking-request card — the one alert that is a decision, not an
    announcement. It rides above the toast (same dock, column-reverse) so the two

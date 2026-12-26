@@ -112,6 +112,9 @@ const DEV_SALON = {
 // no request leaks to the (unreachable-in-sandbox) production API. The real
 // endpoints are untouched in production builds — `apply: 'serve'` plus the
 // env flag keep this strictly a local-preview aid.
+// Requests a customer sends in this preview, kept so the Bookings → Requests
+// tab shows the line the flow just handed them to.
+const DEV_SENT_REQUESTS = [];
 const DEV_MOCK_ENDPOINTS = {
   '/api/salons/send-otp': { status: 'SUCCESS', message: 'OTP sent (dev fixture)' },
   '/api/salons/login': {
@@ -190,12 +193,34 @@ const DEV_MOCK_ENDPOINTS = {
     const mins = value => new Date(now - value * 60000).toISOString();
     const day = offset => new Date(now + offset * 86400000).toISOString().slice(0, 10);
     const requests = [
+      ...DEV_SENT_REQUESTS,
       { bookingRequestId: 'dev-me-1', salonName: 'Golden Scissors', salonCity: 'Nagpur', bookingDate: day(1), bookingTime: '18:30:00', status: 'PENDING', createdAt: new Date(now - 45000).toISOString(), services: [{ serviceId: 's1', serviceName: 'Haircut', price: 300 }, { serviceId: 's2', serviceName: 'Beard trim', price: 150 }] },
       { bookingRequestId: 'dev-me-2', salonName: 'Urban Cut Studio', salonCity: 'Nagpur', bookingDate: day(1), bookingTime: '12:00:00', status: 'ACCEPTED', createdAt: mins(90), services: [{ serviceId: 's3', serviceName: 'Hair spa', price: 900 }] },
       { bookingRequestId: 'dev-me-3', salonName: 'Trim & Co.', salonCity: 'Nagpur', bookingDate: day(2), bookingTime: '16:00:00', status: 'REJECTED', createdAt: mins(240), services: [{ serviceId: 's4', serviceName: 'Fade cut', price: 250 }] },
       { bookingRequestId: 'dev-me-4', salonName: 'Glow Unisex Salon', salonCity: 'Nagpur', bookingDate: day(1), bookingTime: '19:00:00', status: 'PENDING', createdAt: mins(25), services: [{ serviceId: 's5', serviceName: 'Global colour', price: 2400 }] },
     ];
     return { status: 'SUCCESS', message: 'Booking requests fetched successfully', data: { requests, pagination: { page: 1, limit: 20, totalPages: 1, totalRequests: requests.length } } };
+  },
+  // Sending a request from the booking flow. It must land the customer on the
+  // Requests tab, so the preview has to accept the call and then show it there.
+  '/api/bookingRequest/create-booking-request': body => {
+    const salon = [...SALON_FIXTURES, DEV_SALON].find(item => item.salonId === body?.salonId) || DEV_SALON;
+    const request = {
+      bookingRequestId: `dev-sent-${DEV_SENT_REQUESTS.length + 1}`,
+      salonName: salon.salonName,
+      salonCity: salon.city,
+      bookingDate: body?.bookingDate,
+      bookingTime: body?.bookingTime,
+      status: 'PENDING',
+      createdAt: new Date().toISOString(),
+      services: (body?.services || []).map((serviceId, index) => ({
+        serviceId,
+        serviceName: (salon.services || [])[index]?.serviceName || 'Service',
+        price: (salon.services || [])[index]?.price || 0,
+      })),
+    };
+    DEV_SENT_REQUESTS.unshift(request);
+    return { status: 'SUCCESS', message: 'Booking request sent (dev fixture)', data: { bookingRequestId: request.bookingRequestId } };
   },
   '/api/bookingRequest/owner-action': { status: 'SUCCESS' },
   '/api/notifications/register-device': { status: 'SUCCESS' },
