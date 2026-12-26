@@ -124,4 +124,16 @@ describe('the registration step in App.jsx', () => {
     // No payment step is reachable from the registration form itself.
     expect(app).not.toContain("onComplete({ role: 'SALON' }");
   });
+
+  // "Salon account bante hi shop pe": the landing hand-over has to survive the
+  // rest of `completeAuth`. The form collected the profile, so the account is
+  // complete — and a slow (or failed) profile probe must not push it into the
+  // onboarding editor on the way to the Shop.
+  it('keeps the fresh salon complete and sends it to the shop', () => {
+    expect(app).toContain('export function landingRouteForSession');
+    expect(app).toContain('landingRouteForSession({');
+    const completeAuth = app.slice(app.indexOf('const completeAuth'), app.indexOf('const requestOtpFromUser') > -1 ? app.indexOf('const requestOtpFromUser') : undefined);
+    expect(completeAuth).toContain("sessionToStore.isNewSalon = false");
+    expect(completeAuth).toContain('resolveResumeRoute(stored.role, popPendingRoute())');
+  });
 });

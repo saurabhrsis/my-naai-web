@@ -89,7 +89,7 @@ vi.mock('./lib/buzzer', async () => {
   return { ...actual, playBuzzer: vi.fn(() => true), unlockBuzzer: vi.fn() };
 });
 
-import App, { getRouteFromPath, parseRoutePath, resolveResumeRoute, routeToPath } from './App';
+import App, { getRouteFromPath, landingRouteForSession, parseRoutePath, resolveResumeRoute, routeToPath } from './App';
 import { api } from './lib/api';
 import * as permissions from './lib/permissions';
 import * as push from './lib/push';
@@ -285,6 +285,23 @@ describe('getRouteFromPath', () => {
 
     window.history.replaceState({}, '', '/#/bookings');
     expect(getRouteFromPath('USER')).toEqual({ name: 'bookings', params: {} });
+  });
+
+  // "Salon account bante hi shop pe": registration hands over
+  // `landing: 'shop'`, and nothing is allowed to divert that fresh account —
+  // not the page the partner wandered in from, not the onboarding editor.
+  it('lands a freshly registered salon on the Shop, whatever else it carries', () => {
+    expect(landingRouteForSession({ role: 'SALON', landing: 'shop', resumeName: 'salon', isNewSalon: false })).toBe('shop');
+    expect(landingRouteForSession({ role: 'SALON', landing: 'shop', resumeName: '', isNewSalon: true })).toBe('shop');
+    expect(landingRouteForSession({ role: 'salon', landing: 'shop', resumeName: 'shop', isNewSalon: true })).toBe('shop');
+    // Without the hand-over the old rules stand: finish the profile first, then
+    // the stashed page, then the queue.
+    expect(landingRouteForSession({ role: 'SALON', isNewSalon: true })).toBe('editProfile');
+    expect(landingRouteForSession({ role: 'SALON', resumeName: 'bookingRequests' })).toBe('bookingRequests');
+    expect(landingRouteForSession({ role: 'SALON' })).toBe('queue');
+    // A customer is never sent to the Shop by a landing flag.
+    expect(landingRouteForSession({ role: 'USER', landing: 'shop' })).toBe('home');
+    expect(landingRouteForSession({ role: 'USER', resumeName: 'salon' })).toBe('salon');
   });
 
   it('resumes the exact page a guest stashed, once it is valid for their role', () => {

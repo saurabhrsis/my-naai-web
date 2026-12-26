@@ -11,16 +11,17 @@ import { toApiDate } from '../lib/bookingTime';
 // "Reminder set — 30 min before your visit" and arming a reminder for a slot
 // nobody had agreed to. A request says what it is — sent, waiting for the salon
 // — and the reminder belongs to a booking the salon has confirmed.
-const { createBookingRequest, bookedSalonList, scheduleBookingReminder, remindersEnabled } = vi.hoisted(() => ({
+const { createBookingRequest, bookedSalonList, userBookingRequestList, scheduleBookingReminder, remindersEnabled } = vi.hoisted(() => ({
   createBookingRequest: vi.fn(),
   bookedSalonList: vi.fn(),
+  userBookingRequestList: vi.fn(),
   scheduleBookingReminder: vi.fn(() => Promise.resolve('armed')),
   remindersEnabled: vi.fn(() => true),
 }));
 
 vi.mock('../lib/api', async () => {
   const actual = await vi.importActual('../lib/api');
-  return { ...actual, api: { ...actual.api, createBookingRequest, bookedSalonList } };
+  return { ...actual, api: { ...actual.api, createBookingRequest, bookedSalonList, userBookingRequestList } };
 });
 
 vi.mock('../lib/reminders', async () => {
@@ -65,6 +66,7 @@ beforeEach(() => {
   process.env.TZ = 'Asia/Kolkata';
   createBookingRequest.mockResolvedValue({ status: 'SUCCESS', data: { bookingRequestId: 'req-77' } });
   bookedSalonList.mockResolvedValue({ status: 'SUCCESS', data: { bookings: [] } });
+  userBookingRequestList.mockResolvedValue({ status: 'SUCCESS', data: { requests: [] } });
   remindersEnabled.mockReturnValue(true);
   scheduleBookingReminder.mockResolvedValue('armed');
 });
@@ -80,13 +82,14 @@ describe('paying for a booking', () => {
   ];
 
   const openCheckout = async () => {
+    const navigate = vi.fn();
     const result = await render(
-      <ScheduleScreen params={{ salon: SALON, selectedServices: SERVICES }} navigate={vi.fn()} notify={vi.fn()} />,
+      <ScheduleScreen params={{ salon: SALON, selectedServices: SERVICES }} navigate={navigate} notify={vi.fn()} />,
     );
     // Pick tomorrow: today's slots may already be gone late in the evening.
     await act(async () => { byText('Tomorrow', result.container).click(); });
     await flush();
-    return result;
+    return { ...result, navigate };
   };
 
   it('offers "Pay at Salon" at the last step, preselected and with the amount', async () => {
@@ -121,19 +124,23 @@ describe('paying for a booking', () => {
   });
 
   it('repeats the method on the confirmation, so the counter is no surprise', async () => {
-    const { container } = await openCheckout();
+    const { container, navigate } = await openCheckout();
     await act(async () => { byText('Review & confirm', container).click(); });
     await flush();
-    // The bar opens the checkout; the request leaves from inside it.
+    // The bar opens the checkout; the request leaves from inside it, and the
+    // card being confirmed carries both the amount and its method.
     expect(createBookingRequest).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Pay ₹ 450 at the salon after your service');
+    expect(container.textContent).toContain('Nothing is charged now.');
     await act(async () => { byText('Send request', container).click(); });
     await flush();
 
     expect(createBookingRequest).toHaveBeenCalledTimes(1);
     // Nothing payment-related is sent: My Naai does not process the money.
     expect(createBookingRequest.mock.calls[0][0]).not.toHaveProperty('paymentMode');
-    expect(container.textContent).toContain('Booking sent to the salon');
-    expect(container.textContent).toContain('Pay ₹ 450 at the salon after your service — nothing was charged now.');
+    // "Booking request dalte hi direct request pe jana chahiye": the customer
+    // lands on the Booking requests tab, with no confirmation page in between.
+    expect(navigate).toHaveBeenCalledWith('bookings', { tab: 'requests' }, { replace: true });
   });
 });
 
@@ -222,8 +229,17 @@ describe('the checkout before a request leaves', () => {
     expect(await openReview(container)).not.toBeNull();
   });
 
-  it('creates the request only from the checkout button, then shows the sent screen', async () => {
-    const { container } = await openSchedule();
+  it('creates the request only from the checkout button, then lands on the request tab', async () => {
+    const navigate = vi.fn();
+    const { container } = await render(
+      <ScheduleScreen
+        params={{ salon: SALON, selectedServices: [{ serviceId: 'svc-1', name: 'Haircut', price: 300 }, { serviceId: 'svc-2', name: 'Beard trim', price: 150 }] }}
+        navigate={navigate}
+        notify={vi.fn()}
+      />,
+    );
+    await act(async () => { byText('Tomorrow', container).click(); });
+    await flush();
     await openReview(container);
     await act(async () => { byText('Send request', container).click(); });
     await flush();
@@ -236,7 +252,11 @@ describe('the checkout before a request leaves', () => {
     expect(payload.bookingTime).toBeTruthy();
     expect(payload).not.toHaveProperty('paymentMode');
     expect(container.querySelector('.booking-review')).toBeNull();
-    expect(container.textContent).toContain('Booking sent to the salon');
+    // Straight to My bookings → Booking requests; `replace` keeps Back out of a
+    // schedule screen whose request has already left.
+    expect(navigate).toHaveBeenCalledWith('bookings', { tab: 'requests' }, { replace: true });
+    // …and there is no "Request sent" page left to tap through.
+    expect(container.textContent).not.toContain('Booking sent to the salon');
   });
 });
 
@@ -269,10 +289,9 @@ describe('a booking request the salon has not answered yet', () => {
     // no "reminder set" message either.
     expect(scheduleBookingReminder).not.toHaveBeenCalled();
     expect(notify).not.toHaveBeenCalledWith('info', expect.stringContaining('Reminder set'));
-    // …and the customer is told what happens next, in words, on the screen.
-    expect(container.textContent).toContain('Booking sent to the salon');
-    expect(container.textContent).toContain('Glow Studio');
-    expect(container.textContent).toContain('Waiting for the salon to accept it');
+    // …and the customer is taken to the requests tab, where the countdown and
+    // the salon's answer live, instead of a page repeating the same thing.
+    expect(navigate).toHaveBeenCalledWith('bookings', { tab: 'requests' }, { replace: true });
   });
 
   it('shows a waiting booking as "Waiting for salon" in the list, with no reminder armed', async () => {
@@ -366,5 +385,38 @@ describe('the date a request carries', () => {
     await flush();
 
     expect(createBookingRequest.mock.calls[0][0].bookingDate).toBe('2026-12-05');
+  });
+});
+
+// "Booking request dalte hi tab direct request pe jana chahiye": the schedule
+// screen now hands the customer straight to My bookings, so the tab it asks for
+// has to be the tab that opens — and it has to follow a later hand-off too.
+describe('the bookings screen a sent request opens on', () => {
+  const tabsOf = container => Array.from(container.querySelectorAll('[role="tab"]'));
+  const SESSION = { userId: 'user-1', role: 'USER', name: 'Asha' };
+
+  it('opens on Booking requests when the request flow asks for that tab', async () => {
+    const { container } = await render(
+      <BookingsScreen params={{ tab: 'requests' }} session={SESSION} navigate={vi.fn()} notify={vi.fn()} />,
+    );
+
+    const tabs = tabsOf(container);
+    expect(tabs.map(tab => tab.textContent)).toEqual(['My bookings', 'Booking requests']);
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[0].getAttribute('aria-selected')).toBe('false');
+    expect(container.textContent).toContain('No booking requests yet');
+  });
+
+  it('stays on My bookings without the ask, and follows one that arrives later', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => { root.render(<ConfirmProvider><BookingsScreen params={{}} session={SESSION} navigate={vi.fn()} notify={vi.fn()} /></ConfirmProvider>); });
+    await flush();
+    expect(tabsOf(container)[0].getAttribute('aria-selected')).toBe('true');
+
+    await act(async () => { root.render(<ConfirmProvider><BookingsScreen params={{ tab: 'requests' }} session={SESSION} navigate={vi.fn()} notify={vi.fn()} /></ConfirmProvider>); });
+    await flush();
+    expect(tabsOf(container)[1].getAttribute('aria-selected')).toBe('true');
   });
 });
