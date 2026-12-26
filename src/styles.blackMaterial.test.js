@@ -62,15 +62,18 @@ describe('black background, black granite', () => {
     expect(body('.partner-hero-card')).toMatch(/background-color:\s*var\(--black\)/);
   });
 
-  it('keeps the granite on the page heroes, not a grey panel', () => {
+  it('keeps the heroes on the page black, not a grey panel', () => {
     // About/Contact hero, Partner hero and the shop band were grey gradients
-    // (#1a1a1a → #131313, #1f1f1f → #0b0f0d); now the sheen over black, with the
-    // gold wash as the only colour in them.
+    // (#1a1a1a → #131313, #1f1f1f → #0b0f0d), then a white sheen laid over
+    // black — which is the same grey. Now: the black, a hairline, and the gold
+    // wash as the only light in them.
     for (const selector of ['.site-info-hero', '.partner-hero', '.home-shop-band']) {
-      const rule = body(selector);
-      expect(rule, `${selector} is missing`).not.toBe('');
-      expect(rule, `${selector} lost the granite`).toContain('var(--sheen)');
+      const painted = bodiesWith(selector, 'radial-gradient');
+      expect(painted.length, `${selector} has no painted surface`).toBeGreaterThan(0);
+      const rule = painted[0];
+      expect(rule, `${selector} paints a white wash`).not.toContain('rgba(255, 255, 255');
       expect(rule, `${selector} went grey again`).not.toMatch(/linear-gradient\([^)]*#(1|2)[0-9a-f]{5}/i);
+      expect(rule, `${selector} lost its gold light`).toMatch(/rgba\(241,\s*185,\s*108/);
     }
   });
 });

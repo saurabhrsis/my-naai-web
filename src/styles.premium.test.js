@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 
 // The premium layer is CSS only, so the stylesheet is what gets checked: the
-// depth tokens exist, the shells carry the top light, every card takes the
-// sheen, the photo scrim is a layer (not an inset shadow that the photo would
-// cover), and the motion off-switch is honoured. Without a browser in CI these
-// are the guards that keep the finish from being refactored away.
+// depth tokens exist, the shells carry the top light, every card takes the one
+// black shadow and paints nothing over its own black, the photo scrim is a
+// layer (not an inset shadow that the photo would cover), and the motion
+// off-switch is honoured. Without a browser in CI these are the guards that
+// keep the finish from being refactored away.
 const raw = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8');
 const css = raw.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -21,17 +22,19 @@ const token = name => {
 
 describe('the premium layer', () => {
   it('defines the depth tokens once, in the theme', () => {
-    for (const name of ['--shadow-1', '--shadow-2', '--shadow-3', '--glow-gold', '--glow-gold-strong', '--sheen', '--ease']) {
+    for (const name of ['--shadow-1', '--shadow-2', '--shadow-3', '--glow-gold', '--glow-gold-strong', '--ease']) {
       expect(token(name), `${name} is missing from :root`).not.toBe('');
     }
-    // Depth is black, never grey: a grey shadow on a black page reads as dirt.
-    expect(token('--shadow-1')).toContain('rgba(0, 0, 0');
-    // …and every step carries the same inner top light.
-    expect(token('--shadow-1')).toContain('inset 0 1px 0');
-    expect(token('--shadow-2')).toContain('inset 0 1px 0');
-    expect(token('--shadow-3')).toContain('inset 0 1px 0');
-    // The sheen is the brand's light, not a second colour.
-    expect(token('--sheen')).toContain('rgba(255, 255, 255');
+    // Depth is black, never grey: a grey shadow on a black page reads as dirt,
+    // and the old inset "inner top light" was a grey edge on every surface.
+    for (const name of ['--shadow-1', '--shadow-2', '--shadow-3']) {
+      expect(token(name), `${name} is not black`).toContain('rgba(0, 0, 0');
+      expect(token(name), `${name} carries a grey inner light`).not.toContain('inset');
+      expect(token(name), `${name} is not pure`).not.toContain('rgba(255, 255, 255');
+    }
+    // There is no sheen token at all: a surface is black and a hairline.
+    expect(token('--sheen'), '--sheen came back').toBe('');
+    expect(css).not.toContain('var(--sheen)');
     expect(token('--ease')).toContain('cubic-bezier');
   });
 
@@ -42,16 +45,15 @@ describe('the premium layer', () => {
     expect(shell).toContain('var(--black)');
   });
 
-  it('gives every card the same sheen and the same resting shadow', () => {
-    // The salon card is the one exception — "make salon card background same
-    // black as app": it paints neither, so its black matches the app's card.
-    const sheen = css.match(/\.product-card,[\s\S]{0,400}?background-image: var\(--sheen\)/);
-    expect(sheen).not.toBeNull();
-    expect(sheen[0]).not.toContain('.salon-card');
+  it('gives every card the same black surface and the same resting shadow', () => {
+    // No card paints anything over its own black: no sheen, no grey gradient.
+    // The salon card — "make salon card background same black as app" — is the
+    // one that also drops the shadow, so its black matches the app's card.
     const shadow = css.match(/\.product-card,[\s\S]{0,600}?box-shadow: var\(--shadow-1\)/);
     expect(shadow).not.toBeNull();
     expect(shadow[0]).not.toContain('.salon-card');
-    expect(css.replace(/\s+/g, ' ')).toContain('.salon-card { background-image: none; box-shadow: none; }');
+    expect(shadow[0], 'a card paints a background of its own').not.toContain('background');
+    expect(css.replace(/\s+/g, ' ')).toContain('.salon-card { box-shadow: none; }');
     // The hero band is the one band that paints nothing: it is a layout group,
     // and the controls inside it (search pill, banner, tiles) carry the card
     // black themselves — no grey panel behind them.
