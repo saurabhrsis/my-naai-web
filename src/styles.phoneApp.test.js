@@ -61,7 +61,8 @@ describe('phone home = the app screen', () => {
     // A real tap target of a settled height, on the app's surface.
     expect(tile).toContain('min-height: 92px');
     expect(tile).toContain('border-radius: 16px');
-    expect(tile).toContain('border: 1px solid rgba(255, 255, 255, .09)');
+    // A hairline, not a grey edge: the tile is the page black.
+    expect(tile).toContain('border: 1px solid var(--line)');
     // The press is momentary feedback, not a state that stays.
     expect(block).toMatch(/\.home-app-tiles button:active \{[^}]*transform: scale\(\.97\)/);
     expect(block).toMatch(/\.home-app-tiles button:focus-visible \{[^}]*outline: 2px solid var\(--gold\)/);

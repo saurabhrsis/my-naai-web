@@ -24,14 +24,13 @@ const base = selector => all(selector)[0] || '';
 describe('the salon card is the app black', () => {
   it('is flat black, with no sheen and no light line on its top edge', () => {
     expect(base('.salon-card')).toContain('background: var(--card)');
-    expect(rule('.salon-card')).toContain('background-image: none');
     expect(rule('.salon-card')).toContain('box-shadow: none');
-    // …and it is out of the two lists that used to paint the sheen and the
-    // inset hairline onto every card.
-    const sheenList = /\.product-card,[^{]*\.skeleton-card \{([^}]*)\}/.exec(css);
-    expect(sheenList).toBeTruthy();
-    expect(sheenList[0]).not.toContain('.salon-card');
-    // Hover keeps its own lift — it must not bring the sheen back.
+    expect(rule('.salon-card')).not.toContain('background-image');
+    // Nothing paints a sheen any more — not this card, not any card. The white
+    // gradient that used to sit on every top edge was the grey the client saw.
+    expect(css).not.toContain('--sheen');
+    expect(css).not.toContain('rgba(255, 255, 255, .0');
+    // Hover keeps its own lift — it must not bring a background back.
     expect(rule('.salon-card:hover')).not.toContain('background-image');
   });
 

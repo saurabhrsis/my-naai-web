@@ -204,9 +204,12 @@ describe('8 — an ended plan is greyed, never padlocked', () => {
     expect(css).not.toContain('.plan-lock-mark');
   });
 
-  it('draws the notice in the same grey, with no gold and no shadow', () => {
+  it('draws the notice on the page black, with no gold and no shadow', () => {
     const mark = body('.subscription-ended-mark');
-    expect(mark).toContain('background: rgba(255, 255, 255, .06)');
+    // Greyed, not grey: the mark is the black tile with a hairline, and the
+    // dimming lives in the muted icon colour rather than in a grey fill.
+    expect(mark).toContain('background: var(--card)');
+    expect(mark).toContain('border: 1px solid var(--line)');
     expect(mark).toContain('box-shadow: none');
     expect(mark).not.toContain('var(--gold');
     expect(body('.subscription-ended-tab-icon')).not.toContain('var(--gold');
@@ -220,10 +223,11 @@ describe('9 — the booking-activation page', () => {
   it('is one granite card, on the page black', () => {
     const card = body('.booking-activation-card');
     expect(card).toContain('border: 1px solid var(--line)');
-    expect(card).toContain('var(--sheen)');
     expect(card).toContain('var(--shadow-1)');
-    // No grey fill: the card is the page black plus the sheen.
+    // No grey fill and no white wash: the card is the page black, its hairline
+    // and one black shadow.
     expect(card).toContain('background-color: transparent');
+    expect(card).not.toContain('background-image');
   });
 
   it('makes the trial button a full-width 48px target', () => {

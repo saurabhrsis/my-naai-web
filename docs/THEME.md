@@ -34,7 +34,7 @@ In `src/styles.css` those are the tokens, one per value:
 | Token | Value | Used for |
 | --- | --- | --- |
 | `--black` | `#000000` | the page. Not "very dark grey" — black |
-| `--panel` / `--card` | `#000000` | panels, cards, fields: the page black, separated by the hairline and the sheen |
+| `--panel` / `--card` | `#000000` | panels, cards, fields: the page black, separated by the hairline and nothing else |
 | `--card-raised` | `#0a0a0a` | image placeholders, avatars, skeletons (a card inside a card, a hovered row) |
 | `--line` | `rgba(255, 255, 255, 0.10)` | a border that separates, not one that decorates |
 | `--gold` | **`#f1b96c`** | the one accent: the primary button, active tab, eyebrow, prices |
@@ -46,8 +46,10 @@ In `src/styles.css` those are the tokens, one per value:
 | `--product-tile` | `#f4f4f4` | the light frame behind a product photo — the one light surface, and it is a photo's frame, not a panel |
 
 Alpha values are those colours thinned, never new colours: a 30% gold hairline
-(`--line-strong`) and the white sheen are the same two hues. `--yellow` and the
-shop's emerald are gone; a warning is gold, a status is green.
+(`--line-strong`) is the same gold. The only white alpha in the whole file is the
+10% of `--line`: a white thinned any further is grey, and grey is not a
+surface. `--yellow` and the shop's emerald are gone; a warning is gold, a status
+is green.
 
 Four rules:
 
@@ -57,12 +59,16 @@ Four rules:
    helper); body copy and labels are white. The salon's name on its own details
    page sits one notch under the page-title step (18px on a phone, 22px from
    640px up): "slightly decrease the salon name in Salon details page".
-3. **No grey surfaces.** Every panel, card, field and chip is the page black
-   (`#000000`) or the app's raised black (`#0a0a0a`), separated by the hairline —
-   never a grey fill. The one light surface is `--product-tile`: the frame a
-   product photo sits on, "product images, white background like old". The salon
-   card is flat black — no sheen, no light line on its top edge — so it matches
-   the app's card exactly.
+3. **Black everywhere, never grey.** "Use Black Color everywhere, not grey —
+   every page, every card." Every panel, card, field, chip, badge, hover and
+   pressed state is the page black (`#000000`) or the app's raised black
+   (`#0a0a0a`), separated by a hairline — never a grey fill, never a white wash
+   laid over the black, never a grey edge. A hover is a gold wash; an indicator
+   that has to be seen (a carousel dot, a sheet grip, a switch track, a
+   scrollbar thumb) is gold; a loader shimmers in gold. The one light surface is
+   `--product-tile`: the frame a product photo sits on, "product images, white
+   background like old". The salon card is flat black like every other card and
+   carries no shadow of its own, so it matches the app's card exactly.
 4. **The logo is not a CSS colour.** The supplied artwork is drawn in `#F2B96B`
    and `src/brandIcons.test.js` pins that file byte-for-byte. Never recolour,
    lighten, silhouette or re-cut the mark to match a token.
@@ -307,17 +313,17 @@ The theme decides *what* a surface is. The premium layer at the bottom of
 
 | Token | What it is |
 | --- | --- |
-| `--shadow-1 / -2 / -3` | the three depths: a card at rest, a card under the pointer, a sheet or the bottom bar. Pure black, very soft, each with the same 1px inner top light |
+| `--shadow-1 / -2 / -3` | the three depths: a card at rest, a card under the pointer, a sheet or the bottom bar. Pure black, very soft, and nothing else — no inner light |
 | `--glow-gold` / `--glow-gold-strong` | the glow cast by the thing you are meant to press — and by nothing else |
-| `--sheen` | the white light on the top edge of every card, gone by the middle |
 | `--ease` | one curve (`cubic-bezier(.22,.9,.24,1)`) for everything that moves |
 
 Three ideas, in order of how much they matter:
 
-1. **Light from above.** The shell paints a gold bloom behind the header, every
-   card wears `--sheen` plus the same inner top light, and photos get a scrim
-   (`.salon-card-image-wrap::after`) so a chip on them always reads. The chips
-   are lifted to `z-index: 1` to stay above that scrim.
+1. **Light from above.** The shell paints a gold bloom behind the header and
+   photos get a scrim (`.salon-card-image-wrap::after`) so a chip on them always
+   reads. Nothing paints a white light on a surface: white at 5% over black *is*
+   grey, which is why the old `--sheen` is gone rather than dimmed. The chips are
+   lifted to `z-index: 1` to stay above that scrim.
 2. **Quiet depth.** Shadows are black and low-contrast; nothing floats in a grey
    halo. Hover lifts a card 2px on a real pointer only (`@media (hover: hover)`),
    so a phone never leaves a card stuck in its hover state.
@@ -327,18 +333,21 @@ Three ideas, in order of how much they matter:
 Two practical rules:
 
 * **Surfaces are the page black.** A card, a panel and a field are all
-  `var(--black)`; what separates them is `--line` and `--sheen`, never a lighter
-  fill. A hand-picked grey next to `#f1b96c` reads as cheap in the same way a
-  second gold does.
+  `var(--black)`; what separates them is `--line`, never a lighter fill and never
+  a gradient of white. A hand-picked grey next to `#f1b96c` reads as cheap in the
+  same way a second gold does.
 * **Motion is opt-out.** A screen fades in with `opacity` only (a transform
   would trap `position: fixed` sheets inside it), and
   `@media (prefers-reduced-motion: reduce)` switches every animation and
   transition off.
 
-`src/styles.premium.test.js` pins all of it: the tokens, the bloom, the sheen,
-the scrim order, the flat gold primary, the glass bars, the opacity-only
-fade, the reduced-motion block — and that the palette and the three type weights
-are still the theme's.
+`src/styles.premium.test.js` pins all of it: the tokens, the bloom, the black-only
+shadows, the scrim order, the flat gold primary, the glass bars, the
+opacity-only fade, the reduced-motion block — and that the palette and the three
+type weights are still the theme's. `src/styles.noGrey.test.js` is the harder
+lock: no `rgba(255, 255, 255, …)` in the stylesheet except the 10% `--line`, no
+surface, edge or shadow painted with a colour outside the twelve, and no grey in
+the components either.
 
 ## 8. Applying the same theme to the admin panel
 

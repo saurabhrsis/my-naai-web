@@ -22,7 +22,9 @@
    one gold, and the greys/red/green that carry meaning. "Use only black and gold
    colours" — so no screen earns a second accent, and no surface is a lighter
    grey pretending to be a card: cards, panels and fields are the page black,
-   separated by the hairline and the sheen.
+   separated by a hairline and nothing else. No grey fill, no white wash laid
+   over a surface, no grey hover — a surface is black, and gold is the only
+   light that lands on it.
 
    Gold is the brand colour and the only accent. Its two tints are the same hue
    (a hover is lighter, a wash is 12% of it) and the alpha values below are the
@@ -110,19 +112,17 @@
 
      Three shadows, each one step further off the page — a card at rest, a card
      under the pointer, a sheet or the bottom bar. They are pure black at low
-     opacity (a grey shadow on black reads as dirt) and each carries the same
-     1px inner top light, so every surface catches the same imaginary light
-     source instead of each screen inventing its own. */
-  --shadow-1: inset 0 1px 0 rgba(255, 255, 255, .045), 0 18px 44px -34px rgba(0, 0, 0, .95);
-  --shadow-2: inset 0 1px 0 rgba(255, 255, 255, .06), 0 30px 70px -45px rgba(0, 0, 0, 1);
-  --shadow-3: inset 0 1px 0 rgba(255, 255, 255, .07), 0 40px 90px -50px rgba(0, 0, 0, 1);
+     opacity and nothing else: a grey shadow on black reads as dirt, and a white
+     "inner light" reads as a grey panel edge rather than a black surface. */
+  --shadow-1: 0 18px 44px -34px rgba(0, 0, 0, .95);
+  --shadow-2: 0 30px 70px -45px rgba(0, 0, 0, 1);
+  --shadow-3: 0 40px 90px -50px rgba(0, 0, 0, 1);
   /* The gold glow is only ever cast by something you are meant to press. */
   --glow-gold: 0 18px 46px -28px rgba(241, 185, 108, .55);
   --glow-gold-strong: 0 0 0 3px rgba(241, 185, 108, .10), 0 20px 50px -26px rgba(241, 185, 108, .65);
-  /* The sheen every card wears: white light on the top edge, gone by the
-     middle of the surface. It is a gradient, not a colour, so it layers over
-     the card token without changing it. */
-  --sheen: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .012) 38%, rgba(255, 255, 255, 0) 62%);
+  /* There is no sheen. A surface is the black token and a hairline — nothing
+     laid over it. The old 5.5% white gradient across the top edge of every card
+     read as a grey panel on a black page; it is gone, and so is its token. */
   /* One curve for everything that moves: quick out, soft in. The difference
      between "the app reacted" and "the app settled into place". */
   --ease: cubic-bezier(.22, .9, .24, 1);
@@ -168,8 +168,8 @@ img { display: block; max-width: 100%; }
    `.btn`: colour outlines the action, it never becomes the surface. */
 .icon-btn { width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--gold); background: transparent; color: var(--gold); transition: transform .2s, background .2s, border-color .2s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; flex: 0 0 auto; }
 .icon-btn:hover { transform: translateY(-1px); background: var(--gold-wash); border-color: var(--gold-soft); }
-.icon-btn.ghost { background: transparent; color: var(--white); border: 1px solid rgba(255, 255, 255, .22); }
-.icon-btn.ghost:hover { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .38); }
+.icon-btn.ghost { background: transparent; color: var(--white); border: 1px solid var(--line); }
+.icon-btn.ghost:hover { background: var(--gold-wash); border-color: var(--line); }
 .rotate-180 { transform: rotate(180deg); }
 /* A button never spills its label outside its own box.
    `white-space: nowrap` used to be set here, so a long label — "Save and
@@ -214,8 +214,8 @@ img { display: block; max-width: 100%; }
    gold hairline and the gold words, so it stays legible on black while reading
    as "not now" rather than "press me". */
 .btn:disabled { background: transparent; border-color: var(--gold); color: var(--gold); }
-.btn-secondary { border-color: rgba(255, 255, 255, .24); background: transparent; color: var(--white); }
-.btn-secondary:hover:not(:disabled) { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .40); }
+.btn-secondary { border-color: var(--line); background: transparent; color: var(--white); }
+.btn-secondary:hover:not(:disabled) { background: var(--gold-wash); border-color: var(--line); }
 .btn-success { border-color: var(--green); background: transparent; color: var(--green); }
 .btn-success:hover:not(:disabled) { background: rgba(110, 209, 158, .12); }
 .btn-danger { border-color: var(--red); background: transparent; color: var(--red); }
@@ -233,7 +233,7 @@ img { display: block; max-width: 100%; }
 .field-hint { color: var(--muted-light); font-size: 12px; line-height: 1.45; margin-top: -2px; }
 .field-error { color: var(--red); font-size: 12px; font-weight: 600; line-height: 1.4; }
 .field input, .field textarea, .field select, .modal-form input, .modal-form textarea, .modal-form select {
-  width: 100%; min-width: 0; min-height: 50px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 12px; color: var(--white); background: var(--black); font-size: 16px; font-weight: var(--weight-medium); line-height: 1.45; transition: border .2s, background .2s;
+  width: 100%; min-width: 0; min-height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--white); background: var(--black); font-size: 16px; font-weight: var(--weight-medium); line-height: 1.45; transition: border .2s, background .2s;
 }
 .field-is-required input, .field-is-required textarea, .field-is-required select { border-color: rgba(241, 185, 108, .34); }
 .field select option { color: var(--white); background: var(--panel); }
@@ -252,7 +252,7 @@ img { display: block; max-width: 100%; }
 .select-trigger {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   width: 100%; min-width: 0; min-height: 50px; padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, .15); border-radius: 12px;
+  border: 1px solid var(--line); border-radius: 12px;
   background: var(--black); color: var(--white);
   font-family: inherit; font-size: 16px; font-weight: var(--weight-medium); line-height: 1.45;
   text-align: left; cursor: pointer; transition: border .2s, background .2s;
@@ -279,7 +279,7 @@ img { display: block; max-width: 100%; }
   font-family: inherit; font-size: 14px; font-weight: var(--weight-medium); line-height: 1.2;
   text-align: left; white-space: nowrap; cursor: pointer;
 }
-.select-option:hover, .select-option.is-active { background: rgba(255, 255, 255, .06); }
+.select-option:hover, .select-option.is-active { background: var(--gold-wash); }
 .select-option.is-selected { color: var(--gold); background: var(--gold-wash); }
 .select-option > svg { flex: none; color: var(--gold); }
 .select-empty { margin: 0; padding: 12px; color: var(--muted); font-size: 12px; }
@@ -293,7 +293,7 @@ img { display: block; max-width: 100%; }
 .status-closed, .status-cancelled { color: var(--red); background: rgba(242, 123, 116, .1); }
 .status-pending { color: var(--gold); background: var(--gold-wash); }
 .status-completed { color: var(--gold); background: rgba(241, 185, 108, .09); }
-.status-neutral { color: var(--muted-light); background: rgba(255, 255, 255, .08); }
+.status-neutral { color: var(--muted-light); background: var(--card); border: 1px solid var(--line); }
 
 /* Authentication - fully responsive splash */
 .auth-page { min-height: var(--viewport-height); width: 100%; background: var(--black); display: flex; flex-direction: column; }
@@ -369,7 +369,7 @@ img { display: block; max-width: 100%; }
    chip on the right at every width — centred in the panel, with the legal line
    pinned underneath it. */
 .auth-form-panel { min-height: var(--viewport-height); display: flex; flex-direction: column; gap: 18px; padding: calc(18px + var(--safe-top)) max(14px, var(--safe-right)) calc(18px + var(--safe-bottom)) max(14px, var(--safe-left)); background: radial-gradient(circle at 82% 0%, rgba(241,185,108,.10), transparent 30%), var(--black); }
-.auth-form-wrap { width: 100%; max-width: 500px; flex: none; margin: auto; padding: clamp(18px, 4vw, 32px); border: 1px solid var(--line); border-radius: 26px; background: linear-gradient(168deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 56%), var(--panel); box-shadow: 0 30px 80px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .05); }
+.auth-form-wrap { width: 100%; max-width: 500px; flex: none; margin: auto; padding: clamp(18px, 4vw, 32px); border: 1px solid var(--line); border-radius: 26px; background: var(--panel); box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
 /* The card's header: brand left, role chip right — the top-right corner that
    used to be blank now says what the login is for. */
 .login-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 16px; }
@@ -392,7 +392,7 @@ img { display: block; max-width: 100%; }
    from a different app sitting in the middle of the login card. */
 .role-switch { display: flex; gap: 8px; margin: 0 0 20px; padding: 0; border: 0; background: transparent; }
 .role-switch button { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: transparent; font-size: var(--text-small); font-weight: 400; line-height: 1.3; text-align: center; white-space: normal; transition: border-color .15s, color .15s, background .15s; }
-.role-switch button:hover { border-color: rgba(255, 255, 255, .22); color: var(--white); }
+.role-switch button:hover { border-color: var(--line); color: var(--white); }
 .role-switch button.active { border-color: rgba(241, 185, 108, .55); color: var(--gold); background: var(--gold-wash); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(241, 185, 108, .12); }
 .role-switch button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 /* Two long labels inside one narrow card (320-420px): the pills give back a
@@ -502,7 +502,7 @@ img { display: block; max-width: 100%; }
 .mobile-shell-menu-role svg { color: var(--gold); }
 .mobile-shell-menu button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; color: var(--muted-light); background: transparent; font-size: 14px; font-weight: 600; text-align: left; }
 .mobile-shell-menu button svg { flex: none; }
-.mobile-shell-menu button:hover { color: var(--white); background: rgba(255, 255, 255, .05); }
+.mobile-shell-menu button:hover { color: var(--white); background: var(--gold-wash); }
 .mobile-shell-menu button.active { color: var(--gold); background: var(--gold-wash); }
 .mobile-shell-menu-logout { margin-top: 5px; color: var(--red) !important; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px !important; }
 .mobile-shell-menu-logout:hover { background: rgba(242, 123, 116, .1) !important; }
@@ -607,7 +607,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    The banner is the band's middle element, the search row its last. */
 .home-hero-band .ad-carousel-wrap { margin: 2px 0 16px; }
 .home-hero-band.has-ads .home-search-row { margin-bottom: 0; }
-.home-salons-band { background: transparent; background-image: var(--sheen); }
+.home-salons-band { background: transparent; }
 .home-salons-band .inline-notice { margin-top: -3px; }
 /* The alerts + location prompts share one wrapper so wide screens can set
    them SIDE BY SIDE as two even cards — a full-width bar with a hole in the
@@ -670,7 +670,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
   .ad-image { object-fit: cover; object-position: center; }
 }
 .carousel-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
-.carousel-dot { width: 7px; height: 7px; padding: 0; border-radius: 7px; background: rgba(255, 255, 255, .24); }
+.carousel-dot { width: 7px; height: 7px; padding: 0; border-radius: 7px; background: rgba(241, 185, 108, .30); }
 .carousel-dot.active { width: 18px; background: var(--gold); }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .section-heading > div:first-child { min-width: 0; }
@@ -708,7 +708,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
   .salon-card-image-wrap { height: auto; aspect-ratio: 16 / 10; }
 }
 .salon-card-image { width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.bookmark-button { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; color: var(--white); background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.bookmark-button { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--white); background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 .bookmark-button.saved { color: var(--black); background: var(--gold); border-color: var(--gold); }
 /* The body is the flexible half of the card: it takes whatever height the row
    settled on, and the footer sits on its floor (never floating mid-card). */
@@ -737,7 +737,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .salon-status .status-dot { width: 5px; height: 5px; }
 .salon-status.open .status-dot { box-shadow: 0 0 0 3px rgba(110, 209, 158, .14); }
 .salon-status.closed .status-dot { box-shadow: 0 0 0 3px rgba(242, 123, 116, .14); }
-.salon-distance { max-width: 54%; color: var(--muted-light); background: rgba(255, 255, 255, .045); }
+.salon-distance { max-width: 54%; color: var(--muted-light); background: var(--card); border: 1px solid var(--line); }
 .salon-distance svg { flex: none; color: var(--gold); }
 /* "12.4 km" and a long label both fit: the number ellipsises instead of pushing
    the status pill out of the card. */
@@ -762,7 +762,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .wait-copy, .salon-hours-copy { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
 .salon-card .salon-hours-copy { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .salon-card-cta { display: flex; align-items: center; gap: 7px; flex: none; }
-.card-share-button { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--gold); }
+.card-share-button { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--gold); }
 .card-share-button:hover { background: rgba(241,185,108,.12); }
 /* ONE button, two widths. "In Laptop device and Mobile devices button colors are
    different, it should be same, color, font" — the salon card's Book now was a
@@ -787,7 +787,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    and the testimonials below it. */
 /* Home → Naai Shop band: the storefront meets people on the page they
    already land on, whether they signed in or not. */
-.home-shop-band { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background-image: var(--sheen), radial-gradient(120% 140% at 0% 0%, rgba(241,185,108,.10), transparent 58%); }
+.home-shop-band { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background-image: radial-gradient(120% 140% at 0% 0%, rgba(241,185,108,.10), transparent 58%); }
 .home-shop-copy { min-width: 0; flex: 1 1 260px; }
 .home-shop-copy h2 { margin: 4px 0 5px; color: var(--white); font-size: 20px; letter-spacing: -.03em; }
 .home-shop-copy p { margin: 0; max-width: 46ch; color: var(--muted-light); font-size: 12px; line-height: 1.55; }
@@ -795,7 +795,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 
 .home-trust-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; margin: 4px 0 7px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
 .home-trust-row svg { color: var(--gold); }
-.home-trust-row i { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+.home-trust-row i { width: 3px; height: 3px; border-radius: 50%; background: rgba(241, 185, 108, .55); }
 
 /* Lists, products and account */
 /* A row of filter chips. It used to scroll horizontally, which cut the last
@@ -828,7 +828,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    pills instead of sitting in a panel of its own. */
 .booking-mode-switch { display: flex; gap: 8px; margin: 0 0 14px; padding: 0; border: 0; background: transparent; }
 .booking-mode-switch button { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: transparent; font-size: var(--text-small); font-weight: 400; line-height: 1.3; text-align: center; white-space: normal; transition: border-color .15s, color .15s, background .15s; }
-.booking-mode-switch button:hover { border-color: rgba(255, 255, 255, .22); color: var(--white); }
+.booking-mode-switch button:hover { border-color: var(--line); color: var(--white); }
 .booking-mode-switch button.active { border-color: rgba(241, 185, 108, .55); color: var(--gold); background: var(--gold-wash); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(241, 185, 108, .12); }
 .booking-tabs-refresh { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 20px; color: var(--muted-light); background: transparent; font-size: 11px; font-weight: 600; }
 .customer-requests { min-width: 0; }
@@ -863,7 +863,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .booking-top .status-pill { flex: none; align-self: center; }
 /* A definition list, not three stacked icon rows: the labels share one column,
    so Specialist / Service / Time line up under each other at any card width. */
-.booking-facts { display: grid; gap: 0; margin: 13px 0 0; padding: 11px 0 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.booking-facts { display: grid; gap: 0; margin: 13px 0 0; padding: 11px 0 0; border-top: 1px solid var(--line); }
 .booking-fact { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: baseline; gap: 8px; padding: 5px 0; }
 .booking-fact dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; }
 .booking-fact dd { margin: 0; color: var(--muted-light); font-size: 14px; font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
@@ -908,7 +908,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .toggle input:checked + .toggle-track i { transform: translateX(14px); background: var(--black); }
 .toggle.disabled { opacity: .5; cursor: not-allowed; }
 .account-loading, .detail-loading { min-height: 350px; display: flex; align-items: center; justify-content: center; color: var(--gold); }
-.profile-card, .salon-profile-hero { position: relative; display: flex; align-items: center; min-width: 0; gap: 13px; margin-bottom: 15px; padding: 19px 15px; border: 1px solid var(--line); border-radius: 21px; background: linear-gradient(135deg, rgba(241,185,108,.1), rgba(255,255,255,.025) 50%), var(--card); }
+.profile-card, .salon-profile-hero { position: relative; display: flex; align-items: center; min-width: 0; gap: 13px; margin-bottom: 15px; padding: 19px 15px; border: 1px solid var(--line); border-radius: 21px; background: linear-gradient(135deg, rgba(241,185,108,.1), transparent 50%), var(--card); }
 .profile-avatar, .request-avatar, .history-avatar { width: 53px; height: 53px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 17px; color: var(--black); background: var(--gold); font-size: 16px; font-weight: 600; }
 .profile-copy { min-width: 0; flex: 1; }
 .profile-copy h2, .salon-profile-copy h2 { overflow: hidden; margin: 5px 0 5px; font-size: 20px; text-overflow: ellipsis; white-space: nowrap; }
@@ -923,7 +923,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .account-card { overflow: hidden; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
 .account-menu-row { width: 100%; display: flex; align-items: center; gap: 11px; padding: 15px 13px; border-bottom: 1px solid var(--line); color: var(--muted); background: transparent; text-align: left; }
 .account-menu-row:last-child { border-bottom: 0; }
-.account-menu-row:hover { background: rgba(255,255,255,.025); }
+.account-menu-row:hover { background: var(--gold-wash); }
 .account-menu-icon { width: 31px; height: 31px; display: flex; align-items: center; justify-content: center; flex: none; border-radius: 10px; color: var(--gold); background: var(--gold-wash); }
 .account-menu-row > span:nth-child(2) { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .account-menu-row strong { color: var(--white); font-size: 12px; font-weight: 600; }
@@ -933,7 +933,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    it while the browser permission is still neutral is the permission prompt. */
 .reminder-toggle-row { cursor: default; }
 .reminder-toggle-row:hover { background: transparent; }
-.switch-toggle { position: relative; width: 44px; height: 26px; flex: none; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .18); transition: background .2s ease; }
+.switch-toggle { position: relative; width: 44px; height: 26px; flex: none; border: 0; border-radius: 999px; background: var(--card-raised); box-shadow: inset 0 0 0 1px var(--line); transition: background .2s ease; }
 .switch-toggle > span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--white); transition: transform .2s ease; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
 .switch-toggle.on { background: var(--gold); }
 .switch-toggle.on > span { transform: translateX(18px); }
@@ -992,7 +992,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .detail-location span { flex: 1; }
 .detail-location svg:last-child { flex: none; margin-top: 2px; color: var(--muted); }
 .detail-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 19px; }
-.detail-stat-grid > div { display: flex; align-items: flex-start; gap: 6px; padding: 10px 7px; border-radius: 11px; background-color: var(--black); background-image: var(--sheen); box-shadow: inset 0 0 0 1px var(--line); }
+.detail-stat-grid > div { display: flex; align-items: flex-start; gap: 6px; padding: 10px 7px; border-radius: 11px; background-color: var(--black); box-shadow: inset 0 0 0 1px var(--line); }
 .detail-stat-grid svg { flex: none; color: var(--gold); }
 .detail-stat-grid span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .detail-stat-grid small { color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); }
@@ -1014,7 +1014,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    team — on the same rail width as the hero above them. */
 .detail-info-card { display: flex; flex-direction: column; gap: 3px; padding: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
 .detail-info-row { display: flex; align-items: center; gap: 12px; padding: 9px 8px; border-radius: 12px; color: inherit; text-decoration: none; }
-a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
+a.detail-info-row:hover { background: var(--gold-wash); }
 .detail-info-icon { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 11px; color: var(--gold); background: var(--gold-wash); }
 .detail-info-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .detail-info-copy small { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
@@ -1183,7 +1183,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .queue-group { display: grid; gap: 10px; }
 .queue-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .queue-group-heading h2 { margin: 0; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-.queue-group-heading span { flex: none; padding: 4px 9px; border-radius: 999px; color: var(--muted-light); background: rgba(255, 255, 255, .06); font-size: 11px; font-weight: 600; }
+.queue-group-heading span { flex: none; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted-light); background: var(--card); font-size: 11px; font-weight: 600; }
 
 /* Salon customer queue card. Mobile-first, and deliberately single-column: the
    old card shared one flex row between the customer name and the Update time /
@@ -1202,13 +1202,13 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
   border: 1px solid var(--line);
   border-left: 3px solid rgba(241, 185, 108, .42);
   border-radius: 20px;
-  background: linear-gradient(155deg, rgba(241, 185, 108, .05), rgba(255, 255, 255, .015) 46%), var(--card);
+  background: linear-gradient(155deg, rgba(241, 185, 108, .05), transparent 46%), var(--card);
 }
 /* The left accent repeats the urgency chip's colour, so a customer already
    waiting is findable while scrolling without reading a single word. */
 .queue-card-soon { border-left-color: rgba(110, 209, 158, .62); }
-.queue-card-now { border-left-color: var(--gold); background: linear-gradient(155deg, rgba(241, 185, 108, .13), rgba(255, 255, 255, .02) 50%), var(--card); }
-.queue-card-late { border-left-color: var(--red); background: linear-gradient(155deg, rgba(242, 123, 116, .12), rgba(255, 255, 255, .02) 50%), var(--card); }
+.queue-card-now { border-left-color: var(--gold); background: linear-gradient(155deg, rgba(241, 185, 108, .13), transparent 50%), var(--card); }
+.queue-card-late { border-left-color: var(--red); background: linear-gradient(155deg, rgba(242, 123, 116, .12), transparent 50%), var(--card); }
 
 .queue-card-top { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .queue-avatar {
@@ -1231,12 +1231,12 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .queue-when { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; min-width: 0; color: var(--muted-light); font-size: 12px; }
 .queue-when > span { display: inline-flex; align-items: center; gap: 5px; }
 .queue-when svg { flex: none; color: var(--gold); }
-.queue-urgency { flex: none; padding: 4px 8px; border-radius: 999px; color: var(--muted-light); background: rgba(255, 255, 255, .07); font-size: 11px; font-weight: 600; font-style: normal; line-height: 1.2; }
+.queue-urgency { flex: none; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted-light); background: var(--card); font-size: 11px; font-weight: 600; font-style: normal; line-height: 1.2; }
 .queue-urgency-soon { color: var(--green); background: rgba(110, 209, 158, .12); }
 .queue-urgency-now { color: var(--black); background: var(--gold); }
 .queue-urgency-late { color: var(--red); background: rgba(242, 123, 116, .18); }
 
-.queue-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .06); }
+.queue-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
 .queue-fact { display: flex; align-items: flex-start; gap: 9px; min-width: 0; color: inherit; text-decoration: none; }
 .queue-fact > svg { flex: none; margin-top: 2px; color: var(--gold); }
 .queue-fact span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -1266,7 +1266,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .history-when { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .history-when svg { flex: none; color: var(--gold); }
 .history-top .status-pill { flex: none; }
-.history-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding-top: 11px; border-top: 1px solid rgba(255, 255, 255, .06); }
+.history-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding-top: 11px; border-top: 1px solid var(--line); }
 .history-fact { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
 .history-fact > svg { flex: none; margin-top: 2px; color: var(--gold); }
 .history-fact em { display: block; margin-bottom: 2px; color: var(--muted); font-size: 11px; font-style: normal; font-weight: 600; letter-spacing: .1em; line-height: 1.3; text-transform: uppercase; }
@@ -1327,12 +1327,12 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .service-editor-removed { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; padding: 11px 13px; border: 1px solid rgba(242,123,116,.34); border-radius: 14px; background: rgba(242,123,116,.08); color: var(--red); font-size: 11px; }
 .service-editor-removed > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .service-editor-removed small { color: var(--muted); font-size: 11px; }
-.service-editor-undo { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; color: var(--white); background: transparent; font-size: 11px; font-weight: 600; }
+.service-editor-undo { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--white); background: transparent; font-size: 11px; font-weight: 600; }
 .service-editor-undo:hover { border-color: var(--gold); color: var(--gold); }
 .service-editor-hint { margin: 0 0 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.service-editor-hint kbd { padding: 1px 5px; border: 1px solid rgba(255,255,255,.2); border-radius: 5px; color: var(--white); background: var(--card-raised); font: inherit; font-weight: 600; }
+.service-editor-hint kbd { padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--white); background: var(--card-raised); font: inherit; font-weight: 600; }
 .service-editor-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.service-editor-row { display: flex; flex-direction: column; gap: 9px; padding: 12px; border: 1px solid rgba(255,255,255,.11); border-radius: 15px; background: var(--panel); }
+.service-editor-row { display: flex; flex-direction: column; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
 .service-editor-row.is-new { border-color: rgba(241,185,108,.4); }
 .service-editor-row.has-error { border-color: rgba(242,123,116,.55); }
 .service-editor-row-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -1349,7 +1349,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .service-editor-fields > .field:nth-child(3) { grid-area: duration; }
 .service-editor-fields > .field:nth-child(4) { grid-area: note; }
 .service-editor-fields .field { margin: 0; }
-.service-editor-fields input, .service-editor-fields select { width: 100%; min-width: 0; min-height: 42px; padding: 0 11px; border: 1px solid rgba(255,255,255,.13); border-radius: 10px; color: var(--white); background: var(--card-raised); font-size: 14px; }
+.service-editor-fields input, .service-editor-fields select { width: 100%; min-width: 0; min-height: 42px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--white); background: var(--card-raised); font-size: 14px; }
 .service-editor-fields input:focus, .service-editor-fields select:focus { border-color: var(--gold); background: var(--card-raised); outline: none; }
 .service-editor-fields [aria-invalid="true"] { border-color: rgba(242,123,116,.7); }
 .service-editor-actions { position: sticky; z-index: 10; bottom: max(8px, var(--safe-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding: 11px 12px; border: 1px solid rgba(241,185,108,.2); border-radius: 16px; background: rgba(10, 10, 10, .96); box-shadow: 0 14px 35px rgba(0,0,0,.34); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
@@ -1407,7 +1407,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
    on their own labelled line, then the actions on a row of their own. The
    34px accept/reject chips and the 13px ellipsized name were the two things
    that made this card feel like a table on a phone. */
-.lead-card { display: flex; flex-direction: column; gap: 10px; padding: 15px 14px 14px; border: 1px solid var(--line); border-left: 3px solid rgba(241, 185, 108, .45); border-radius: 20px; background: linear-gradient(158deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 52%), var(--card); }
+.lead-card { display: flex; flex-direction: column; gap: 10px; padding: 15px 14px 14px; border: 1px solid var(--line); border-left: 3px solid rgba(241, 185, 108, .45); border-radius: 20px; background: var(--card); }
 .lead-card.lead-awaiting { border-left-color: var(--gold); }
 .lead-card.lead-accepted { border-left-color: var(--green); }
 .lead-card.lead-rejected { border-left-color: var(--red); }
@@ -1421,7 +1421,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .lead-card-who small { color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
 .lead-card-top .status-pill { flex: none; }
 .lead-services { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.lead-services li { padding: 5px 9px; border: 1px solid rgba(255, 255, 255, .07); border-radius: 9px; background: rgba(255, 255, 255, .05); color: var(--muted-light); font-size: 12px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.lead-services li { padding: 5px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--muted-light); font-size: 12px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .lead-countdown { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 32px; margin: 0; padding: 0 11px; border: 1px solid rgba(241, 185, 108, .26); border-radius: 10px; color: var(--gold); background: var(--gold-wash); font-size: 12px; font-weight: 600; line-height: 1.2; }
 .lead-countdown svg { flex: none; }
 .lead-closed-note { display: inline-flex; align-items: center; gap: 5px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.35; }
@@ -1430,7 +1430,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 /* Two groups: Details + call (the reading pair), and Accept + Reject (the
    answering pair). Every flex-basis here is fixed, so a row is never decided by
    whichever label happens to be longest. */
-.lead-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; padding-top: 11px; border-top: 1px solid rgba(255, 255, 255, .07); }
+.lead-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; padding-top: 11px; border-top: 1px solid var(--line); }
 .lead-actions-primary { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
 .lead-actions-primary .lead-open { flex: 1 1 auto; }
 .lead-actions-answer { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
@@ -1454,7 +1454,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
    appointment card — so "Total" and "Requested" start where "Time" and
    "Service" start two tabs away. The chips float above them with no alignment
    of their own. */
-.lead-facts { display: grid; gap: 0; margin: 0; padding: 10px 0 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.lead-facts { display: grid; gap: 0; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
 .lead-fact { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: baseline; gap: 8px; padding: 4px 0; }
 .lead-fact dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; }
 .lead-fact dd { margin: 0; color: var(--muted-light); font-size: 14px; font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
@@ -1466,7 +1466,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .lead-facts + .lead-customer-note,
 .lead-countdown + .lead-customer-note,
 .lead-closed-note + .lead-customer-note,
-.lead-services + .lead-customer-note { padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .07); }
+.lead-services + .lead-customer-note { padding-top: 10px; border-top: 1px solid var(--line); }
 /* On a phone the actions own the bottom row instead of fighting the amount for
    the same 40px: Accept and Reject are the tap a salon makes mid-service. */
 @media (max-width: 520px) {
@@ -1516,7 +1516,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .lead-detail-slot strong { color: var(--white); font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 /* Label column + value column, the same shape as the cards. */
 .lead-detail-facts { display: grid; gap: 0; margin: 0; }
-.lead-detail-fact { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.lead-detail-fact { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .lead-detail-fact:last-child { border-bottom: 0; padding-bottom: 2px; }
 .lead-detail-fact dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; }
 .lead-detail-fact dd { margin: 0; min-width: 0; color: var(--muted-light); font-size: 14px; font-weight: 400; line-height: 1.45; overflow-wrap: anywhere; }
@@ -1530,7 +1530,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
 .lead-detail-call { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: 1px solid rgba(241, 185, 108, .4); border-radius: 14px; color: var(--gold); background: var(--gold-wash); font-size: 14px; font-weight: 600; text-decoration: none; }
 .lead-detail-call:hover { border-color: var(--gold); background: rgba(241, 185, 108, .18); }
 .lead-detail-call svg { flex: none; }
-.lead-detail-outcome { display: flex; align-items: flex-start; gap: 7px; margin: 0; padding: 11px 12px; border: 1px solid rgba(255, 255, 255, .06); border-radius: 12px; background: rgba(255, 255, 255, .04); color: var(--muted-light); font-size: 12px; line-height: 1.5; }
+.lead-detail-outcome { display: flex; align-items: flex-start; gap: 7px; margin: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--muted-light); font-size: 12px; line-height: 1.5; }
 .lead-detail-outcome svg { flex: none; margin-top: 2px; }
 .lead-detail-outcome strong { color: var(--white); }
 .lead-detail-outcome.accepted { background: rgba(110, 209, 158, .12); border-color: rgba(110, 209, 158, .28); color: var(--green); }
@@ -1580,7 +1580,7 @@ a.detail-info-row:hover { background: rgba(255, 255, 255, .03); }
    page hero and a card grid, both on the same rail as every other public
    page. These replaced the app-style narrow column the pages used before. */
 .site-info-back-row { margin-bottom: 12px; }
-.site-info-hero { margin-bottom: 20px; padding: 22px 18px; border: 1px solid var(--line); border-radius: 22px; background-image: var(--sheen), radial-gradient(130% 160% at 100% 0%, rgba(241, 185, 108, .1), transparent 55%); background-color: var(--black); box-shadow: var(--shadow-1); }
+.site-info-hero { margin-bottom: 20px; padding: 22px 18px; border: 1px solid var(--line); border-radius: 22px; background-image: radial-gradient(130% 160% at 100% 0%, rgba(241, 185, 108, .1), transparent 55%); background-color: var(--black); box-shadow: var(--shadow-1); }
 .site-info-hero h1 { margin: 8px 0 10px; font-size: clamp(27px, 6vw, 40px); line-height: 1.04; letter-spacing: -.05em; }
 .site-info-hero p { margin: 0; max-width: 640px; color: var(--muted-light); font-size: 14px; line-height: 1.6; }
 .site-info-date { margin-bottom: 10px !important; color: var(--muted) !important; font-size: 11px !important; }
@@ -1617,7 +1617,7 @@ a.contact-detail-card:hover { border-color: rgba(241, 185, 108, .35); }
 .contact-hours-note { display: flex; align-items: flex-start; gap: 8px; padding: 12px; border-radius: 12px; color: var(--muted-light); background: var(--gold-wash); font-size: 12px; line-height: 1.5; }
 .contact-hours-note svg { flex: none; margin-top: 1px; color: var(--gold); }
 .contact-hours-note strong { color: var(--gold); }
-.contact-form-card { min-width: 0; padding: 18px 16px; border: 1px solid var(--line-strong); border-radius: 20px; background: linear-gradient(145deg, rgba(241, 185, 108, .07), rgba(255, 255, 255, .015) 55%), var(--card); }
+.contact-form-card { min-width: 0; padding: 18px 16px; border: 1px solid var(--line-strong); border-radius: 20px; background: linear-gradient(145deg, rgba(241, 185, 108, .07), transparent 55%), var(--card); }
 .contact-form-card h2 { margin: 6px 0 14px; font-size: 20px; letter-spacing: -.02em; }
 .contact-form { display: flex; flex-direction: column; gap: 14px; }
 .contact-form .form-error { margin-bottom: 0; }
@@ -1637,7 +1637,7 @@ a.contact-detail-card:hover { border-color: rgba(241, 185, 108, .35); }
 .contact-success p { margin: 0 0 8px; color: var(--muted-light); font-size: 12px; line-height: 1.6; }
 .contact-success a { color: var(--gold); font-weight: 600; }
 .contact-cta-band { margin-top: 0; }
-.delay-card { max-width: 650px; padding: 22px 17px; border: 1px solid var(--line-strong); border-radius: 20px; background: linear-gradient(145deg, rgba(241,185,108,.11), rgba(255,255,255,.02)), var(--card); }
+.delay-card { max-width: 650px; padding: 22px 17px; border: 1px solid var(--line-strong); border-radius: 20px; background: linear-gradient(145deg, rgba(241,185,108,.11), transparent), var(--card); }
 .delay-icon { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; border-radius: 15px; color: var(--gold); background: var(--gold-wash); }
 .delay-card h2 { max-width: 440px; margin: 11px 0 10px; font-size: 24px; line-height: 1.1; letter-spacing: -.045em; }
 .delay-card p { max-width: 430px; margin: 0; color: var(--muted-light); font-size: 14px; line-height: 1.55; }
@@ -1648,7 +1648,7 @@ a.contact-detail-card:hover { border-color: rgba(241, 185, 108, .35); }
 .delay-card > small { color: var(--muted); font-size: 11px; }
 .delay-actions { display: flex; gap: 9px; max-width: 650px; margin-top: 14px; }
 .delay-actions .btn { flex: 1; }
-.request-card { max-width: 720px; padding: 17px; border: 1px solid var(--line-strong); border-radius: 20px; background: linear-gradient(145deg, rgba(241,185,108,.1), rgba(255,255,255,.02)), var(--card); }
+.request-card { max-width: 720px; padding: 17px; border: 1px solid var(--line-strong); border-radius: 20px; background: linear-gradient(145deg, rgba(241,185,108,.1), transparent), var(--card); }
 .request-card-top { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .request-avatar { width: 52px; height: 52px; }
 .request-card-top h2 { margin: 5px 0; font-size: 20px; }
@@ -1713,7 +1713,7 @@ a.contact-detail-card:hover { border-color: rgba(241, 185, 108, .35); }
 .site-navbar .brand-word { font-size: 20px; }
 .site-nav-links { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; gap: 2px; }
 .site-nav-links button { position: relative; padding: 9px 10px; border: 0; border-radius: 9px; background: none; color: var(--muted-light); font-size: 14px; font-weight: 600; white-space: nowrap; }
-.site-nav-links button:hover { color: var(--white); background: rgba(255,255,255,.04); }
+.site-nav-links button:hover { color: var(--white); background: var(--gold-wash); }
 .site-nav-links button.active { color: var(--gold); }
 .site-nav-links button.active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--gold); }
 .site-navbar-actions { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; min-width: 0; }
@@ -1750,7 +1750,7 @@ a.contact-detail-card:hover { border-color: rgba(241, 185, 108, .35); }
   }
   .site-navbar.menu-open .site-nav-links { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
   .site-nav-links button { width: 100%; padding: 13px 12px; border-radius: 12px; font-size: 14px; text-align: left; }
-  .site-nav-links button:hover { background: rgba(255, 255, 255, .05); }
+  .site-nav-links button:hover { background: var(--gold-wash); }
   .site-nav-links button.active { color: var(--gold); background: var(--gold-wash); }
   .site-nav-links button.active::after { display: none; }
 }
@@ -1795,7 +1795,7 @@ a.contact-detail-card:hover { border-color: rgba(241, 185, 108, .35); }
 .site-footer-brand strong { display: block; color: var(--white); font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
 .site-footer-brand p { margin: 3px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
 .store-badges { display: flex; flex-wrap: wrap; gap: 9px; margin: 12px 0; }
-.store-badge { display: inline-flex; align-items: center; gap: 10px; padding: 9px 13px; background: var(--black); border: 1px solid rgba(241, 185, 108, .38); border-radius: 12px; color: var(--white); text-decoration: none; line-height: 1; box-shadow: 0 1px 0 rgba(255,255,255,.05) inset; }
+.store-badge { display: inline-flex; align-items: center; gap: 10px; padding: 9px 13px; background: var(--black); border: 1px solid rgba(241, 185, 108, .38); border-radius: 12px; color: var(--white); text-decoration: none; line-height: 1; }
 a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .store-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: rgba(241, 185, 108, .14); color: var(--gold); flex: none; }
 .store-badge-text { display: flex; flex-direction: column; gap: 3px; text-align: left; }
@@ -1883,7 +1883,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 /* One review card = three bands in reading order: who said it, the rating,
    then the quote. The name/role used to trail the quote, which is what made a
    full-width phone card read as an untidy block of grey text. */
-.testimonial-card { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 18px 17px 16px; overflow: hidden; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(158deg, rgba(241, 185, 108, .07), rgba(255, 255, 255, .012) 46%), var(--card); }
+.testimonial-card { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 18px 17px 16px; overflow: hidden; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(158deg, rgba(241, 185, 108, .07), transparent 46%), var(--card); }
 /* Oversized decorative quote mark tucked into the corner, behind the content —
    the card reads as a review before a single word is parsed. */
 .testimonial-card::before { content: '\201C'; position: absolute; top: -14px; right: 12px; color: rgba(241, 185, 108, .13); font-family: Georgia, 'Times New Roman', serif; font-size: 86px; line-height: 1; pointer-events: none; }
@@ -1899,7 +1899,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 /* The dot row is the position indicator on every width, so each dot keeps its
    tiny look but gains a thumb-sized tap area. */
 .testimonial-dots { margin-top: 14px; }
-.testimonial-dots .carousel-dot { position: relative; background: rgba(255, 255, 255, .22); }
+.testimonial-dots .carousel-dot { position: relative; background: rgba(241, 185, 108, .30); }
 .testimonial-dots .carousel-dot.active { background: var(--gold); }
 .testimonial-dots .carousel-dot::after { content: ''; position: absolute; inset: -9px; }
 /* Phones show exactly ONE review per screen — the card fills the track, so a
@@ -1918,19 +1918,19 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 
 /* ── Salon partner landing page (/salon-partner) ── */
 .partner-screen { padding-top: 4px; }
-.partner-hero { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center; margin: 6px 0 4px; padding: 22px 18px; background-image: var(--sheen), radial-gradient(120% 150% at 100% 0%, rgba(241, 185, 108, .10), transparent 58%); background-color: var(--black); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+.partner-hero { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center; margin: 6px 0 4px; padding: 22px 18px; background-image: radial-gradient(120% 150% at 100% 0%, rgba(241, 185, 108, .10), transparent 58%); background-color: var(--black); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
 .partner-hero-copy h1 { margin: 8px 0 10px; color: var(--white); font-size: clamp(30px, 7vw, 46px); line-height: 1.02; letter-spacing: -.045em; }
 .partner-hero-copy h1 em { color: var(--gold); font-style: normal; }
 .partner-hero-copy p { margin: 0 0 16px; color: var(--muted-light); font-size: 14px; line-height: 1.6; max-width: 400px; }
 .partner-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .partner-signin { background: none; border: 0; padding: 0; color: var(--gold); font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.partner-hero-card { justify-self: center; width: min(260px, 100%); padding: 18px; background-color: var(--black); background-image: var(--sheen); border: 1px solid var(--line); border-radius: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--muted-light); }
+.partner-hero-card { justify-self: center; width: min(260px, 100%); padding: 18px; background-color: var(--black); border: 1px solid var(--line); border-radius: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--muted-light); }
 .partner-hero-card svg { color: var(--gold); }
 .partner-hero-card strong { color: var(--white); font-size: 14px; }
 .partner-hero-card > span { font-size: 12px; }
 .partner-hero-card-actions { display: flex; gap: 8px; margin-top: 6px; }
 .partner-hero-card-actions i { font-style: normal; flex: 1; padding: 8px 0; border-radius: 10px; font-size: 11px; font-weight: 600; text-align: center; background: rgba(241, 185, 108, .16); color: var(--gold); }
-.partner-hero-card-actions i:last-child { background: rgba(255, 255, 255, .06); color: var(--muted-light); }
+.partner-hero-card-actions i:last-child { background: var(--card); border: 1px solid var(--line); color: var(--muted-light); }
 .partner-benefits, .partner-steps { margin-top: 30px; }
 .partner-benefit-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
 .partner-benefit { padding: 15px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; gap: 6px; }
@@ -2068,13 +2068,13 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
    an invitation, not a wall — the shop link stays under the button because
    wholesale is what most partners came for. */
 .booking-activation-screen { min-height: calc(var(--viewport-height) - 120px); display: flex; align-items: center; justify-content: center; padding: 18px 0 26px; }
-.booking-activation-card { width: 100%; max-width: 470px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px 20px 20px; border-radius: 22px; border: 1px solid var(--line); background-color: transparent; background-image: var(--sheen), var(--shadow-1); box-shadow: var(--shadow-1); }
+.booking-activation-card { width: 100%; max-width: 470px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px 20px 20px; border-radius: 22px; border: 1px solid var(--line); background-color: transparent; box-shadow: var(--shadow-1); }
 .booking-activation-mark { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 15px; color: var(--black); background: linear-gradient(180deg, var(--gold-soft), var(--gold)); box-shadow: 0 10px 24px -14px rgba(241, 185, 108, .9); }
 .booking-activation-card .eyebrow { margin: 2px 0 0; color: var(--gold); font-size: 11px; letter-spacing: .16em; }
 .booking-activation-card h1 { margin: 0; font-size: clamp(23px, 4.6vw, 30px); line-height: 1.14; letter-spacing: -.04em; }
 .booking-activation-copy { margin: 0; color: var(--muted-light); font-size: 14px; font-weight: 400; line-height: 1.55; }
 .booking-activation-list { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 4px 0 0; padding: 0; list-style: none; }
-.booking-activation-list li { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid rgba(255, 255, 255, .07); border-radius: 12px; color: var(--white); background: rgba(255, 255, 255, .025); font-size: 12px; font-weight: 400; }
+.booking-activation-list li { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; color: var(--white); background: var(--card); font-size: 12px; font-weight: 400; }
 .booking-activation-list svg { flex: none; color: var(--gold); }
 .booking-activation-start { width: 100%; min-height: 48px; margin-top: 6px; justify-content: center; font-size: 14px; }
 .booking-activation-note { width: 100%; margin: 0; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.5; text-align: center; }
@@ -2087,15 +2087,15 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
   .booking-activation-card h1 { font-size: 24px; }
 }
 .subscription-ended-body { display: flex; flex-direction: column; gap: 12px; }
-.subscription-ended-mark { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 15px; color: var(--muted-light); border: 1px solid rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .06); box-shadow: none; }
+.subscription-ended-mark { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 15px; color: var(--muted-light); border: 1px solid var(--line); background: var(--card); box-shadow: none; }
 .subscription-ended-body p { margin: 0; color: var(--muted-light); font-size: 14px; font-weight: 400; line-height: 1.55; }
 .subscription-ended-body p strong { display: block; margin-bottom: 4px; color: var(--white); font-size: 14px; }
 /* The three closed tabs, one row each: the name of the tab the partner just
    tapped, the icon they know it by, and the lock. A sentence listing all three
    is what a phone could not read at a glance. */
 .subscription-ended-tabs { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.subscription-ended-tabs li { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 11px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; background: rgba(255, 255, 255, .028); }
-.subscription-ended-tab-icon { width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, .1); border-radius: 8px; color: var(--muted); background: rgba(0, 0, 0, .25); }
+.subscription-ended-tabs li { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.subscription-ended-tab-icon { width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: rgba(0, 0, 0, .25); }
 .subscription-ended-tab-label { min-width: 0; flex: 1; overflow: hidden; color: var(--white); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .subscription-ended-list { display: flex; flex-direction: column; gap: 7px; margin: 2px 0 0; padding: 0; list-style: none; }
 .subscription-ended-list li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
@@ -2179,10 +2179,10 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
   .forced-renewal-logout { min-height: 42px; }
 }
 .profile-editor { display: flex; flex-direction: column; gap: 13px; max-width: 920px; }
-.editor-section { padding: 14px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 18px; background: var(--card-raised); }
+.editor-section { padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--card-raised); }
 .editor-section.needs-attention { border-color: rgba(242, 123, 116, .45); background: linear-gradient(180deg, rgba(242, 123, 116, .07), rgba(242, 123, 116, 0) 62%), var(--black); }
 .editor-section-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 0; }
-.collapsible-section.open > .editor-section-heading { margin-bottom: 15px; padding-bottom: 13px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.collapsible-section.open > .editor-section-heading { margin-bottom: 15px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
 .collapsible-toggle { min-width: 0; flex: 1; display: flex; align-items: center; gap: 10px; padding: 2px 0; background: transparent; text-align: left; }
 .editor-section-icon { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; color: var(--black); background: var(--gold); }
 .editor-section-icon.small { width: 30px; height: 30px; border-radius: 9px; color: var(--gold); background: rgba(241, 185, 108, .16); }
@@ -2225,7 +2225,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .editor-plan-copy strong { color: var(--white); font-size: 14px; font-weight: 600; }
 .editor-plan-copy small { color: var(--muted-light); font-size: 12px; line-height: 1.45; }
 .editor-plan-strip > button { flex: none; padding: 8px 11px; border-radius: 10px; color: var(--gold); background: rgba(241, 185, 108, .16); font-size: 12px; font-weight: 600; }
-.plan-card { display: flex; flex-direction: column; gap: 13px; margin-bottom: 16px; padding: 15px 13px; border: 1px solid rgba(241,185,108,.24); border-radius: 18px; background: linear-gradient(135deg, rgba(241,185,108,.1), rgba(255,255,255,.02) 55%), var(--card); }
+.plan-card { display: flex; flex-direction: column; gap: 13px; margin-bottom: 16px; padding: 15px 13px; border: 1px solid rgba(241,185,108,.24); border-radius: 18px; background: linear-gradient(135deg, rgba(241,185,108,.1), transparent 55%), var(--card); }
 .plan-card.plan-expired { border-color: rgba(242,123,116,.3); }
 .plan-card-top { display: flex; align-items: flex-start; gap: 11px; }
 .plan-card-mark { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; color: var(--black); background: var(--gold); }
@@ -2252,7 +2252,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .editor-photo-change { position: absolute; right: 5px; bottom: 5px; width: 25px; height: 25px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--black); background: var(--gold); cursor: pointer; }
 .add-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px dashed rgba(241,185,108,.4); color: var(--gold); font-size: 11px; cursor: pointer; }
 .editor-items { display: flex; flex-direction: column; gap: 9px; }
-.editor-item { min-width: 0; padding: 12px; border: 1px solid rgba(255, 255, 255, .11); border-radius: 13px; background: var(--panel); }
+.editor-item { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
 .editor-item.needs-attention { border-color: rgba(242, 123, 116, .4); }
 .editor-item-title { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; color: var(--gold); }
 .editor-item-title strong { min-width: 0; flex: 1; overflow: hidden; color: var(--white); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
@@ -2260,14 +2260,14 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .editor-barber-image { position: relative; width: 30px; height: 30px; display: flex; flex: none; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; color: var(--black); background: var(--gold); cursor: pointer; }
 .editor-barber-image img { width: 100%; height: 100%; object-fit: cover; }
 .editor-barber-image > span { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--black); background: var(--gold); }
-.editor-item input { width: 100%; min-height: 45px; min-width: 0; padding: 0 12px; border: 1px solid rgba(255, 255, 255, .13); border-radius: 10px; color: var(--white); background: var(--card-raised); font-size: 14px; }
+.editor-item input { width: 100%; min-height: 45px; min-width: 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--white); background: var(--card-raised); font-size: 14px; }
 .editor-item input::placeholder { color: var(--muted); }
 .editor-item input:focus { border-color: var(--gold); background: var(--card-raised); outline: none; }
-.editor-description { width: 100%; max-width: 100%; min-height: 66px; margin-top: 8px; padding: 11px 12px; border: 1px solid rgba(255, 255, 255, .13); border-radius: 10px; color: var(--white); background: var(--card-raised); font-size: 14px; line-height: 1.5; resize: vertical; }
+.editor-description { width: 100%; max-width: 100%; min-height: 66px; margin-top: 8px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--white); background: var(--card-raised); font-size: 14px; line-height: 1.5; resize: vertical; }
 .editor-description:focus { border-color: var(--gold); outline: none; }
 .editor-heading-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .editor-empty { padding: 15px; border: 1px dashed rgba(241, 185, 108, .4); border-radius: 12px; color: var(--muted-light); font-size: 12px; line-height: 1.5; text-align: center; }
-.editor-location-status { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 10px; padding: 12px 13px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; background: var(--panel); }
+.editor-location-status { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 10px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .editor-location-status > svg { flex: none; margin-top: 1px; color: var(--gold); }
 .editor-location-status > span { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
 .editor-location-status strong { color: var(--white); font-size: 14px; font-weight: 600; }
@@ -2278,7 +2278,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .editor-location-status.location-missing strong { color: var(--gold); }
 .editor-address-grid { margin-top: 12px; }
 .barber-editor-item > .toggle { margin-top: 9px; }
-.editor-actions { position: sticky; bottom: max(8px, var(--safe-bottom)); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 1px solid rgba(241,185,108,.18); border-radius: 15px; background: var(--black); box-shadow: 0 -22px 34px -24px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .04); }
+.editor-actions { position: sticky; bottom: max(8px, var(--safe-bottom)); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 1px solid rgba(241,185,108,.18); border-radius: 15px; background: var(--black); box-shadow: 0 -22px 34px -24px rgba(0, 0, 0, .95); }
 /* Opaque, not a var(--black) wash: the bar floats over the form while the partner
    scrolls, and the client's rule for this product is black, not grey — through
    a 94% grey slab the section underneath (an "Add Barber" pill, a heading)
@@ -2310,7 +2310,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 /* Notification diagnostics (Account screens) */
 .notification-diagnostics { max-width: 800px; }
 .diagnostics-toggle { width: 100%; display: flex; align-items: center; gap: 11px; padding: 14px 13px; color: var(--muted); background: transparent; text-align: left; }
-.diagnostics-toggle:hover { background: rgba(255, 255, 255, .025); }
+.diagnostics-toggle:hover { background: var(--gold-wash); }
 .diagnostics-heading { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .diagnostics-heading strong { color: var(--white); font-size: 14px; font-weight: 600; }
 .diagnostics-heading small { color: var(--muted-light); font-size: 12px; line-height: 1.45; }
@@ -2326,7 +2326,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .diagnostics-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 /* Clipboard-blocked fallback for "Copy report": a selectable box inside the
    app's own modal, replacing the old window.prompt. */
-.report-textarea { width: 100%; min-height: 160px; padding: 12px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 12px; color: var(--white); background: var(--panel); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; resize: vertical; }
+.report-textarea { width: 100%; min-height: 160px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--white); background: var(--panel); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; resize: vertical; }
 .report-textarea:focus { border-color: var(--gold); outline: none; }
 @media (max-width: 520px) {
   /* 16px is the threshold below which iOS Safari zooms the page on focus. */
@@ -2337,7 +2337,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .required-star { color: var(--red); font-size: 1.05em; font-style: normal; font-weight: 600; line-height: 1; }
 .required-legend { display: flex; align-items: center; gap: 6px; max-width: 920px; margin: 0; color: var(--muted-light); font-size: 12px; line-height: 1.45; }
-.editor-status-bar { display: flex; align-items: center; gap: 11px; max-width: 920px; margin-bottom: 13px; padding: 12px 13px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; background: var(--card-raised); }
+.editor-status-bar { display: flex; align-items: center; gap: 11px; max-width: 920px; margin-bottom: 13px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-raised); }
 .editor-status-bar.missing { border-color: rgba(242, 123, 116, .4); background: linear-gradient(180deg, rgba(242, 123, 116, .08), rgba(242, 123, 116, 0) 70%), var(--black); }
 .editor-status-bar.ready { border-color: rgba(110, 209, 158, .34); }
 .editor-status-mark { width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: var(--red); background: rgba(242, 123, 116, .18); }
@@ -2348,7 +2348,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .expand-all-button { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid rgba(241, 185, 108, .35); border-radius: 10px; color: var(--gold); background: rgba(241, 185, 108, .12); font-size: 12px; font-weight: 600; }
 .expand-all-button:hover { background: rgba(241, 185, 108, .2); }
 
-.payment-notice, .payment-recovery { display: flex; align-items: flex-start; gap: 11px; max-width: 670px; margin-bottom: 15px; padding: 13px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; background: var(--card-raised); }
+.payment-notice, .payment-recovery { display: flex; align-items: flex-start; gap: 11px; max-width: 670px; margin-bottom: 15px; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-raised); }
 .payment-notice > div, .payment-recovery > div { min-width: 0; flex: 1; }
 .payment-notice strong, .payment-recovery strong { display: block; color: var(--white); font-size: 14px; }
 .payment-notice p, .payment-recovery p { margin: 4px 0 0; color: var(--muted-light); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
@@ -2391,7 +2391,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .skeleton-lines i { display: block; width: 75%; height: 12px; border-radius: 8px; }
 .skeleton-lines i.short { width: 52%; }
 .skeleton-lines i.tiny { width: 35%; height: 9px; }
-.skeleton { background: var(--black); background-size: 300% 100%; animation: shimmer 1.4s infinite; }
+.skeleton { background: var(--black); background-image: linear-gradient(100deg, rgba(241, 185, 108, .04) 30%, rgba(241, 185, 108, .12) 45%, rgba(241, 185, 108, .04) 60%); background-size: 300% 100%; animation: shimmer 1.4s infinite; }
 @keyframes shimmer { to { background-position: -150% 0; } }
 .modal-backdrop { position: fixed; z-index: 100; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: max(12px, var(--safe-top)) max(12px, var(--safe-right)) max(12px, var(--safe-bottom)) max(12px, var(--safe-left)); background: rgba(0,0,0,.76); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overscroll-behavior: contain; }
 /* A dialog is three parts, not one scroll area. The whole card used to scroll
@@ -2411,7 +2411,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .modal-form .form-actions { display: flex; gap: 8px; margin-top: 4px; }
 .form-actions .btn { flex: 1; }
 .image-multi-upload { display: flex; flex-wrap: wrap; gap: 9px; }
-.image-multi-thumb { position: relative; width: 74px; height: 74px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .1); background: var(--panel); }
+.image-multi-thumb { position: relative; width: 74px; height: 74px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
 .image-multi-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .image-multi-cover { position: absolute; top: 5px; left: 5px; padding: 2px 7px; border-radius: 7px; background: var(--green); color: var(--black); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .image-multi-remove { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(10, 10, 10, .78); color: var(--white); cursor: pointer; }
@@ -2424,7 +2424,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .add-photo { background: transparent; }
 .image-source-input { display: none; }
 .registration-photos { display: flex; flex-wrap: wrap; gap: 9px; }
-.registration-photo { position: relative; width: 74px; height: 74px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .12); }
+.registration-photo { position: relative; width: 74px; height: 74px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
 .registration-photo img { width: 100%; height: 100%; object-fit: cover; }
 .registration-photo > button { position: absolute; top: 4px; right: 4px; width: 21px; height: 21px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: var(--white); background: rgba(10, 10, 10, .78); cursor: pointer; }
 .registration-photo-add { width: 74px; height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0; border: 1px dashed rgba(241, 185, 108, .45); border-radius: 12px; color: var(--gold); background: transparent; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -2432,7 +2432,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .image-source-sheet { display: flex; flex-direction: column; gap: 14px; }
 .image-source-hint { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .image-source-actions { display: flex; flex-direction: column; gap: 9px; }
-.image-source-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; color: var(--white); background: var(--black); text-align: left; cursor: pointer; font: inherit; }
+.image-source-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px; border: 1px solid var(--line); border-radius: 14px; color: var(--white); background: var(--black); text-align: left; cursor: pointer; font: inherit; }
 .image-source-option:hover, .image-source-option:focus-visible { border-color: var(--gold); background: var(--black); }
 .image-source-mark { width: 38px; height: 38px; display: flex; flex: none; align-items: center; justify-content: center; border-radius: 12px; color: var(--black); background: var(--gold); }
 .image-source-option > span:last-child { display: flex; flex-direction: column; gap: 3px; }
@@ -2440,13 +2440,13 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .image-source-option small { color: var(--muted); font-size: 12px; }
 .image-multi-add { position: relative; width: 74px; height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px dashed rgba(110, 209, 158, .45); border-radius: 12px; color: var(--green); background: rgba(110, 209, 158, .05); font-size: 11px; font-weight: 600; cursor: pointer; }
 .product-more-images { position: absolute; top: 8px; right: 8px; padding: 3px 8px; border-radius: 8px; background: rgba(10, 10, 10, .82); color: var(--white); font-size: 11px; font-weight: 600; backdrop-filter: blur(6px); }
-.switch-form-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; background: var(--panel); }
+.switch-form-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .switch-form-row > span { display: flex; flex-direction: column; gap: 4px; }
 .switch-form-row strong { color: var(--white); font-size: 14px; }
 .switch-form-row small { color: var(--muted-light); font-size: 12px; line-height: 1.45; }
 .modal-full-image { width: 100%; max-height: 75vh; max-height: 75svh; object-fit: contain; }
 .toast-position { position: fixed; z-index: 150; right: max(12px, var(--safe-right)); bottom: max(82px, calc(var(--safe-bottom) + 78px)); left: max(12px, var(--safe-left)); display: flex; justify-content: center; pointer-events: none; }
-.toast { max-width: 500px; display: flex; align-items: center; gap: 9px; padding: 12px 12px; border: 1px solid var(--line-strong); border-radius: 13px; color: var(--white); background-color: var(--black); background-image: var(--sheen); border-color: var(--line); box-shadow: var(--shadow); font-size: 11px; pointer-events: auto; }
+.toast { max-width: 500px; display: flex; align-items: center; gap: 9px; padding: 12px 12px; border: 1px solid var(--line-strong); border-radius: 13px; color: var(--white); background-color: var(--black); border-color: var(--line); box-shadow: var(--shadow); font-size: 11px; pointer-events: auto; }
 .toast-mark { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; color: var(--black); background: var(--gold); font-weight: 600; }
 .toast-error { border-color: rgba(242,123,116,.35); }
 .toast-error .toast-mark { color: white; background: var(--red); }
@@ -2462,7 +2462,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
    screen the salon happens to be on. */
 .alert-dock { position: fixed; z-index: 300; right: max(12px, var(--safe-right)); bottom: max(82px, calc(var(--safe-bottom) + 78px)); left: max(12px, var(--safe-left)); display: flex; flex-direction: column-reverse; align-items: center; gap: 10px; pointer-events: none; }
 .alert-dock > * { pointer-events: auto; }
-.booking-alert { width: 100%; max-width: 520px; padding: 13px; border: 1px solid rgba(241, 185, 108, .42); border-radius: 18px; background-image: var(--sheen); background-color: var(--black); box-shadow: 0 22px 60px rgba(0, 0, 0, .55); animation: confirm-rise .26s cubic-bezier(.2, .9, .25, 1) both; }
+.booking-alert { width: 100%; max-width: 520px; padding: 13px; border: 1px solid rgba(241, 185, 108, .42); border-radius: 18px; background-color: var(--black); box-shadow: 0 22px 60px rgba(0, 0, 0, .55); animation: confirm-rise .26s cubic-bezier(.2, .9, .25, 1) both; }
 .booking-alert-top { display: flex; align-items: center; gap: 10px; }
 .booking-alert-mark { width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--gold); background: var(--gold-wash); border: 1px solid rgba(241, 185, 108, .3); }
 .booking-alert-avatar { width: 34px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--black); background: var(--gold); font-size: 12px; font-weight: 600; }
@@ -2483,8 +2483,8 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
    >=520px: a centered card. Both clear the device safe areas, which a native
    browser dialog cannot do inside an installed PWA. */
 .confirm-backdrop { position: fixed; z-index: 200; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: max(12px, var(--safe-top)) max(12px, var(--safe-right)) max(12px, var(--safe-bottom)) max(12px, var(--safe-left)); background: rgba(0, 0, 0, .74); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); overscroll-behavior: contain; animation: confirm-fade .18s ease-out both; }
-.confirm-sheet { width: 100%; max-width: 420px; padding: 10px 18px 18px; border: 1px solid var(--line-strong); border-radius: 24px; background-image: var(--sheen); background-color: var(--black); box-shadow: 0 26px 70px rgba(0, 0, 0, .55); text-align: center; animation: confirm-rise .26s cubic-bezier(.2, .9, .25, 1) both; }
-.confirm-grip { display: block; width: 38px; height: 4px; margin: 0 auto 12px; border-radius: 4px; background: rgba(255, 255, 255, .18); }
+.confirm-sheet { width: 100%; max-width: 420px; padding: 10px 18px 18px; border: 1px solid var(--line-strong); border-radius: 24px; background-color: var(--black); box-shadow: 0 26px 70px rgba(0, 0, 0, .55); text-align: center; animation: confirm-rise .26s cubic-bezier(.2, .9, .25, 1) both; }
+.confirm-grip { display: block; width: 38px; height: 4px; margin: 0 auto 12px; border-radius: 4px; background: rgba(241, 185, 108, .35); }
 .confirm-icon { width: 46px; height: 46px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--gold); background: var(--gold-wash); border: 1px solid var(--line-strong); }
 .confirm-sheet h2 { margin: 0; color: var(--white); font-size: 16px; line-height: 1.3; letter-spacing: -.02em; }
 .confirm-sheet p { margin: 8px 0 0; color: var(--muted-light); font-size: 12px; line-height: 1.55; }
@@ -2617,19 +2617,19 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
   .sidebar > .brand .brand-word { font-size: 24px; }
   .auth-visual .brand-mark { width: 52px; height: 52px; }
   .auth-visual .brand-word { font-size: 24px; }
-  .sidebar-role { display: flex; align-items: center; gap: 10px; padding: 11px; margin-bottom: 18px; border-radius: 13px; background: rgba(255,255,255,.035); }
+  .sidebar-role { display: flex; align-items: center; gap: 10px; padding: 11px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); }
   .role-mark { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 9px; color: var(--black); background: var(--gold); }
   .sidebar-role > span:last-child { display: flex; flex-direction: column; gap: 4px; }
   .sidebar-role small { color: var(--muted); font-size: 11px; }
   .sidebar-role strong { color: var(--white); font-size: 12px; }
   .sidebar-nav { display: flex; flex-direction: column; gap: 5px; }
   .sidebar-nav button { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 13px; border-radius: 12px; color: var(--muted); background: transparent; text-align: left; font-size: 12px; font-weight: 600; }
-  .sidebar-nav button:hover { color: var(--white); background: rgba(255,255,255,.04); }
+  .sidebar-nav button:hover { color: var(--white); background: var(--gold-wash); }
   .sidebar-nav button.active { color: var(--gold); background: var(--gold-wash); }
   .sidebar-nav button.active i { position: absolute; top: 12px; bottom: 12px; left: -18px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold); }
   .sidebar-bottom { display: flex; flex-direction: column; gap: 13px; margin-top: auto; }
   .install-side-button { display: flex; align-items: center; gap: 8px; padding: 10px 11px; border: 1px solid rgba(241,185,108,.26); border-radius: 11px; color: var(--gold); background: var(--gold-wash); font-size: 11px; font-weight: 600; }
-  .sidebar-tip { display: flex; align-items: flex-start; gap: 8px; padding: 11px; border-radius: 12px; color: var(--gold); background: rgba(255,255,255,.035); }
+  .sidebar-tip { display: flex; align-items: flex-start; gap: 8px; padding: 11px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--gold); background: var(--gold-wash); }
   .sidebar-tip p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
   /* Same destructive treatment as the mobile Account screen, so Sign out reads
      as a control instead of muted 11px text that vanishes into the sidebar. */
@@ -2786,8 +2786,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 img.image-fallback-tile {
   object-fit: contain;
   padding: 14%;
-  background:
-    radial-gradient(120% 110% at 12% -10%, rgba(241, 185, 108, .22), transparent 58%),
+  background: radial-gradient(120% 110% at 12% -10%, rgba(241, 185, 108, .22), transparent 58%),
     radial-gradient(100% 100% at 100% 110%, rgba(110, 209, 158, .10), transparent 62%),
     linear-gradient(155deg, var(--card-raised), var(--black) 58%, var(--black));
 }
@@ -2819,7 +2818,7 @@ img.image-fallback-tile {
 /* Permission cards: an optional permission must not look like a blocker, and a
    blocked permission must always offer the way back (a browser will not show
    its prompt a second time, so the only route is its settings screen). */
-.push-setup-optional { border-color: var(--line); background: rgba(255, 255, 255, .04); }
+.push-setup-optional { border-color: var(--line); background: var(--card); }
 .push-setup-optional .push-setup-icon { color: var(--white); background: var(--card-raised); border: 1px solid var(--line); }
 .permission-help-link { padding: 0; color: var(--gold); background: transparent; font-size: 11px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .permission-help-link:hover { color: var(--gold-soft); }
@@ -2879,15 +2878,14 @@ img.image-fallback-tile {
   border: 1px solid rgba(241,185,108,.32);
   border-radius: 22px;
   background-color: var(--black);
-  background-image: var(--sheen);
   box-shadow: 0 24px 70px rgba(0,0,0,.55);
   animation: confirm-rise .26s cubic-bezier(.2,.9,.25,1) both;
 }
-.permission-gate-grip { display: block; width: 38px; height: 4px; margin: 0 auto 12px; border-radius: 4px; background: rgba(255,255,255,.18); }
+.permission-gate-grip { display: block; width: 38px; height: 4px; margin: 0 auto 12px; border-radius: 4px; background: rgba(241, 185, 108, .35); }
 .permission-gate-icon { width: 52px; height: 52px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; border-radius: 16px; color: var(--black); background: var(--gold); box-shadow: 0 8px 24px rgba(241,185,108,.18); }
 .permission-gate-sheet h2 { margin: 0; text-align: center; font-size: 20px; line-height: 1.25; letter-spacing: -.02em; }
 .permission-gate-sheet .permission-gate-lede { margin: 10px 0 14px; text-align: center; color: var(--muted-light); font-size: 14px; line-height: 1.55; }
-.permission-gate-benefits { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); }
+.permission-gate-benefits { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .permission-gate-benefits span { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.45; color: var(--muted-light); }
 .permission-gate-benefits svg { flex: none; margin-top: 1px; color: var(--gold); }
 .permission-gate-steps { margin: 0 0 14px; }
@@ -2911,7 +2909,7 @@ img.image-fallback-tile {
 }
 .permission-gate-secondary > button:disabled { opacity: .55; }
 .permission-gate-secondary > button:not(:disabled):active,
-.permission-gate-secondary > a.ghost:active { background: rgba(255,255,255,.09); }
+.permission-gate-secondary > a.ghost:active { background: var(--gold-wash); }
 /* An odd number of actions leaves one tile alone on the last row — let it take
    the full width instead of sitting in a lopsided half. */
 .permission-gate-secondary > :last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -2956,7 +2954,7 @@ img.image-fallback-tile {
 .perm-location-button { border-color: rgba(110,209,158,.4); background: rgba(110,209,158,.14); color: var(--green); }
 .perm-location-button:hover { background: rgba(110,209,158,.2); }
 .perm-state-on { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 20px; background: rgba(110,209,158,.12); border: 1px solid rgba(110,209,158,.28); color: var(--green); font-size: 11px; font-weight: 600; }
-.perm-row-account { margin: 0 0 8px; background: rgba(255,255,255,.03); border-color: var(--line); }
+.perm-row-account { margin: 0 0 8px; background: var(--card); border-color: var(--line); }
 .permission-gate-required { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 12px; padding: 9px 11px; border-radius: 10px; background: rgba(242,123,116,.10); border: 1px solid rgba(242,123,116,.25); color: var(--red); font-size: 12px; line-height: 1.5; }
 .permission-gate-required svg { flex: none; margin-top: 1px; }
 .login-perm-card .perm-row { flex-wrap: nowrap; min-height: 44px; gap: 8px; padding: 6px 9px; }
@@ -3009,14 +3007,14 @@ img.image-fallback-tile {
 .auth-form-wrap .auth-subtitle.login-subtitle strong { color: var(--white); font-weight: 600; }
 
 /* Actionable notification buttons for salon */
-.notification-card.notification-booking-request { border-color: rgba(241,185,108,.32); background: linear-gradient(135deg, rgba(241,185,108,.08), rgba(255,255,255,.02)), var(--card); }
+.notification-card.notification-booking-request { border-color: rgba(241,185,108,.32); background: linear-gradient(135deg, rgba(241,185,108,.08), transparent), var(--card); }
 .notification-action-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 10px; font-size: 11px; font-weight: 600; border: 1px solid var(--line); transition: transform .18s, background .18s; }
 .notification-action-btn:hover { transform: translateY(-1px); }
 .notification-action-btn.accept { background: var(--green); color: var(--black); border-color: var(--green); }
 .notification-action-btn.reject { background: rgba(242,123,116,.12); color: var(--red); border-color: rgba(242,123,116,.28); }
 .notification-action-btn.delay { background: rgba(241,185,108,.12); color: var(--gold); border-color: rgba(241,185,108,.28); }
 .notification-action-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
-.permission-helpers { margin-top: 18px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+.permission-helpers { margin-top: 18px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
 .permission-helpers-lede { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted-light); }
 .permission-helpers-note { margin: 8px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
 .push-setup-retry { border-color: rgba(241, 185, 108,.32); background: rgba(241, 185, 108,.08); animation: push-retry-glow 2s ease-in-out infinite; }
@@ -3029,7 +3027,7 @@ img.image-fallback-tile {
 /* In-sheet support report: the same nine-check diagnostics the Account card
    copies, offered before sign-in so a stuck visitor can still send support
    something pinnable to a layer. */
-.permission-gate-report { margin: 12px 0 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); }
+.permission-gate-report { margin: 12px 0 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .permission-gate-report p { margin: 0 0 8px; color: var(--muted-light); font-size: 12px; line-height: 1.5; }
 .permission-gate-report p:last-child { margin-bottom: 0; }
 .permission-gate-report-copied { display: flex; align-items: center; gap: 6px; color: var(--green) !important; font-weight: 600; }
@@ -3116,11 +3114,11 @@ img.image-fallback-tile {
 .notification-countdown.timer-warning { border-color: rgba(242,123,116,.5); color: var(--red); background: rgba(242,123,116,.1); animation: notification-pulse 1s ease-in-out infinite; }
 @keyframes notification-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 .notification-card.notification-request-open { border-color: rgba(241,185,108,.55); box-shadow: 0 0 0 1px rgba(241,185,108,.18), 0 12px 30px rgba(0,0,0,.28); }
-.notification-result-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; border: 1px solid var(--line); color: var(--muted-light); background: rgba(255,255,255,.04); }
+.notification-result-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; border: 1px solid var(--line); color: var(--muted-light); background: var(--card); }
 .notification-result-pill.tone-ok { color: var(--green); border-color: rgba(110, 209, 158,.35); background: rgba(110, 209, 158,.1); }
 .notification-result-pill.tone-bad { color: var(--red); border-color: rgba(242,123,116,.35); background: rgba(242,123,116,.1); }
 .notification-result-pill.tone-warn { color: var(--gold); border-color: rgba(241,185,108,.35); background: rgba(241,185,108,.1); }
-.notification-result-text { margin: 8px 0 0 !important; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); border: 1px dashed var(--line); color: var(--muted-light) !important; font-size: 11px !important; }
+.notification-result-text { margin: 8px 0 0 !important; padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px dashed var(--line); color: var(--muted-light) !important; font-size: 11px !important; }
 .notification-card.notification-request-muted { opacity: .88; }
 .notification-action-btn svg { flex: none; }
 .notification-action-btn .spinner { flex: none; }
@@ -3162,8 +3160,8 @@ img.image-fallback-tile {
 .shop-search input::-webkit-search-cancel-button,
 .shop-search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
 .shop-search:focus-within { border-color: rgba(241, 185, 108, .55); box-shadow: 0 0 0 3px rgba(241, 185, 108, .1); }
-.shop-search .shop-search-clear { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--muted-light); cursor: pointer; transition: background .15s, color .15s; }
-.shop-search .shop-search-clear:hover { color: var(--white); background: rgba(255, 255, 255, .16); }
+.shop-search .shop-search-clear { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted-light); cursor: pointer; transition: background .15s, color .15s; }
+.shop-search .shop-search-clear:hover { color: var(--white); background: var(--gold-wash); }
 
 /* Three facets — Category, For, Price — on ONE line at every width.
    They used to sit two per row on a phone (Category + For, then a lone Price
@@ -3274,7 +3272,7 @@ img.image-fallback-tile {
 /* On the product frame's own black an `rgba(0,0,0,.66)` chip disappears, leaving
    a gold star and a number floating; the hairline ring makes it a chip on black
    and on a white product shot alike (the same treatment as "Out of stock"). */
-.shop-card-rating { position: absolute; z-index: 2; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 8px; background: rgba(10, 10, 10, .72); color: var(--white); font-size: 11px; font-weight: var(--weight-body); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10); }
+.shop-card-rating { position: absolute; z-index: 2; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 8px; background: rgba(10, 10, 10, .72); color: var(--white); font-size: 11px; font-weight: var(--weight-body); }
 .shop-card-rating svg { color: var(--gold); fill: var(--gold); }
 /* A sold-out product used to fade the WHOLE card to 60% — the name, the price
    and the ADD chip were as faint as the photo, which read as a broken card
@@ -3285,7 +3283,7 @@ img.image-fallback-tile {
 /* Centred on the photo, not parked along its bottom edge: the bottom-right
    corner belongs to the rating pill, and the two used to land on top of each
    other on any sold-out product that had a rating. */
-.shop-stock-veil { position: absolute; z-index: 2; inset: 50% auto auto 50%; transform: translate(-50%, -50%); padding: 5px 11px; border-radius: 999px; background: rgba(10, 10, 10, .86); color: var(--muted-light); font-size: 11px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 18px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.shop-stock-veil { position: absolute; z-index: 2; inset: 50% auto auto 50%; transform: translate(-50%, -50%); padding: 5px 11px; border-radius: 999px; background: rgba(10, 10, 10, .86); color: var(--muted-light); font-size: 11px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .shop-card-body { display: flex; flex-direction: column; gap: 0; flex: 1; padding: 9px 10px 10px; }
 .shop-card-body h3 { margin: 0; font-size: 14px; font-weight: var(--weight-medium); line-height: 18px; color: var(--white); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; }
 .shop-card-body h3:hover { color: var(--gold); }
@@ -3324,7 +3322,7 @@ img.image-fallback-tile {
    app's own card — near-black, a gold hairline, the bag in gold — with the
    action carried by one gold pill on the right, so it reads as a control
    instead of a warning. */
-.shop-cart-bar { position: fixed; z-index: 39; left: max(10px, var(--safe-left, 0px)); right: max(10px, var(--safe-right, 0px)); bottom: calc(max(9px, var(--safe-bottom, 0px)) + 66px); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 9px 9px 13px; border: 1px solid rgba(241, 185, 108, .38); border-radius: 16px; background: linear-gradient(150deg, rgba(241, 185, 108, .14), rgba(255, 255, 255, 0) 62%), var(--black); color: var(--white); box-shadow: 0 18px 44px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06); font-size: 14px; text-align: left; }
+.shop-cart-bar { position: fixed; z-index: 39; left: max(10px, var(--safe-left, 0px)); right: max(10px, var(--safe-right, 0px)); bottom: calc(max(9px, var(--safe-bottom, 0px)) + 66px); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 9px 9px 13px; border: 1px solid rgba(241, 185, 108, .38); border-radius: 16px; background: linear-gradient(150deg, rgba(241, 185, 108, .14), transparent 62%), var(--black); color: var(--white); box-shadow: 0 18px 44px rgba(0, 0, 0, .55); font-size: 14px; text-align: left; }
 .shop-cart-bar:active { transform: scale(.99); }
 .shop-cart-bar-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; flex: 1; font-weight: 600; }
 .shop-cart-bar-left > svg { flex: none; color: var(--gold); }
@@ -3384,7 +3382,7 @@ img.image-fallback-tile {
      Every row is reserved, so a row of two cards bottoms out level whether the
      product is called "Wax" or "Keratin Repair Shampoo For Coloured Hair", and
      whether or not it carries an MRP. */
-  .shop-card { height: 100%; border-radius: 15px; border-color: rgba(255, 255, 255, .075); transition: transform .12s ease; -webkit-tap-highlight-color: transparent; }
+  .shop-card { height: 100%; border-radius: 15px; border-color: var(--line); transition: transform .12s ease; -webkit-tap-highlight-color: transparent; }
   .shop-card:hover { transform: none; }
   /* A thumb has no hover: the card presses in a hair under the finger, which
      is also the cue that the whole card opens the product. */
@@ -3811,11 +3809,11 @@ img.image-fallback-tile {
 .location-picker-pin { position: absolute; z-index: 5; display: grid; place-items: center; color: var(--gold); transform: translate(-50%, -100%); filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .65)); pointer-events: none; }
 .location-picker-hint { position: absolute; z-index: 4; left: 50%; bottom: 10px; max-width: calc(100% - 22px); padding: 5px 10px; border-radius: 9px; background: rgba(10, 10, 10, .84); color: var(--green); font-size: 11px; font-weight: 600; text-align: center; transform: translateX(-50%); }
 .location-picker-tools { position: absolute; z-index: 6; top: 8px; right: 8px; display: grid; gap: 4px; }
-.location-picker-tools button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid rgba(255, 255, 255, .16); border-radius: 8px; background: rgba(10, 10, 10, .9); color: var(--white); cursor: pointer; }
+.location-picker-tools button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: rgba(10, 10, 10, .9); color: var(--white); cursor: pointer; }
 .location-picker-tools button:hover:not(:disabled) { border-color: rgba(110, 209, 158, .5); color: var(--green); }
 .location-picker-tools button:disabled { opacity: .4; cursor: default; }
 /* OSM's tile policy needs the credit to stay on the map. */
-.location-picker-attr { position: absolute; z-index: 4; right: 6px; bottom: 4px; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, .78); color: var(--black); font-size: 11px; font-weight: 600; }
+.location-picker-attr { position: absolute; z-index: 4; right: 6px; bottom: 4px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--black); color: var(--muted-light); font-size: 11px; font-weight: 600; }
 .location-picker-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .location-picker-locate, .location-picker-clear { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--white); font-size: 12px; font-weight: 600; cursor: pointer; }
 .location-picker-locate { border-color: rgba(110, 209, 158, .42); color: var(--green); }
@@ -4001,13 +3999,12 @@ img.image-fallback-tile {
     min-width: 0; min-height: 92px;
     display: flex; flex-direction: column; align-items: center; gap: 8px;
     padding: 13px 5px 12px;
-    border: 1px solid rgba(255, 255, 255, .09); border-radius: 16px;
+    border: 1px solid var(--line); border-radius: 16px;
     color: var(--muted-light);
     /* The salon card's own surface (see the granite rule below): the tiles were
        var(--black), then a flat var(--card), and both read as grey chips on black. */
     background: transparent;
     font-size: 11px; font-weight: 600; line-height: 1.25; text-align: center;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
     -webkit-tap-highlight-color: transparent;
     transition: border-color .15s, transform .12s, box-shadow .15s;
   }
@@ -4017,7 +4014,7 @@ img.image-fallback-tile {
   .home-app-tiles button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   /* The tap is momentary: the tile dips and warms while the finger is on it,
      and is exactly as it was the moment the list underneath changes. */
-  .home-app-tiles button:active { transform: scale(.97); border-color: rgba(241, 185, 108, .45); background-color: rgba(255, 255, 255, .06); }
+  .home-app-tiles button:active { transform: scale(.97); border-color: rgba(241, 185, 108, .45); background-color: var(--gold-wash); }
   .home-app-tile-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(241,185,108,.28); border-radius: 50%; color: var(--gold); background: var(--gold-wash); transition: border-color .15s, background .15s, color .15s; }
   @media (hover: hover) {
     .home-app-tiles button:hover { border-color: rgba(241, 185, 108, .3); }
@@ -4068,9 +4065,8 @@ img.image-fallback-tile {
     align-items: stretch;
     border-radius: 16px;
     background: var(--black);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
   }
-  .salon-card:hover { transform: none; border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
+  .salon-card:hover { transform: none; border-color: var(--line); }
   /* A square thumbnail, not a full-height strip. The photo used to run the whole
      height of the card at 104px wide, so a landscape salon shot was cropped to a
      narrow portrait slice and the picture stood taller than anything else on
@@ -4079,7 +4075,6 @@ img.image-fallback-tile {
   .salon-card-image-wrap {
     width: 96px; height: 96px; margin-left: 8px; align-self: center;
     aspect-ratio: auto; overflow: hidden; border-radius: 12px;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
     isolation: isolate;
   }
   /* The lazy loader leaves the photo frame empty until the image is near the
@@ -4088,8 +4083,7 @@ img.image-fallback-tile {
      moment it arrives. */
   .salon-card-image-wrap::before {
     content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background: linear-gradient(100deg, rgba(255, 255, 255, .02) 20%, rgba(255, 255, 255, .07) 45%, rgba(255, 255, 255, .02) 70%);
-    background-size: 220% 100%;
+    background: linear-gradient(100deg, rgba(241, 185, 108, .04) 20%, rgba(241, 185, 108, .12) 45%, rgba(241, 185, 108, .04) 70%); background-size: 220% 100%;
     animation: salon-photo-wait 1.8s linear infinite;
   }
   .salon-card-image { position: relative; z-index: 1; }
@@ -4100,7 +4094,6 @@ img.image-fallback-tile {
     display: inline-flex; align-items: center; min-height: 16px; padding: 0 5px;
     border-radius: 5px; color: var(--gold-soft); background: rgba(0, 0, 0, .7);
     font-size: 11px; font-weight: 600; letter-spacing: .08em;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
   /* Sized for a thumbnail, not for a full-height photo: 22px keeps a third of
@@ -4149,7 +4142,7 @@ img.image-fallback-tile {
      .card-book-button.disabled above) — one rule for both widths. */
 
   /* ── Profile (Account) screen ─────────────────────────────────────────── */
-  .customer-profile-card { padding: 20px 16px; border-radius: 20px; background: linear-gradient(160deg, rgba(241,185,108,.07), rgba(255,255,255,.02)), var(--card); }
+  .customer-profile-card { padding: 20px 16px; border-radius: 20px; background: linear-gradient(160deg, rgba(241,185,108,.07), transparent), var(--card); }
   .customer-profile-card .profile-copy h2 { font-size: 20px; }
   .customer-profile-card .profile-copy p { font-size: 12px; }
   .customer-profile-card .edit-profile-button { margin-top: 13px; padding: 8px 26px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 12px; }
@@ -4168,9 +4161,10 @@ img.image-fallback-tile {
 
    Three ideas, in order of how much they matter:
 
-   1. LIGHT FROM ABOVE.  The page is lit from the top edge: a gold-tinted glow
-      behind the header, a 1px white sheen on the top of every card, and photos
-      that darken towards their own bottom edge so a chip on them always reads.
+   1. LIGHT FROM ABOVE.  The page is lit from the top edge by a gold-tinted
+      glow behind the header, and photos darken towards their own bottom edge so
+      a chip on them always reads. Nothing paints a white light on a surface:
+      white at 5% over black is grey, and a grey card is not this theme.
    2. QUIET DEPTH.  Shadows are pure black and very soft. Nothing floats in a
       grey halo, nothing is outlined twice.
    3. GOLD AS JEWELLERY.  Gold is the light that catches the thing you are
@@ -4187,11 +4181,11 @@ img.image-fallback-tile {
 
 /* Scrollbars: a hairline that belongs to the black, not a grey system bar
    sitting on top of it. Firefox gets the two-value form. */
-* { scrollbar-color: rgba(255, 255, 255, .18) transparent; scrollbar-width: thin; }
+* { scrollbar-color: rgba(241, 185, 108, .35) transparent; scrollbar-width: thin; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: rgba(255, 255, 255, .18); background-clip: content-box; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .28); background-clip: content-box; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: rgba(241, 185, 108, .35); background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(241, 185, 108, .55); background-clip: content-box; }
 
 /* Headings break lines evenly instead of leaving one orphaned word — the
    single cheapest thing that makes a page look art-directed. */
@@ -4203,45 +4197,20 @@ h1, h2, h3 { text-wrap: balance; }
    instead of glowing behind a list that has scrolled past it. */
 .app-shell,
 .guest-shell {
-  background:
-    radial-gradient(760px 420px at 50% -180px, rgba(241, 185, 108, .09), rgba(241, 185, 108, .025) 45%, transparent 72%),
-    radial-gradient(680px 380px at 100% -120px, rgba(255, 255, 255, .03), transparent 65%),
+  background: radial-gradient(760px 420px at 50% -180px, rgba(241, 185, 108, .09), rgba(241, 185, 108, .025) 45%, transparent 72%),
     var(--black);
 }
 .auth-page, .login-page, .registration-page {
-  background:
-    radial-gradient(700px 420px at 50% -160px, rgba(241, 185, 108, .10), transparent 70%),
+  background: radial-gradient(700px 420px at 50% -160px, rgba(241, 185, 108, .10), transparent 70%),
     var(--black);
 }
 
 /* ── 2. Surfaces ────────────────────────────────────────────────────────── */
 
-/* The cards that are a flat `var(--card)` take the sheen. Cards that already
-   paint their own gradient (the home bands, the profile card, the plan and
-   service pickers with a selected state) keep it and only take the shadow,
-   which is why this list is explicit rather than a blanket descendant
-   selector: `background-image` here would replace their gradient. */
-.product-card,
-.booking-card,
-.account-card,
-.history-card,
-.lead-card,
-.barber-card,
-.detail-info-card,
-.detail-hours-card,
-.detail-barber-card,
-.site-info-card,
-.contact-detail-card,
-.shop-card,
-.shop-detail-card,
-.shop-bill-card,
-.shop-address-card,
-.shop-order-card,
-.shop-tracker-card,
-.skeleton-card {
-  background-image: var(--sheen);
-}
-
+/* The cards at rest take one black shadow. They paint no background of their
+   own: the card token is the page black, and the hairline in each rule is what
+   separates them. The list is explicit rather than a blanket descendant
+   selector so a card that does paint a gold-tinted gradient keeps it. */
 .product-card,
 .booking-card,
 .account-card,
@@ -4268,23 +4237,20 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 /* "Make Salon Card background same black as app."
-   The salon card carried the premium sheen — a 5.5% white gradient across its
-   top edge plus a 1px light line — so the page black under it read a shade
-   lighter than the app's card. It is now the flat `#000000` with its 1px
-   hairline and nothing else; every other card keeps its sheen. */
-.salon-card { background-image: none; box-shadow: none; }
+   Every card is now the flat `#000000` with its 1px hairline and nothing laid
+   over it (the sheen is gone everywhere — see :root), so the salon card needs
+   only to keep no resting shadow of its own. */
+.salon-card { box-shadow: none; }
 .salon-card:hover { box-shadow: 0 12px 30px rgba(0, 0, 0, .2); }
 
 /* ── 2b. Black granite ──────────────────────────────────────────────────── */
 /* The client's note: "black background ke upar jo abhi sab grey waha black
    granite lagana hai salon card wala sab jagah." Every control that used a flat
-   var(--card) fill sat a shade above the page and read grey against the cards,
-   because the card is not a fill at all — it is the page black with the sheen
-   over it, a hairline and the resting shadow. This rule gives the search pill,
-   the gender filter, the ad frame, the promo card, the quick-action tiles and
-   the home notices that same recipe, so they are one material with the cards.
-   It sits after the sheen and shadow lists on purpose: this is the last word on
-   those controls. Borders are left alone (the promo keeps its gold edge). */
+   var(--card) fill sat a shade above the page and read grey against the cards.
+   These controls are the same material as a card: the page black itself (no
+   fill at all), a hairline from their own rule, and the black resting shadow.
+   It sits after the shadow list on purpose: this is the last word on those
+   controls. Borders are left alone (the promo keeps its gold edge). */
 .search-field,
 .gender-toggle,
 .ad-carousel,
@@ -4292,7 +4258,6 @@ h1, h2, h3 { text-wrap: balance; }
 .home-app-tiles button,
 .home-notices .inline-notice {
   background-color: transparent;
-  background-image: var(--sheen);
   box-shadow: var(--shadow-1);
 }
 
@@ -4322,7 +4287,7 @@ h1, h2, h3 { text-wrap: balance; }
   }
   .account-menu-row:hover,
   .mobile-shell-menu button:hover {
-    background: rgba(255, 255, 255, .045);
+    background: var(--gold-wash);
   }
 }
 
@@ -4355,11 +4320,10 @@ h1, h2, h3 { text-wrap: balance; }
 .request-avatar,
 .history-avatar,
 .role-mark {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 58%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), var(--glow-gold);
+  box-shadow: var(--glow-gold);
 }
 .notification-button:hover,
-.guest-login-button:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), var(--glow-gold-strong); }
+.guest-login-button:hover { box-shadow: var(--glow-gold-strong); }
 
 /* ── 3. Actions ─────────────────────────────────────────────────────────── */
 
@@ -4373,12 +4337,11 @@ h1, h2, h3 { text-wrap: balance; }
 .refresh-text-button,
 .catalog-label,
 .edit-profile-button {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
   transition: transform .2s var(--ease), background .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), box-shadow .24s var(--ease), opacity .2s var(--ease);
 }
 .btn-primary,
 .btn-primary:hover:not(:disabled) { box-shadow: none; }
-.btn-secondary:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 16px 40px -30px rgba(0, 0, 0, 1); }
+.btn-secondary:hover:not(:disabled) { box-shadow: 0 16px 40px -30px rgba(0, 0, 0, 1); }
 .btn:active:not(:disabled),
 .icon-btn:active { transform: scale(.985); }
 .btn.is-loading { box-shadow: none; }
@@ -4390,21 +4353,18 @@ h1, h2, h3 { text-wrap: balance; }
    wide, soft ring instead of a hard 1px line. */
 .field input, .field textarea, .field select,
 .modal-form input, .modal-form textarea, .modal-form select {
-  background-image: var(--sheen);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
   transition: border-color .2s var(--ease), background-color .2s var(--ease), box-shadow .24s var(--ease);
 }
 .field input:focus, .field textarea:focus, .field select:focus,
 .modal-form input:focus, .modal-form textarea:focus, .modal-form select:focus {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 0 0 4px rgba(241, 185, 108, .10);
+  box-shadow: 0 0 0 4px rgba(241, 185, 108, .10);
 }
 .search-field {
-  background-image: var(--sheen);
   transition: border-color .2s var(--ease), box-shadow .24s var(--ease);
 }
 .search-field:focus-within {
   border-color: rgba(241, 185, 108, .55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 0 0 4px rgba(241, 185, 108, .09);
+  box-shadow: 0 0 0 4px rgba(241, 185, 108, .09);
 }
 
 /* ── 5. Headings and chrome ─────────────────────────────────────────────── */
@@ -4420,7 +4380,6 @@ h1, h2, h3 { text-wrap: balance; }
    as a pane of glass over the page rather than a cut in it. */
 .mobile-shell-bar {
   background: var(--black);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .055);
 }
 
 /* The public site header: deeper blur, a cooler glass, the same hairline. */
@@ -4428,21 +4387,20 @@ h1, h2, h3 { text-wrap: balance; }
   /* The page black, not a var(--black) bar: the header is chrome over black, and a
      grey band across the top of every page was the last one left. */
   background: rgba(0, 0, 0, .82);
-  background-image: var(--sheen);
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
   backdrop-filter: blur(18px) saturate(1.25);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 18px 40px -34px rgba(0, 0, 0, 1);
+  box-shadow: 0 18px 40px -34px rgba(0, 0, 0, 1);
 }
 
 /* The bottom bar is BLACK — the salon card's black, the same one as the page.
-   It used to be a translucent grey pane with a blur and a sheen, which read as
+   It used to be a translucent grey pane with a blur, which read as
    a grey strip floating over black; the client asked for black only, so the bar
    is an opaque black card with the hairline and nothing behind it to see
    through. */
 .mobile-nav {
   border-color: var(--line);
   background: var(--black);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 60px -28px rgba(0, 0, 0, 1);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 1);
 }
 .mobile-nav button { transition: color .2s var(--ease), transform .2s var(--ease); }
 .mobile-nav button.active { transform: translateY(-1px); }
@@ -4452,14 +4410,12 @@ h1, h2, h3 { text-wrap: balance; }
 
 @media (min-width: 1024px) {
   .sidebar {
-    border-right: 1px solid rgba(255, 255, 255, .065);
+    border-right: 1px solid var(--line);
     background: var(--black);
-    box-shadow: inset -1px 0 0 rgba(255, 255, 255, .02);
   }
   .sidebar-role {
     border: 1px solid var(--line);
-    background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .015));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+    background: var(--card);
   }
   .sidebar-nav button {
     transition: color .2s var(--ease), background .2s var(--ease), transform .2s var(--ease);
@@ -4467,11 +4423,9 @@ h1, h2, h3 { text-wrap: balance; }
   .sidebar-nav button:hover { transform: translateX(2px); }
   .sidebar-nav button.active {
     background: linear-gradient(90deg, rgba(241, 185, 108, .17), rgba(241, 185, 108, .04) 70%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
   }
   .sidebar-tip {
     border: 1px solid var(--line);
-    background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015));
   }
 }
 
@@ -4491,7 +4445,7 @@ h1, h2, h3 { text-wrap: balance; }
     height: 4px;
     margin: 8px auto 0;
     border-radius: 999px;
-    background: rgba(255, 255, 255, .16);
+    background: rgba(241, 185, 108, .35);
   }
 }
 
@@ -4500,7 +4454,7 @@ h1, h2, h3 { text-wrap: balance; }
 .status-pill,
 .catalog-label,
 .stock-label {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 /* The bookmark is the only thing left on the photo: it keeps the scrim below
    itself (see .salon-card-image-wrap::after). */
@@ -4516,9 +4470,9 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 /* A loading card should look like a card waiting to be filled, not a grey
-   block: same radius, same shadow, and the shimmer runs across the sheen. */
+   block: same radius, same shadow, and the gold shimmer runs across it. */
 .skeleton-card { box-shadow: var(--shadow-1); }
-.skeleton { background-image: linear-gradient(100deg, rgba(255, 255, 255, .02) 30%, rgba(255, 255, 255, .07) 45%, rgba(255, 255, 255, .02) 60%); background-size: 300% 100%; }
+.skeleton {  background-size: 300% 100%; }
 
 /* ── 8. Motion ──────────────────────────────────────────────────────────── */
 

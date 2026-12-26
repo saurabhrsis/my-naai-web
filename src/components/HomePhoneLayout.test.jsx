@@ -459,8 +459,8 @@ describe('the phone home lines everything up with the salon card', () => {
 
   // "Black background ke upar jo abhi sab grey waha black granite lagana hai
   // salon card wala sab jagah." The salon card is not a fill — it is the page
-  // black, the sheen, a hairline and the resting shadow. Every control that had
-  // a flat var(--card) fill has to wear that same granite.
+  // black, a hairline and the resting shadow, with nothing laid over it. Every
+  // control that had a flat var(--card) fill has to be that same black.
   const granite = () => {
     const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const rule = css.match(/\.search-field,\s*\n\.gender-toggle,[\s\S]*?\{([^}]*)\}/);
@@ -476,8 +476,9 @@ describe('the phone home lines everything up with the salon card', () => {
       expect(css.includes(`${selector},\n`) || css.includes(`${selector} {`), `${selector} is not in the granite list`).toBe(true);
     }
     expect(body).toContain('background-color: transparent');
-    expect(body).toContain('background-image: var(--sheen)');
     expect(body).toContain('box-shadow: var(--shadow-1)');
+    // No white wash over the black: that gradient is what read as grey.
+    expect(body).not.toContain('background-image');
     // …and none of them keeps a flat card fill of its own.
     for (const selector of ['.search-field', '.gender-toggle', '.ad-carousel']) {
       const rule = css.match(new RegExp(`(?:^|\\n)${selector.replace('.', '\\.')} \\{([^}]*)\\}`));
