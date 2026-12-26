@@ -43,10 +43,15 @@ describe('the premium layer', () => {
   });
 
   it('gives every card the same sheen and the same resting shadow', () => {
-    const sheen = css.match(/\.salon-card,\s*\.product-card[\s\S]{0,400}?background-image: var\(--sheen\)/);
+    // The salon card is the one exception — "make salon card background same
+    // black as app": it paints neither, so its black matches the app's card.
+    const sheen = css.match(/\.product-card,[\s\S]{0,400}?background-image: var\(--sheen\)/);
     expect(sheen).not.toBeNull();
-    const shadow = css.match(/\.salon-card,\s*\.product-card[\s\S]{0,600}?box-shadow: var\(--shadow-1\)/);
+    expect(sheen[0]).not.toContain('.salon-card');
+    const shadow = css.match(/\.product-card,[\s\S]{0,600}?box-shadow: var\(--shadow-1\)/);
     expect(shadow).not.toBeNull();
+    expect(shadow[0]).not.toContain('.salon-card');
+    expect(css.replace(/\s+/g, ' ')).toContain('.salon-card { background-image: none; box-shadow: none; }');
     // The hero band is the one band that paints nothing: it is a layout group,
     // and the controls inside it (search pill, banner, tiles) carry the card
     // black themselves — no grey panel behind them.

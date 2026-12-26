@@ -324,8 +324,8 @@ describe('ShopScreen', () => {
     expect(media?.body).toMatch(/isolation:\s*isolate/);
     const layer = shopCssRules().find(rule => /\.shop-card-backdrop\b/.test(rule.selector));
     expect(layer?.body).toMatch(/display:\s*none/);
-    // …and the frame it sits on is the card's own black, not a grey tile.
-    expect(media?.body).toMatch(/background:\s*var\(--black\)/);
+    // …and the frame it sits on is the app's light product tile.
+    expect(media?.body).toMatch(/background:\s*var\(--product-tile\)/);
   });
 
   // "Redesign the product card — our users are on mobile." Two per row IS the

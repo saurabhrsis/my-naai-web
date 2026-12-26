@@ -10,17 +10,32 @@ three golds and four weights.
 
 ## 1. Colour
 
-These eleven values are the client's list, and they are the same eleven in the
+These twelve values are the client's list, and they are the same twelve in the
 mobile app — "use exactly the same colours as the mobile app… do not add any
-other colour to the website or the app". The app's twelfth, a `#F4F4F4` product
-tile, is retired: "products … full black" and "no grey surfaces" outrank it, so
-a product photo now sits on the card's own black.
+other colour to the website or the app". The app's table, as supplied:
+
+| Name | Value | Use |
+| --- | --- | --- |
+| Black (page, card, panel) | `#000000` | page background, salon card, search box, panels |
+| Card raised | `#0A0A0A` | image placeholders, avatars, skeletons |
+| Line / border | `rgba(255,255,255,0.10)` | card and field borders, dividers |
+| Gold | `#F1B96C` | buttons, accents, icons, active tab |
+| Gold soft | `#F8CD94` | hover on gold, type badge text, completed status |
+| Gold wash | `rgba(241,185,108,0.12)` | chips, selected states, highlights |
+| Muted | `#9AA1A3` | secondary text, placeholders |
+| Muted light | `#C6CBCC` | secondary body text, field labels |
+| White | `#FFFFFF` | main text (default text colour) |
+| Red | `#F27B74` | errors, closed status |
+| Green | `#6ED19E` | open status, success |
+| Product tile | `#F4F4F4` | light frame behind product photos |
+
+In `src/styles.css` those are the tokens, one per value:
 
 | Token | Value | Used for |
 | --- | --- | --- |
 | `--black` | `#000000` | the page. Not "very dark grey" — black |
 | `--panel` / `--card` | `#000000` | panels, cards, fields: the page black, separated by the hairline and the sheen |
-| `--card-raised` | `#0a0a0a` | a card inside a card, a hovered row |
+| `--card-raised` | `#0a0a0a` | image placeholders, avatars, skeletons (a card inside a card, a hovered row) |
 | `--line` | `rgba(255, 255, 255, 0.10)` | a border that separates, not one that decorates |
 | `--gold` | **`#f1b96c`** | the one accent: the primary button, active tab, eyebrow, prices |
 | `--gold-soft` | `#f8cd94` | hover of a gold thing |
@@ -28,6 +43,7 @@ a product photo now sits on the card's own black.
 | `--muted` / `--muted-light` | `#9aa1a3` / `#c6cbcc` | secondary type |
 | `--white` | `#ffffff` | type |
 | `--red` / `--green` | `#f27b74` / `#6ed19e` | a form error and a success dot ("Open now") — **never a surface**; an informational row is a gold wash (`--gold-wash`) under a gold hairline |
+| `--product-tile` | `#f4f4f4` | the light frame behind a product photo — the one light surface, and it is a photo's frame, not a panel |
 
 Alpha values are those colours thinned, never new colours: a 30% gold hairline
 (`--line-strong`) and the white sheen are the same two hues. `--yellow` and the
@@ -38,10 +54,15 @@ Four rules:
 1. **One gold.** No second accent, no orange, no "gold" sampled from a
    screenshot. Tints of `#f1b96c` are the only variation allowed.
 2. **Type is white.** Grey is for a line that is not the point (a timestamp, a
-   helper); body copy and labels are white.
-3. **No grey surfaces.** A product photo's frame, like every other frame, is the
-   card's black — a light catalogue tile was the last exception and it is gone.
-   A photo that ships with a white background is the photo, not a surface.
+   helper); body copy and labels are white. The salon's name on its own details
+   page sits one notch under the page-title step (18px on a phone, 22px from
+   640px up): "slightly decrease the salon name in Salon details page".
+3. **No grey surfaces.** Every panel, card, field and chip is the page black
+   (`#000000`) or the app's raised black (`#0a0a0a`), separated by the hairline —
+   never a grey fill. The one light surface is `--product-tile`: the frame a
+   product photo sits on, "product images, white background like old". The salon
+   card is flat black — no sheen, no light line on its top edge — so it matches
+   the app's card exactly.
 4. **The logo is not a CSS colour.** The supplied artwork is drawn in `#F2B96B`
    and `src/brandIcons.test.js` pins that file byte-for-byte. Never recolour,
    lighten, silhouette or re-cut the mark to match a token.

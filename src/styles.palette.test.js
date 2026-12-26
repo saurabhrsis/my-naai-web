@@ -33,13 +33,14 @@ const PALETTE = {
   '--white': '#ffffff',
   '--red': '#f27b74',
   '--green': '#6ed19e',
+  '--product-tile': '#f4f4f4',
 };
 
 // Solid colours a declaration may still type directly: the palette above plus
 // the two tints of it that are the same colour thinned (a gold hairline and the
 // page black). Everything else must be a `var(--token)`.
 const SOLID = new Set([
-  '#000000', '#0a0a0a',
+  '#000000', '#0a0a0a', '#f4f4f4',
   '#f1b96c', '#f8cd94',
   '#9aa1a3', '#c6cbcc',
   '#ffffff', '#f27b74', '#6ed19e',
@@ -47,7 +48,7 @@ const SOLID = new Set([
 // …and the RGB triples a tint may be built from. They are the palette colours,
 // so an alpha value never introduces a thirteenth colour.
 const TRIPLES = new Set([
-  '0,0,0', '10,10,10',
+  '0,0,0', '10,10,10', '244,244,244',
   '255,255,255', '241,185,108', '248,205,148',
   '154,161,163', '198,203,204', '242,123,116', '110,209,158',
 ]);
@@ -66,6 +67,7 @@ describe('the palette', () => {
     expect(token('--white')).toBe('#ffffff');
     expect(token('--red')).toBe('#f27b74');
     expect(token('--green')).toBe('#6ed19e');
+    expect(token('--product-tile')).toBe('#f4f4f4');
   });
 
   it('has no colour token outside the list', () => {

@@ -146,14 +146,14 @@ describe('5 — the bottom bar gives its four tabs room (counts unchanged)', () 
 });
 
 describe('7 — the shop reads as a product catalogue', () => {
-  it('gives every product photo a frame of its own, in the card black', () => {
-    // "products … full black": the light catalogue tile was the last grey
-    // surface on the site, so the frame is the card black and there is no
-    // second colour token for it any more.
-    expect(token('--product-tile')).toBe('');
-    expect(body('.shop-card-media')).toContain('background: var(--black)');
+  it('gives every product photo the app light frame of its own', () => {
+    // "In Product Images, white background Like old Make same like old": a
+    // product shot sits on the app's `productTile` — the one light surface in
+    // the palette — and the card around it stays the flat black.
+    expect(token('--product-tile')).toBe('#f4f4f4');
+    expect(body('.shop-card-media')).toContain('background: var(--product-tile)');
     expect(body('.shop-card-media')).toContain('aspect-ratio: 1 / 1');
-    expect(body('.shop-detail-hero')).toContain('background: var(--black)');
+    expect(body('.shop-detail-hero')).toContain('background: var(--product-tile)');
     expect(body('.shop-detail-hero')).toContain('aspect-ratio: 1 / 1');
   });
 
