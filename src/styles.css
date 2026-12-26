@@ -37,7 +37,8 @@
   --black: #000000;              /* page background */
   --panel: #000000;              /* panels */
   --card: #000000;               /* cards */
-  --card-raised: #0a0a0a;        /* raised card */
+  --card-raised: #0a0a0a;        /* image placeholders, avatars, skeletons */
+  --product-tile: #f4f4f4;       /* light frame behind product photos */
   --line: rgba(255, 255, 255, 0.10);          /* borders and dividers */
   --line-strong: rgba(241, 185, 108, 0.30);   /* the same hairline, in gold */
   --gold: #f1b96c;               /* buttons, accents, active states */
@@ -962,6 +963,14 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 /* Detail, services and schedule */
 .detail-screen .page-header { margin-bottom: 14px; }
 .detail-hero { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
+/* "Slightly decrease the salon name in Salon details page." The page title was
+   the shared 20px phone / 25–30px desktop step; on this screen the salon's name
+   is a label over the photo, so it sits a notch under it — 18px on a phone,
+   22px from 640px up — and every other page title keeps its step. */
+.screen.detail-screen .page-header-leading h1 { font-size: 18px; }
+@media (min-width: 640px) {
+  .screen.detail-screen .page-header-leading h1 { font-size: 22px; }
+}
 .detail-gallery { position: relative; min-height: 234px; background: var(--black); }
 .detail-main-image { width: 100%; height: 234px; object-fit: cover; object-position: center; cursor: zoom-in; }
 @supports (aspect-ratio: 3 / 2) {
@@ -3232,12 +3241,12 @@ img.image-fallback-tile {
    whatever ratio the admin uploaded. */
 .shop-card-media {
   position: relative; isolation: isolate; display: block; width: 100%;
-  /* A square product frame in the card's own black — "products … full black".
-     It used to be a light catalogue tile, which was the last grey surface on the
-     site and made a grid of cards read as a light catalogue dropped into a black
-     app. The photo sits whole inside it (see `.shop-card-image`). */
+  /* A square, light product frame — the app's own `productTile` token, "like
+     old". A product photo is a catalogue shot, not a surface of the app: it sits
+     on `#F4F4F4` with the product whole inside it (see `.shop-card-image`), and
+     the card around it stays the flat black. */
   aspect-ratio: 1 / 1; padding: 0; border: 0;
-  background: var(--black); cursor: pointer; overflow: hidden;
+  background: var(--product-tile); cursor: pointer; overflow: hidden;
 }
 /* The space a photo does not fill is filled by the PHOTO ITSELF.
    `contain` never cuts the product, which means an upload whose ratio is not
@@ -3469,7 +3478,7 @@ img.image-fallback-tile {
    a laptop, where a full-width square would be taller than the fold. Like the
    cards, the band a photo does not fill is the page black — the frame is a frame,
    not a second surface. */
-.shop-detail-hero { position: relative; isolation: isolate; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--black); aspect-ratio: 1 / 1; max-height: 420px; }
+.shop-detail-hero { position: relative; isolation: isolate; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--product-tile); aspect-ratio: 1 / 1; max-height: 420px; }
 .shop-detail-hero-backdrop { display: none; }
 .shop-detail-hero-image { width: 100%; height: 100%; padding: 7%; object-fit: contain; object-position: center; }
 .shop-off-badge-hero { top: 10px; right: 10px; left: auto; }
@@ -4221,7 +4230,6 @@ h1, h2, h3 { text-wrap: balance; }
    service pickers with a selected state) keep it and only take the shadow,
    which is why this list is explicit rather than a blanket descendant
    selector: `background-image` here would replace their gradient. */
-.salon-card,
 .product-card,
 .booking-card,
 .account-card,
@@ -4243,7 +4251,6 @@ h1, h2, h3 { text-wrap: balance; }
   background-image: var(--sheen);
 }
 
-.salon-card,
 .product-card,
 .booking-card,
 .account-card,
@@ -4268,6 +4275,14 @@ h1, h2, h3 { text-wrap: balance; }
 .shop-band {
   box-shadow: var(--shadow-1);
 }
+
+/* "Make Salon Card background same black as app."
+   The salon card carried the premium sheen — a 5.5% white gradient across its
+   top edge plus a 1px light line — so the page black under it read a shade
+   lighter than the app's card. It is now the flat `#000000` with its 1px
+   hairline and nothing else; every other card keeps its sheen. */
+.salon-card { background-image: none; box-shadow: none; }
+.salon-card:hover { box-shadow: 0 12px 30px rgba(0, 0, 0, .2); }
 
 /* ── 2b. Black granite ──────────────────────────────────────────────────── */
 /* The client's note: "black background ke upar jo abhi sab grey waha black
