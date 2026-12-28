@@ -51,9 +51,16 @@ describe('the select menu', () => {
 });
 
 describe('the flow primary action', () => {
-  it('is one rule for every "continue" at the foot of a step', () => {
-    const blocks = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selectors, body]) => ({ selectors, body }));
-    const sharedRule = blocks.find(block => block.body.includes('font-size: 14px') && block.body.includes('margin-inline: auto'));
+  // Every rule as { selectors, body } — a sloppy `[^{]*` regex would read one
+  // rule's declaration into the next selector's body.
+  const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectors, body]) => ({ selectors, body }));
+  const blocksFor = selector => blocks.filter(block => block.selectors.split(',').some(one => one.trim() === selector));
+
+  it('is one rule for every continue at the foot of a step', () => {
+    const sharedRule = blocks.find(block => block.selectors.includes('.sticky-continue .btn')
+      && block.body.includes('font-size: 14px')
+      && block.body.includes('width: fit-content')
+      && block.body.includes('min-height: 44px'));
     expect(sharedRule, 'a shared flow-action rule').toBeTruthy();
     for (const selector of [
       '.sticky-continue .btn',
@@ -71,11 +78,29 @@ describe('the flow primary action', () => {
     expect(shared).toContain('min-width: 0');
     expect(shared).not.toContain('min-width: 208px');
     expect(shared).toContain('width: fit-content');
-    expect(shared).toContain('margin-inline: auto');
     expect(shared).toContain('flex: none');
+    // Positioning is per surface now: a shared `margin-inline: auto` parked the
+    // booking bars pills in the middle of the space beside their copy.
+    expect(shared).not.toContain('margin-inline: auto');
   });
 
-  it('stacks on a phone so the label keeps its line', () => {
-    expect(css).toContain('.sticky-continue,\n  .schedule-total { flex-direction: column; align-items: stretch; }');
+  it('puts the booking bars pill at the right end, beside the copy', () => {
+    // "Adjust it beside the content, correctly in right side" — one row at every
+    // width, the copy taking the free space and the pill pinned to the right.
+    const aligned = blocksFor('.sticky-continue .btn')
+      .find(block => block.selectors.includes('.schedule-total .btn') && block.body.includes('margin-left: auto'));
+    expect(aligned, 'the booking bars pill alignment').toBeTruthy();
+    expect(aligned.body).toContain('margin-right: 0');
+    // Neither bar is ever turned into a column — that is what centred the pill
+    // under the label on a phone.
+    for (const selector of ['.sticky-continue', '.schedule-total']) {
+      for (const block of blocksFor(selector)) {
+        expect(block.body, selector).not.toContain('flex-direction: column');
+      }
+    }
+    // The copy yields the width instead, so the pair still shares one line.
+    const copy = blocksFor('.sticky-continue > div')[0];
+    expect(copy).toBeTruthy();
+    expect(copy.body).toContain('flex: 1 1 auto');
   });
 });

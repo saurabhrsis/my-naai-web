@@ -237,12 +237,22 @@ all of them (`.sticky-continue .btn`, `.schedule-total .btn`,
 `.booking-review-actions .btn:not(.btn-secondary)`, `.shop-proceed-button`):
 
 * **14px SemiBold on a 44px pill**, radius 999, flat gold with black words.
-* **Exactly as wide as its label**, centred, with a 22px pad either side and no
-  floor: the old 208px minimum turned a short label like "Book salon" into a
-  slab. It is never `width: 100%` — that is what made the same action look like
-  a different control on each screen.
-* On a phone the sticky bar **stacks** (label, then the centred pill). At
-  ≥640px it is one row with the label on the left and the pill on the right.
+* **Exactly as wide as its label**, with a 22px pad either side and no floor:
+  the old 208px minimum turned a short label like "Book salon" into a slab. It
+  is never `width: 100%` — that is what made the same action look like a
+  different control on each screen.
+* **Beside the copy, at the right end of the row** — `margin-left: auto`, not
+  the shared `margin-inline: auto` that parked the booking bars' pills in the
+  middle of the empty space next to their label. The copy takes the free width
+  (`flex: 1 1 auto; min-width: 0`), so the pair stays on one line and the pill
+  keeps its whole word.
+* **One row at every width.** The booking bars used to turn into a column at
+  640px and again at 380px, which left the pill centred under the label on the
+  very screens the client was looking at. Narrowing now only tightens the bar's
+  padding (`padding: 10px 9px`, a 16px button pad at 380px); `flex-wrap` is the
+  last resort, and even then the auto margin holds the pill to the right edge.
+  `styles.flowActions.test.js` and `styles.mobileChrome.test.js` fail if any
+  block stacks them again.
 
 ## 3a. Selects
 
