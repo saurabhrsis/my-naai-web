@@ -126,13 +126,14 @@ describe('phone home = the app screen', () => {
     expect(css).not.toContain('.salon-grid.is-preview');
   });
 
-  it('turns the salon card on its side with a bordered Book Now', () => {
+  it('turns the salon card on its side with a bordered Explore Salon', () => {
     const block = phoneBlock();
     expect(block).toMatch(/\.salon-card\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*104px minmax\(0, 1fr\)/);
-    // Same button as on a laptop: the shared rule carries the gold border, the
-    // filled gradient and the 999px radius; the phone only makes it full width.
+    // Same button as on a laptop: the shared rule carries the gold border and
+    // the 999px radius, and no breakpoint stretches it to the card's width —
+    // a pill is only as wide as "Explore Salon".
     expect(css).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid var\(--gold\)[^}]*border-radius:\s*999px/);
-    expect(block).toMatch(/\.card-book-button \{ width: 100%/);
+    expect(block).toMatch(/\.card-book-button \{ width: auto/);
     // Open/closed and distance are still on the phone card — as the compact
     // metadata row, not as chips laid over the photo.
     expect(block).toMatch(/\.salon-status, \.salon-distance \{[^}]*min-height: 20px/);

@@ -74,7 +74,7 @@ describe('one button, two widths', () => {
       .forEach(rule => expect(rule.body).not.toMatch(/font-size/));
   });
 
-  it('paints the salon card Book now once, in the same gold, at both widths', () => {
+  it('paints the salon card Explore Salon once, in the same gold, at both widths', () => {
     const base = exact(shared, '.card-book-button');
     expect(base).toBeTruthy();
     const body = base.body;

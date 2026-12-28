@@ -10,20 +10,23 @@ three golds and four weights.
 
 ## 1. Colour
 
-These twelve values are the client's list, and they are the same twelve in the
-mobile app — "use exactly the same colours as the mobile app… do not add any
-other colour to the website or the app". The app's table, as supplied:
+These are the client's colours, and they are the same ones in the mobile app —
+"use exactly the same colours as the mobile app… do not add any other colour to
+the website or the app". The app's table, as supplied, after the follow-up that
+settled it: **"remove all grey colour or other greyish shade, make completely
+black"**. So the two greys the table used to carry are gone — a card is the
+page black, and a secondary line of type is white. The app's table:
 
 | Name | Value | Use |
 | --- | --- | --- |
 | Black (page, card, panel) | `#000000` | page background, salon card, search box, panels |
-| Card raised | `#0A0A0A` | image placeholders, avatars, skeletons |
-| Line / border | `rgba(255,255,255,0.10)` | card and field borders, dividers |
+| Card raised | `#000000` | image placeholders, avatars, skeletons — the page black, not a shade of it |
+| Line / border | `rgba(241,185,108,0.18)` | card and field borders, dividers: the app's gold hairline |
 | Gold | `#F1B96C` | buttons, accents, icons, active tab |
 | Gold soft | `#F8CD94` | hover on gold, type badge text, completed status |
 | Gold wash | `rgba(241,185,108,0.12)` | chips, selected states, highlights |
-| Muted | `#9AA1A3` | secondary text, placeholders |
-| Muted light | `#C6CBCC` | secondary body text, field labels |
+| Muted | `#FFFFFF` | secondary text, placeholders (white — no line of type is grey) |
+| Muted light | `#FFFFFF` | secondary body text, field labels (the same white) |
 | White | `#FFFFFF` | main text (default text colour) |
 | Red | `#F27B74` | errors, closed status |
 | Green | `#6ED19E` | open status, success |
@@ -35,34 +38,39 @@ In `src/styles.css` those are the tokens, one per value:
 | --- | --- | --- |
 | `--black` | `#000000` | the page. Not "very dark grey" — black |
 | `--panel` / `--card` | `#000000` | panels, cards, fields: the page black, separated by the hairline and nothing else |
-| `--card-raised` | `#0a0a0a` | image placeholders, avatars, skeletons (a card inside a card, a hovered row) |
-| `--line` | `rgba(255, 255, 255, 0.10)` | a border that separates, not one that decorates |
+| `--card-raised` | `#000000` | image placeholders, avatars, skeletons — a raised tile is the page black; a hover is a gold wash |
+| `--line` | `rgba(241, 185, 108, 0.18)` | the gold hairline that separates two black surfaces, exactly as in the app. Never a white one: white thinned is grey |
+| `--line-strong` | `rgba(241, 185, 108, 0.38)` | the same hairline, one step brighter (a field's edge, a callout) |
 | `--gold` | **`#f1b96c`** | the one accent: the primary button, active tab, eyebrow, prices |
 | `--gold-soft` | `#f8cd94` | hover of a gold thing |
 | `--gold-wash` | `rgba(241, 185, 108, 0.12)` | chips and highlights |
-| `--muted` / `--muted-light` | `#9aa1a3` / `#c6cbcc` | secondary type |
+| `--muted` / `--muted-light` | `#ffffff` / `#ffffff` | secondary type — white, because "remove all grey" does not stop at surfaces |
 | `--white` | `#ffffff` | type |
 | `--red` / `--green` | `#f27b74` / `#6ed19e` | a form error and a success dot ("Open now") — **never a surface**; an informational row is a gold wash (`--gold-wash`) under a gold hairline |
 | `--product-tile` | `#f4f4f4` | the light frame behind a product photo — the one light surface, and it is a photo's frame, not a panel |
 
-Alpha values are those colours thinned, never new colours: a 30% gold hairline
-(`--line-strong`) is the same gold. The only white alpha in the whole file is the
-10% of `--line`: a white thinned any further is grey, and grey is not a
-surface. `--yellow` and the shop's emerald are gone; a warning is gold, a status
-is green.
+Alpha values are those colours thinned, never new colours: an 18% or 38% gold
+hairline (`--line`, `--line-strong`) is the same gold. There is **no white alpha
+anywhere in the file** — a white laid over black at any percentage is grey, and
+grey is not a surface, an edge or an ink. `--yellow` and the shop's emerald are
+gone; a warning is gold, a status is green.
 
 Four rules:
 
 1. **One gold.** No second accent, no orange, no "gold" sampled from a
    screenshot. Tints of `#f1b96c` are the only variation allowed.
-2. **Type is white.** Grey is for a line that is not the point (a timestamp, a
-   helper); body copy and labels are white. The salon's name on its own details
+2. **Type is white.** Every line of it — body copy, labels, timestamps,
+   placeholders, the "secondary" steps included. "Remove all grey colour or
+   other greyish shade" was asked of the whole page, and grey type was the last
+   grey left in it. What separates a helper line from the point is size and
+   weight, not a paler ink. The salon's name on its own details
    page sits one notch under the page-title step (18px on a phone, 22px from
    640px up): "slightly decrease the salon name in Salon details page".
 3. **Black everywhere, never grey.** "Use Black Color everywhere, not grey —
-   every page, every card." Every panel, card, field, chip, badge, hover and
-   pressed state is the page black (`#000000`) or the app's raised black
-   (`#0a0a0a`), separated by a hairline — never a grey fill, never a white wash
+   every page, every card" and then "make completely black like the app". Every
+   panel, card, field, chip, badge, hover and pressed state is the page black
+   (`#000000`) — there is no raised black either, because a shade of black is a
+   grey — separated by the gold hairline: never a grey fill, never a white wash
    laid over the black, never a grey edge. A hover is a gold wash; an indicator
    that has to be seen (a carousel dot, a sheet grip, a switch track, a
    scrollbar thumb) is gold; a loader shimmers in gold. The one light surface is
@@ -94,7 +102,7 @@ the browser fakes by smearing the nearest one.
 | Role | Token | Weight | Where |
 | --- | --- | --- | --- |
 | Heading | `--weight-heading` | **600** | `h1`–`h6`, page titles, section heads, a price, a badge, a button label, `<strong>` |
-| Medium | `--weight-medium` | **500** | the name of a thing (product, salon, service, specialist), **the value in a label/value row** (an address, a phone number, a count, opening hours, a plan date), a field label, the value inside an input, a secondary action such as *Book now* or *each* |
+| Medium | `--weight-medium` | **500** | the name of a thing (product, salon, service, specialist), **the value in a label/value row** (an address, a phone number, a count, opening hours, a plan date), a field label, the value inside an input, a secondary action such as *Explore Salon* or *each* |
 | Body | `--weight-body` | **400** | everything that is read rather than scanned: sentences, descriptions, list rows and their values, meta, captions, tabs |
 | Subheading | `--weight-subheading` | **400** | the secondary line, `small`, a timestamp, a "why am I here" note |
 
@@ -158,19 +166,39 @@ black words, exactly as in the app.
 | Class | Fill | Border | Label |
 | --- | --- | --- | --- |
 | `.btn-primary` | `var(--gold)` (flat) | gold | `var(--black)` |
-| `.btn-secondary` | transparent | white 24% | white |
+| `.btn-secondary` | transparent | gold hairline (`--line`) | white |
 | `.btn-success` / `.btn-danger` | transparent | green / red | same colour |
 | `.btn:disabled`, a closed salon's CTA | transparent | gold | gold |
 
 No gradient and no gloss on the gold: "flat fill #F1B96C with text #000000,
-remove the gradient" is the client's instruction, and the salon card's Book now,
-the shop's ADD and every `.btn-primary` follow it. Hover moves the fill to
+remove the gradient" is the client's instruction, and the salon card's Explore
+Salon, the shop's ADD and every `.btn-primary` follow it. Hover moves the fill to
 `--gold-soft`; it never re-introduces a gradient.
 
 Everything that is not the primary action keeps the outline — including a
 disabled or closed action, which must read as "not now" rather than as a filled
 slab. A shared screenshot of the app is the reason: the app's screens each have
 exactly one gold block on them.
+
+### A button is as wide as its words
+
+"Buttons should not be large, make it according to words. It should not be
+large. Check all buttons in profile sections too." The base pill is therefore
+`min-height: 42px` with `8px 16px` of padding and **no width of its own**: it is
+an `inline-flex` box, so the label plus that padding *is* the measurement. The
+rules that used to stretch a control now leave it alone:
+
+* no `.btn` anywhere is `width: 100%` or `flex: 1` — not the login / registration
+  submit, not the shop's Place order or Cancel, not the sticky Continue / Pay
+  bars, not the editor's Cancel + Save, not the modal form actions (Cancel / Save
+  now hug their labels at the right edge of the sheet), not the customer
+  Profile's Logout, not the permission sheets' primary;
+* an action that needs to own its line owns the *line*, not the width: the
+  container sets `flex-direction: column; align-items: flex-start` (or
+  `justify-items: start` in a grid) and the pill stays word-sized;
+* `44px` is the tallest a phone target gets; a `52px` slab is a mistake.
+  `styles.buttonFit.test.js`, `styles.profileEditorFooter.test.js`,
+  `styles.subscriptionMobile.test.js` and `styles.flowActions.test.js` pin it.
 
 ### The action at the foot of a flow
 
@@ -182,10 +210,10 @@ all of them (`.sticky-continue .btn`, `.schedule-total .btn`,
 `.booking-review-actions .btn:not(.btn-secondary)`, `.shop-proceed-button`):
 
 * **14px SemiBold on a 44px pill**, radius 999, flat gold with black words.
-* **Narrower than the bar**: the pill is sized by its own label, centred, with a
-  208px floor so "Book salon" still reads as a button and not as a chip. It is
-  never `width: 100%` — that is what made the same action look like a different
-  control on each screen.
+* **Exactly as wide as its label**, centred, with a 22px pad either side and no
+  floor: the old 208px minimum turned a short label like "Book salon" into a
+  slab. It is never `width: 100%` — that is what made the same action look like
+  a different control on each screen.
 * On a phone the sticky bar **stacks** (label, then the centred pill). At
   ≥640px it is one row with the label on the left and the pill on the right.
 
@@ -247,6 +275,9 @@ under an `h1`. The two exceptions, both deliberate:
 * `min-width: 0` and wrapping labels on anything that sits in a flex row, so a
   long label grows the button instead of spilling out of it (see
   `styles.buttonFit.test.js`).
+* No `width: 100%` and no `flex: 1` on a button: it is as wide as its words. If
+  an action must sit alone on a line, align its container — never stretch the
+  pill.
 
 ## 6. The phone view is the mobile app
 
@@ -261,7 +292,7 @@ that is still the website. Below 640px the customer side is the app:
 | Promo card with dots | the admin's campaign (`.ad-carousel`) when one is live, otherwise the built-in `.home-app-hero` |
 | Four category tiles | `.home-app-tiles` — Salon Booking, Grooming (Male), Beauty Care (Female), MyNaai Shop |
 | "Top Rated Salons" + View All | `.home-app-section-head`; the list is sorted by rating and capped at four cards (`.salon-grid.is-preview`) until View All |
-| Salon card: photo left, rating, name, location, Book Now | `.salon-card` becomes a two-column grid; the open/closed badge and the distance chip stay on the salon's own page |
+| Salon card: photo left, rating, name, location, Explore Salon | `.salon-card` becomes a two-column grid; the open/closed badge and the distance chip stay on the salon's own page; the CTA is a 34px pill as wide as its words |
 | Profile: name, phone, Edit Profile, menu rows, Logout | `.customer-profile-card`, `.account-card`, `.customer-logout` |
 | Bottom bar: circular icon + label | `.mobile-nav` (Home, Bookings, Shop, Profile — the app's order) |
 
@@ -273,9 +304,11 @@ Rules of thumb for anything new on a phone:
   so a laptop never sees them.
 * The tab wording is the app's wording: **Home** (not "Discover") and
   **Profile** (not "Account").
-* One filled control per screen: the primary action (Book Now, Edit Profile) is
-  the flat gold block with black words; Logout, View All and everything else are
-  outlined, `var(--line)` for the rest.
+* One filled control per screen: the primary action (Explore Salon, Edit
+  Profile) is the flat gold block with black words; Logout, View All and
+  everything else are outlined, `var(--line)` for the rest. **Every one of them
+  hugs its label** — the Profile tab's Logout is a small centred pill, not a
+  full-width bar, and so are the editor's Cancel + Save.
 * `styles.phoneApp.test.js` pins the block and `HomePhoneLayout.test.jsx` pins
   the ordering, the four-card cap and the tiles' actions — run both after
   touching the phone home.
@@ -345,9 +378,10 @@ Two practical rules:
 shadows, the scrim order, the flat gold primary, the glass bars, the
 opacity-only fade, the reduced-motion block — and that the palette and the three
 type weights are still the theme's. `src/styles.noGrey.test.js` is the harder
-lock: no `rgba(255, 255, 255, …)` in the stylesheet except the 10% `--line`, no
-surface, edge or shadow painted with a colour outside the twelve, and no grey in
-the components either.
+lock: **no `rgba(255, 255, 255, …)` anywhere** in the stylesheet or the
+components, no surface, edge, shadow or line of type painted with a colour
+outside the palette, no hex grey (`#0a0a0a`, `#9aa1a3`, `#c6cbcc`) accepted by
+`src/styles.palette.test.js`, and the two muted tokens pinned to white.
 
 ## 8. Applying the same theme to the admin panel
 

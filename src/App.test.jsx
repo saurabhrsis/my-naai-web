@@ -440,7 +440,7 @@ describe('App routing on mount', () => {
 });
 
 // Browse-first guest flow (client ask, Hindi brief): salons are visible with
-// no login wall, Book now is the moment login is required, and every salon
+// no login wall, Explore Salon is the moment login is required, and every salon
 // carries its own shareable #/salon/<id> link that a fresh visitor can open.
 describe('Guest browsing flow', () => {
   let container;
@@ -561,7 +561,7 @@ describe('Guest browsing flow', () => {
     setPath('/');
     await mount();
 
-    await act(async () => { buttonByText('Book now').click(); });
+    await act(async () => { buttonByText('Explore Salon').click(); });
     await flush();
 
     expect(currentPath()).toBe('/login');

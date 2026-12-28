@@ -287,7 +287,7 @@ describe('open/closed is the salon\'s real status', () => {
     expect(distanceText(0)).toBe('0.4 km');
     const cta = container.querySelector('.card-book-button');
     expect(cta.disabled).toBe(false);
-    expect(cta.textContent).toBe('Book now');
+    expect(cta.textContent).toBe('Explore Salon');
   });
 
   it('closes a salon on its weekly off, whether the off-day is a name or a number', async () => {

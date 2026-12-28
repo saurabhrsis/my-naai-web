@@ -35,14 +35,17 @@ describe('the expired-subscription notice on a phone', () => {
     expect(css).not.toMatch(/plan-locked[^{]*\{[^}]*color: var\(--gold\)/);
   });
 
-  it('pins the two exits in the sheet footer as full-width buttons', () => {
+  it('keeps the two exits in the sheet footer as small as their words', () => {
     const actions = rule('.subscription-ended-actions');
-    expect(actions).toContain('width: 100%');
     expect(actions).toContain('flex-direction: column');
+    // One per line, but each only as wide as its label — never a full-width
+    // bar ("buttons should not be large, make it according to words").
+    expect(actions).toContain('align-items: flex-start');
     const buttons = rule('.subscription-ended-actions .btn');
-    expect(buttons).toContain('width: 100%');
-    // 46px is a comfortable tap target, not a 32px laptop button.
-    expect(buttons).toContain('min-height: 46px');
+    expect(buttons).toContain('width: auto');
+    expect(buttons).not.toContain('width: 100%');
+    // 44px is a comfortable tap target, not a 32px laptop button.
+    expect(buttons).toContain('min-height: 44px');
     // The old inline block carried its own top border and margin; the modal's
     // footer draws that edge now.
     expect(actions).not.toContain('border-top');
@@ -63,9 +66,14 @@ describe('the renewal screen on a phone', () => {
     expect(bar).toContain('position: sticky');
     expect(bar).toContain('bottom: max(10px, var(--safe-bottom))');
     // A surface of its own, so copy scrolling underneath cannot read through it.
-    expect(bar).toContain('background: rgba(10, 10, 10, .92)');
+    // The app's black, not a grey: the bar used to be a #0A0A0A slab.
+    expect(bar).toContain('background: rgba(0, 0, 0, .92)');
+    expect(bar).not.toContain('rgba(10, 10, 10');
     expect(bar).toContain('backdrop-filter: blur(16px)');
-    expect(phone).toMatch(/\.subscription-cta \.subscription-continue \{[^}]*min-height: 50px/);
+    // The pay button sits on that bar hugging its own label, not stretched
+    // across the screen.
+    expect(phone).toMatch(/\.subscription-cta \.subscription-continue \{[^}]*min-height: 44px/);
+    expect(css).toMatch(/\.subscription-continue \{ width: auto;/);
     // …and the screen leaves room for it, so the Sign out footer is not covered.
     expect(phone).toMatch(/\.subscription-screen \{[^}]*padding-bottom: calc\(88px \+ max\(10px, var\(--safe-bottom\)\)\)/);
   });

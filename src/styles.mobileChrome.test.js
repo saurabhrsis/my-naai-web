@@ -56,10 +56,12 @@ describe('a long salon name can never hide the card buttons', () => {
     // One card per row on a phone, so a row no longer takes the height of the
     // tallest card in the list.
     expect(phone).toMatch(/\.salon-grid \{[^}]*grid-auto-rows: auto/);
-    // The card's action is the same 34px filled pill a laptop draws; the phone
-    // rule only widens it.
+    // The card's action is the same 34px filled pill a laptop draws, and no
+    // breakpoint re-stretches it: "buttons should not be large, make it according
+    // to words" — the phone rule keeps it hugging its label.
     expect(css).toMatch(/\.card-book-button \{[^}]*min-height: 34px/);
-    expect(phone).toMatch(/\.card-book-button \{ width: 100%/);
+    expect(phone).toMatch(/\.card-book-button \{ width: auto/);
+    expect(css).not.toMatch(/\.card-book-button \{[^}]*width: 100%/);
     expect(phone).toMatch(/\.salon-card-footer \{ flex: none; margin-top: auto; \}/);
   });
 
@@ -73,7 +75,7 @@ describe('a long salon name can never hide the card buttons', () => {
     expect(title[0]).toContain('word-break: break-word');
   });
 
-  it('prints Book now as the same filled gold pill on every device', () => {
+  it('prints Explore Salon as the same filled gold pill on every device', () => {
     // One shared rule — colour, radius and type — and a phone-only width.
     const cta = /\.card-book-button \{([^}]*)\}/.exec(css)[1];
     expect(cta).toContain('min-height: 34px');
@@ -82,7 +84,7 @@ describe('a long salon name can never hide the card buttons', () => {
     expect(cta).not.toContain('gradient');
     expect(cta).toContain('color: var(--black)');
     expect(cta).toContain('border-radius: 999px');
-    // Book now carries the app's 12 Medium label.
+    // Explore Salon carries the app's 12 Medium label.
     expect(cta).toContain('font-size: 12px');
     expect(cta).toContain('font-weight: var(--weight-medium)');
     // No breakpoint may repaint it differently: the old ≤520px override turned
@@ -134,7 +136,7 @@ describe('bottom-pinned controls clear the floating nav', () => {
 });
 
 describe('the booking checkout actions stay one line', () => {
-  it('gives Back only its own width and the primary the rest', () => {
+  it('gives both checkout buttons only their own width', () => {
     const actions = body('.booking-review-actions');
     expect(actions).toContain('display: flex');
     // No `nowrap`: a label that is still too wide wraps inside the pill instead
@@ -142,7 +144,8 @@ describe('the booking checkout actions stay one line', () => {
     expect(body('.booking-review-actions .btn')).toContain('min-height: 44px');
     expect(body('.booking-review-actions .btn')).not.toContain('nowrap');
     expect(body('.booking-review-actions .btn-secondary')).toContain('flex: 0 0 auto');
-    expect(body('.booking-review-actions .btn:not(.btn-secondary)')).toContain('flex: 1 1 auto');
+    // The primary used to take the rest of the row; now it hugs its label too.
+    expect(body('.booking-review-actions .btn:not(.btn-secondary)')).toContain('flex: 0 1 auto');
   });
 
   it('stacks the sticky booking bars only on a very narrow phone', () => {

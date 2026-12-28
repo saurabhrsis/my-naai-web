@@ -230,10 +230,14 @@ describe('9 — the booking-activation page', () => {
     expect(card).not.toContain('background-image');
   });
 
-  it('makes the trial button a full-width 48px target', () => {
+  it('keeps the trial button a small, centred, thumb-sized pill', () => {
     const start = body('.booking-activation-start');
-    expect(start).toContain('width: 100%');
-    expect(start).toContain('min-height: 48px');
+    // Sized by its own words and centred under the card ("buttons should not be
+    // large, make it according to words") — it used to be a full-width slab.
+    expect(start).toContain('width: fit-content');
+    expect(start).toContain('margin: 6px auto 0');
+    expect(start).toContain('min-height: 44px');
+    expect(start).not.toContain('width: 100%');
   });
 
   it('reads properly on a phone, where the bar takes the bottom', () => {
