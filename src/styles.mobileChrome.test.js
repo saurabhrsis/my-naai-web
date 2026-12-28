@@ -242,8 +242,10 @@ describe('tab names are whole at every width', () => {
   });
 
   it('keeps the small print legible on a large screen, and inside the bar on a small one', () => {
-    // The type-scale block is the last 1024px section in the file.
-    const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
+    // The type-scale block that carries the small-print steps (the device-fit
+    // block at the end of the file is a later 1024px section).
+    const scaleAt = css.indexOf('.salon-status, .salon-distance { min-height: 24px;');
+    const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)', scaleAt));
     expect(desktopSource).toContain('.salon-status, .salon-distance { min-height: 24px;');
     expect(desktopSource).toContain('.booking-tabs button { min-height: 36px;');
     expect(css).toContain('.mobile-nav { padding: 8px 6px; height: 64px; left: max(32px, var(--safe-left));');
@@ -266,9 +268,13 @@ describe('the type scale', () => {
     expect(root).toContain('--text-body: 14px');
   });
 
-  it('raises the same four names on a large screen', () => {
-    const desktopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
-    expect(desktopSource).toContain(':root { --text-micro: 11px; --text-fine: 12px; --text-small: 13px; --text-body: 15px; }');
+  it('raises the same four names on a large screen, and again on a wide one', () => {
+    // Laptop: one notch up from the phone's 11/12/12/14.
+    const laptopSource = css.slice(css.lastIndexOf('@media (min-width: 1024px)'));
+    expect(laptopSource).toContain(':root { --text-micro: 12px; --text-fine: 13px; --text-small: 14px; --text-body: 16px; }');
+    // Wide: the last step, so a 1920px monitor is not reading 12px fine print.
+    const wideSource = css.slice(css.lastIndexOf('@media (min-width: 1440px)'));
+    expect(wideSource).toContain(':root { --text-micro: 13px; --text-fine: 14px; --text-small: 15px; --text-body: 17px; }');
   });
 
   it('uses the steps, and one weight apart for the selected tab', () => {

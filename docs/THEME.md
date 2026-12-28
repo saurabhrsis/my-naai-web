@@ -376,6 +376,51 @@ glow on every page (a muted label beside it), which read as "the profile icon is
 always active"; the call to sign in is the gold Login pill in the header, not a
 permanently lit tab.
 
+## 6a. Tablet, laptop and wide
+
+"Make website responsive for app website, specially tablet and laptop — fit
+proper according to device, font and other things properly according to
+devices."
+
+The phone rules above stay the source of truth; the device pass changes **what
+the device gives you**, not the screens. Four sizes, each doing one job:
+
+| Tier | What changes |
+| --- | --- |
+| phone, ≤639px | the mobile app — unchanged by this pass |
+| tablet, 640–1023px | held close, so the **type ladder does not move**: cards take more padding (`.booking-card` 19px, the queue/history/lead cards 17/18px, `.detail-overview` 26px) and the subscription screen's 670px column centres instead of leaving its gap on one side |
+| laptop, ≥1024px | arm's length and a sidebar on the screen: the ladder steps up once (`--text-micro/fine/small/body` = 12/13/14/16), headings take their own step, and every screen that reads as a column sits on **one centred rail of 900px** |
+| wide, ≥1440px | the rail widens to 980px and the ladder takes its last step (13/14/15/17) |
+
+**The rail.** `.bookings-screen`, `.history-screen`, `.notifications-screen`,
+`.account-screen`, `.salon-account-screen`, `.salon-queue-screen`,
+`.subscription-screen`, `.shop-orders-screen`, `.shop-cart-screen`,
+`.services-screen`, `.schedule-screen` and their siblings are capped at 900px
+(980px wide) and centred by `.screen`'s own `margin: 0 auto`, so the page header,
+the cards and the actions share one column. The 670/800/850px caps *inside* them
+are released (`max-width: none`) — inside a rail they only re-created the
+left-hugging column the rail exists to remove.
+
+**Two leftovers it also fixed:**
+
+* `.workspace-content` reserved 100px at the foot of every screen for the phone's
+  bottom nav, which is not drawn from 1024px up — laptops ended every page in a
+  band of empty black. The bottom padding is now `max(36px, var(--safe-bottom))`
+  there.
+* `.page-header-leading h1` *shrank* to 25px at 1024px (a `clamp(25px, 1.9vw,
+  30px)` under a 30px tablet rule). It is `clamp(28px, 2.1vw, 34px)` on a laptop
+  and `clamp(30px, 2vw, 36px)` on a wide screen, and `.section-heading h2` steps
+  22px → 24px with it.
+
+A button is the one label that does **not** step: `.btn` is 14px SemiBold at
+320px and at 1920px, because "the font is different" was a client complaint.
+`styles.buttonParity.test.js` still fails if any block re-types it.
+
+`src/styles.deviceFit.test.js` (6) pins all of the above: the clearance, the
+rail list and its two widths, the released caps, the ladder per tier, the heading
+steps, the third column on the service picker, and that nothing from the pass
+appears inside a phone block.
+
 ## 7. The premium layer
 
 The theme decides *what* a surface is. The premium layer at the bottom of

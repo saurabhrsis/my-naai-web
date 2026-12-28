@@ -4831,3 +4831,187 @@ h1, h2, h3 { text-wrap: balance; }
    inline-flex box the rest of the buttons use. */
 .booking-review-actions .btn:not(.btn-secondary) { margin-left: auto; margin-right: 0; }
 .shop-proceed-button { display: flex; justify-content: center; margin: 0 auto; }
+
+/* ══ Device fit: tablet, laptop, wide ════════════════════════════════════════
+   "Make website responsive for app website, specially tablet and laptop — fit
+   proper according to device, font and other things properly according to
+   devices."
+
+   The phone design is the source of truth and it is unchanged; what changes
+   with the device is how much room it gets and how far away it is read from:
+
+     tablet  ≥ 640px   held close, like a phone, so the type stays on the app's
+                       ladder (11 / 12 / 14 / 16). Only the gutters, the card
+                       padding and the grid columns grow — those rules live with
+                       their components, above.
+     laptop  ≥ 1024px  an arm's length away and a sidebar narrower than the
+                       screen: the type ladder steps up one notch, and a screen
+                       that reads as a column stops hugging the left edge — it
+                       sits on one centred rail shared by the header, the cards
+                       and the actions.
+     wide    ≥ 1440px  the rail widens once more and the type takes its last
+                       step. It is the same screen, with the room it now has.
+
+   Two things this fixes that were not "responsive" at all:
+   - `.workspace-content` reserved 100px at the foot of every screen for the
+     phone's bottom nav, which is not drawn from 1024px up: laptops ended every
+     page in a band of empty black.
+   - the cards capped at 800/850px were left-aligned inside a 1140px column, so
+     a wide laptop showed one column of cards with a hole beside it.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* A tablet is held the way a phone is, so the type ladder does not move here
+     — what grows is the room around the content. Cards get the padding a wider
+     screen can afford, and the subscription screen's 670px column centres
+     instead of leaving its gap on one side. */
+  .booking-card { padding: 19px; }
+  .queue-card,
+  .history-card,
+  .lead-card { padding: 17px 18px; }
+  .notification-card { padding: 16px 17px; }
+  .detail-overview { padding: 26px; }
+  .plan-grid,
+  .subscription-intro,
+  .plan-benefits,
+  .secure-payment,
+  .payment-method-note,
+  .gateway-status,
+  .forced-renewal-footer { margin-right: auto; margin-left: auto; }
+}
+
+@media (min-width: 1024px) {
+  /* The phone nav is gone from here up, so the clearance for it goes too. */
+  .workspace-content { padding-bottom: max(36px, var(--safe-bottom)); }
+
+  /* One rail, centred by `.screen`'s own `margin: 0 auto`. */
+  .bookings-screen,
+  .booking-request-screen,
+  .history-screen,
+  .notifications-screen,
+  .account-screen,
+  .salon-account-screen,
+  .salon-queue-screen,
+  .salon-leads-screen,
+  .salon-products-screen,
+  .products-screen,
+  .shop-orders-screen,
+  .shop-order-screen,
+  .shop-cart-screen,
+  .shop-checkout-screen,
+  .services-editor-screen,
+  .edit-salon-screen,
+  .schedule-screen,
+  .subscription-screen,
+  .services-screen,
+  .delay-screen { max-width: 900px; }
+
+  /* Everything inside that rail fills it: the 670–850px caps were sized for a
+     phone and only re-created the left-hugging column inside the rail. */
+  .booking-card,
+  .queue-card,
+  .lead-card,
+  .history-card,
+  .notification-card,
+  .account-card,
+  .partner-menu,
+  .salon-profile-hero,
+  .salon-live-status,
+  .salon-profile-stats,
+  .profile-card,
+  .logout-button,
+  .notification-diagnostics,
+  .schedule-total,
+  .request-card,
+  .request-actions,
+  .request-expired-note,
+  .delay-card,
+  .delay-actions,
+  .plan-grid,
+  .plan-benefits,
+  .secure-payment,
+  .subscription-intro,
+  .subscription-lock-notice,
+  .forced-renewal-footer,
+  .payment-notice,
+  .payment-recovery,
+  .payment-progress,
+  .payment-method-note,
+  .gateway-status,
+  .push-setup-card { max-width: none; }
+
+  /* ── The type ladder steps up once ──────────────────────────────────────
+     The four names first, so every rule that already reads a token follows
+     without being restyled… */
+  :root { --text-micro: 12px; --text-fine: 13px; --text-small: 14px; --text-body: 16px; }
+
+  /* …then the shared sizes that are written as numbers. */
+  .page-header-leading h1 { font-size: clamp(28px, 2.1vw, 34px); }
+  .section-heading h2 { font-size: 22px; }
+  .salon-card h3 { font-size: 17px; }
+  .shop-card-body h3 { font-size: 14px; line-height: 18px; min-height: 36px; }
+  .booking-ident h3,
+  .queue-identity h3,
+  .history-who h3,
+  .lead-card-who strong,
+  .notification-heading h3 { font-size: 17px; }
+  .detail-info-copy strong,
+  .account-menu-row strong,
+  .salon-address,
+  .detail-service-copy strong { font-size: 13px; }
+  .notification-card p,
+  .shop-delivery-note p { font-size: 13px; }
+  /* No type step for `.btn`: a button label is the one thing the client wants
+     identical on every device ("the font is different" was the complaint). The
+     14px SemiBold pill is the same at 320px and at 1920px. */
+  .field input,
+  .field textarea,
+  .field select { font-size: 14px; }
+  .time-slot { min-height: 44px; font-size: 13px; }
+  /* A little more air between the cards now that there is width for it. */
+  .salon-grid { gap: 20px; }
+  /* The service picker uses the rail: three columns fit a laptop, so picking
+     four services is one screen instead of two. */
+  .select-service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+}
+
+@media (min-width: 1440px) {
+  /* The rail takes the room a big screen actually offers. */
+  .bookings-screen,
+  .booking-request-screen,
+  .history-screen,
+  .notifications-screen,
+  .account-screen,
+  .salon-account-screen,
+  .salon-queue-screen,
+  .salon-leads-screen,
+  .salon-products-screen,
+  .products-screen,
+  .shop-orders-screen,
+  .shop-order-screen,
+  .shop-cart-screen,
+  .shop-checkout-screen,
+  .services-editor-screen,
+  .edit-salon-screen,
+  .schedule-screen,
+  .subscription-screen,
+  .services-screen,
+  .delay-screen { max-width: 980px; }
+
+  :root { --text-micro: 13px; --text-fine: 14px; --text-small: 15px; --text-body: 17px; }
+
+  .page-header-leading h1 { font-size: clamp(30px, 2vw, 36px); }
+  .section-heading h2 { font-size: 24px; }
+  .salon-card h3 { font-size: 18px; }
+  .booking-ident h3,
+  .queue-identity h3,
+  .history-who h3,
+  .lead-card-who strong,
+  .notification-heading h3 { font-size: 18px; }
+  .detail-info-copy strong,
+  .account-menu-row strong,
+  .salon-address,
+  .detail-service-copy strong { font-size: 14px; }
+  .notification-card p,
+  .shop-delivery-note p { font-size: 14px; }
+}
