@@ -423,6 +423,32 @@ Tests: `src/App.test.jsx` mounts the real app and asserts the panel's Discover t
 has neither block (and no "What customers & salon owners say" text), that the
 guest site still does, and that an info page inside the panel has none either.
 
+### The salon page has one booking action, and it floats
+
+> "In Salon details page, remove 'Book Salon' button below 'Before you arrive'…
+> we need a Floating Book Salon button."
+
+The overview card used to end with its own `Book salon` pill (`.detail-book-inline`)
+under the *Before you arrive* note, while a second, identical call to action
+floated at the foot of the same page. Two buttons that do the same thing, one of
+them a screen and a half from the gallery it belonged to. The inline pair is
+gone — button **and** the guest note beneath it — so the card now ends on the
+arrival note.
+
+The remaining action is the page's `.sticky-continue.detail-book-bar`: it is
+`position: sticky` on the floor of the screen, so *Ready when you are?* and the
+`Book salon` / `Login to book` pill ride above the gallery, the services list and
+the team while the page scrolls, and settle at the end. The pill sits at the
+**right end of the row, beside that copy** — the same shape on the services
+(`Choose a time`) and schedule (`Review & confirm`) steps. `flex-wrap` on the bar
+is only a last resort for a 320 px screen, and `margin-left: auto` still holds the
+pill to the right edge if a line ever wraps.
+
+Guards: `src/components/WebsitePages.test.jsx` (one booking CTA, inside
+`.detail-book-bar`, last child of the page, no inline button, no login note) and
+`src/styles.flowActions.test.js` / `src/styles.mobileChrome.test.js` (the row,
+the right-hand pill, no block re-stacks the bars).
+
 ## 8.1 Booking checkout — Pay at Salon
 
 The last step of the customer booking flow (`ScheduleScreen` in

@@ -148,11 +148,20 @@ describe('the booking checkout actions stay one line', () => {
     expect(body('.booking-review-actions .btn:not(.btn-secondary)')).toContain('flex: 0 1 auto');
   });
 
-  it('stacks the sticky booking bars only on a very narrow phone', () => {
-    const narrow = /@media \(max-width: 380px\) \{[\s\S]*?\n\}/.exec(bottomPinned.slice(bottomPinned.indexOf('@media (max-width: 380px)')));
+  it('keeps the sticky booking bars in one row on the narrowest phone', () => {
+    // The bars used to turn into a column at 380px, which left the pill centred
+    // under its label instead of beside it. They now keep their row everywhere
+    // and only tighten their own padding on the smallest screens.
+    const narrow = /@media \(max-width: 380px\) \{[\s\S]*?(?=\n\})/.exec(bottomPinned.slice(bottomPinned.indexOf('@media (max-width: 380px)')));
     expect(narrow).not.toBeNull();
     expect(narrow[0]).toContain('.sticky-continue');
-    expect(narrow[0]).toContain('flex-direction: column');
+    expect(narrow[0]).not.toContain('flex-direction: column');
+    expect(narrow[0]).toContain('padding: 10px 9px');
+    // …and no other block stacks them either.
+    for (const block of [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectors, declarations]) => ({ selectors, declarations }))) {
+      if (!['.sticky-continue', '.schedule-total'].some(one => block.selectors.split(',').some(selector => selector.trim() === one))) continue;
+      expect(block.declarations, block.selectors.trim()).not.toContain('flex-direction: column');
+    }
   });
 });
 

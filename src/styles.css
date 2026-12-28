@@ -1023,10 +1023,10 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .arrival-note svg { flex: none; color: var(--gold); }
 .arrival-note strong { color: var(--gold); }
 .detail-section { margin-top: 25px; }
-/* Inline booking action: the salon page's website-side CTA (the sticky bar
-   below repeats it for phones). Guests see "Login to book". */
-.detail-book-inline { width: fit-content; display: flex; margin: 15px auto 0; min-height: 44px; font-size: 14px; }
-.detail-book-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; text-align: center; }
+/* The salon page used to end its overview card with a second "Book salon"
+   button (and a login note under it). It is gone: the floating booking bar at
+   the foot of the page is the one booking action, so the card ends on the
+   "Before you arrive" note. */
 /* All public salon details — info rows, full service list, hours/days and the
    team — on the same rail width as the hero above them. */
 .detail-info-card { display: flex; flex-direction: column; gap: 3px; padding: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
@@ -1069,7 +1069,7 @@ a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px 
 .service-preview span { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .service-preview strong { color: var(--gold); font-size: 12px; }
 .sticky-continue, .schedule-total { position: sticky; z-index: 10; bottom: max(8px, var(--safe-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px -1px 0; padding: 12px; border: 1px solid rgba(241,185,108,.2); border-radius: 17px; background: var(--black); box-shadow: 0 14px 35px rgba(0,0,0,.55); }
-.sticky-continue > div, .schedule-total > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sticky-continue > div, .schedule-total > div { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .sticky-continue span, .schedule-total span { color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); }
 .sticky-continue small, .schedule-total strong { color: var(--white); font-size: 12px; }
 .sticky-continue .btn, .schedule-total .btn { flex: none; min-height: 42px; padding: 0 15px; font-size: 11px; }
@@ -2854,8 +2854,9 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
   .collapsible-title h2 { font-size: 16px; }
   .type-option-grid { gap: 5px; }
   .type-option-grid button { padding: 0 4px; font-size: 11px; }
-  .sticky-continue, .schedule-total { align-items: stretch; flex-direction: column; }
-  .sticky-continue .btn, .schedule-total .btn { width: auto; }
+  /* The booking bars keep their one row here too — the pill stays beside the
+     copy, at the right end (see "One primary action at the foot of a flow").
+     The narrowest-phone padding is with the other 380px block, further down. */
   /* Queue card on the narrowest iPhones: the row still carries every detail, so
      it tightens the chrome (avatar, padding, label size) instead of dropping it. */
   .queue-card { gap: 11px; padding: 12px 11px 11px 12px; }
@@ -4639,10 +4640,13 @@ h1, h2, h3 { text-wrap: balance; }
    this shell needs; the bar keeps its own 8px. */
 .app-shell.utility-shell .workspace-content { padding-bottom: max(16px, var(--safe-bottom)); }
 @media (max-width: 380px) {
+  /* A 320px bar has ~40px less room than a 375px one, so the pill tightens its
+     own padding instead of dropping under the copy. It still fits one line
+     because `flex-wrap` on the bar is the last resort, not the default. */
   .sticky-continue,
-  .schedule-total { flex-direction: column; align-items: stretch; gap: 10px; }
+  .schedule-total { padding: 10px 9px; gap: 8px; }
   .sticky-continue .btn,
-  .schedule-total .btn { width: auto; justify-content: center; }
+  .schedule-total .btn { padding: 0 16px; }
 }
 
 /* ── Type scale across the breakpoints ──────────────────────────────────────
@@ -4741,11 +4745,10 @@ h1, h2, h3 { text-wrap: balance; }
     font-size: 20px; line-height: 1.18; white-space: normal; text-overflow: clip;
   }
   .page-header-action { flex: none; align-items: flex-start; }
-  /* Every flow's last step reads the same way on a phone: the label, then the
-     pill. The schedule's total was squeezing "Pay at salon" onto two lines
-     beside a button it could not share the row with. */
-  .sticky-continue,
-  .schedule-total { flex-direction: column; align-items: stretch; }
+  /* Every flow's last step reads the same way on a phone as on a laptop: the
+     copy on the left, the pill beside it at the RIGHT end of the row
+     ("adjust it beside the content… in right side"). It used to stack into a
+     column here, which left the button centred under the label. */
 
   /* ── The phone view is the mobile app ───────────────────────────────────────
      The last word on a phone: the same ladder the app's `globalFont.js` snaps
@@ -4791,16 +4794,20 @@ h1, h2, h3 { text-wrap: balance; }
    pill — and none of them fills the bar it sits in: the pill is exactly as wide
    as its own label. The old 208px floor is gone too: "buttons should not be
    large, make it according to words" — a 22px pad either side of the words is
-   the whole measurement. */
+   the whole measurement.
+
+   Where it sits is per surface (`margin-inline: auto` used to centre every one
+   of them, which left the booking bars' pills floating in the middle of the
+   empty space beside their copy). The booking bars — detail, services,
+   schedule — put the pill at the RIGHT end of the row, beside the copy, at
+   every width; the review sheet already had Back left / action right; the shop
+   block stays centred. */
 .sticky-continue .btn,
 .schedule-total .btn,
 .booking-review-actions .btn:not(.btn-secondary),
 .shop-proceed-button {
   flex: none;
   align-self: center;
-  /* A wrapped line of the sticky bar has one item in it, so the auto margins
-     are what keep the pill centred under the label instead of left-aligned. */
-  margin-inline: auto;
   /* `fit-content`, not `auto`: two of these are block-level boxes (the shop's
      Place order is a `display: flex`), where `auto` would mean "the full row". */
   width: fit-content;
@@ -4811,6 +4818,14 @@ h1, h2, h3 { text-wrap: balance; }
   font-size: 14px;
   line-height: 1.2;
 }
+/* The booking bars: the copy takes the free width and the pill is pinned to the
+   right end of the same row — "adjust it beside the content… in right side".
+   `margin-left: auto` (not `margin-inline: auto`) is what does it: with both
+   sides auto, the pill parked itself in the middle of the leftover space. If a
+   320px bar ever runs out of room, `flex-wrap` drops the pill to a line of its
+   own and these margins still hold it to the right edge. */
+.sticky-continue .btn,
+.schedule-total .btn { margin-left: auto; margin-right: 0; }
 /* The review sheet keeps Back on the left and the action on the right, and the
    checkout's button is block-level so `margin: auto` centres it rather than the
    inline-flex box the rest of the buttons use. */

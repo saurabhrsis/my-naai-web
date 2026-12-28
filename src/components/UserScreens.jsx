@@ -1318,8 +1318,12 @@ export function SalonDetailScreen({ session, params, navigate, notify }) {
             <div><UsersRound size={17} /><span><small>Specialists</small><strong>{barbers.length || '—'}</strong></span></div>
           </div>
           <div className="arrival-note"><Zap size={16} /><span><strong>Before you arrive</strong> Come 10 minutes before your slot and follow the latest appointment status.</span></div>
-          <Button className="detail-book-inline" onClick={continueToBooking}>{isGuest ? 'Login to book' : 'Book salon'} <ArrowRight size={17} /></Button>
-          {isGuest && <p className="detail-book-note">Login is required to book this salon — it takes less than a minute.</p>}
+          {/* No second "Book salon" button here. The page already ends in the
+              floating booking bar (the `.sticky-continue` below the details),
+              and a button under this note sat a screen and a half away from the
+              one that actually books — the client removed it: "remove Book
+              Salon button below Before you arrive … we need a Floating Book
+              Salon button". */}
         </div>
       </div>
 
@@ -1404,7 +1408,11 @@ export function SalonDetailScreen({ session, params, navigate, notify }) {
 
       {/* Website only — the same rule as the Discovery tab. */}
       {isGuest && <SiteFooter />}
-      <div className="sticky-continue">
+      {/* The one booking action on this page, and it floats: the bar is
+          `position: sticky` on the floor of the screen, so it rides above the
+          gallery, the services and the team while the page scrolls. The pill
+          sits at the RIGHT end of the row, beside the copy. */}
+      <div className="sticky-continue detail-book-bar">
         <div><span>Ready when you are?</span><small>{isGuest ? 'Login is required to book this salon' : 'Pick services, a specialist and a time slot'}</small></div>
         <Button onClick={continueToBooking}>{isGuest ? 'Login to book' : 'Book salon'} <ArrowRight size={17} /></Button>
       </div>

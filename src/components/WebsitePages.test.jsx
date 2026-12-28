@@ -245,6 +245,31 @@ describe('Website pages for guests', () => {
     expect(container.querySelector('.auth-page')).not.toBeNull();
   });
 
+  it('floats the only booking action at the foot of the salon page', async () => {
+    setPath('/salon/salon-9');
+    await mount();
+    await flush();
+
+    const screen = container.querySelector('.detail-screen');
+    expect(screen).not.toBeNull();
+    const bookingCtas = Array.from(screen.querySelectorAll('button'))
+      .filter(node => ['Login to book', 'Book salon'].includes(node.textContent.trim()));
+    // One call to action, not two: the inline one under the Before you arrive
+    // note is gone, and the floating bar carries the page's only booking pill.
+    expect(bookingCtas.length).toBe(1);
+    const bar = bookingCtas[0].closest('.sticky-continue');
+    expect(bar).not.toBeNull();
+    expect(bar.classList.contains('detail-book-bar')).toBe(true);
+    // The bar is the last thing on the page, so it rides the floor of the screen
+    // while the gallery, services and team scroll behind it.
+    expect(screen.querySelector('.detail-book-inline')).toBeNull();
+    expect(screen.lastElementChild).toBe(bar);
+    expect(bar.textContent).toContain('Ready when you are?');
+    // The removed note went with the removed button.
+    expect(screen.textContent).not.toContain('Login is required to book this salon — it takes less than a minute.');
+    expect(screen.textContent).toContain('Before you arrive');
+  });
+
   it('charts the About page as a website page — hero and cards, no app header', async () => {
     setPath('/about');
     await mount();
