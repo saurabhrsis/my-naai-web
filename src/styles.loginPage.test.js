@@ -98,9 +98,12 @@ describe('login page — the role pills', () => {
 
   it('lights the chosen pill the same way the customer tabs do', () => {
     const active = rule('.role-switch button.active');
+    // The chosen role is gold type inside a gold-edged black pill: the wash it
+    // used to wear is the brown tint the client called mehandi.
     expect(active).toContain('border-color: rgba(241, 185, 108, .55)');
     expect(active).toContain('color: var(--gold)');
-    expect(active).toContain('background: var(--gold-wash)');
+    expect(active).toContain('background: var(--black)');
+    expect(active).not.toContain('gold-wash');
     expect(active).toContain('font-weight: 600');
     // The old look filled the pill solid gold with black text.
     expect(active).not.toContain('background: var(--gold)');

@@ -74,7 +74,9 @@ describe('phone home = the app screen', () => {
     // Every tile keeps the same icon treatment — no filled "active" circle.
     const icon = /\.home-app-tile-icon \{([^}]*)\}/.exec(block)[1];
     expect(icon).toContain('border-radius: 50%');
-    expect(icon).toContain('background: var(--gold-wash)');
+    // A gold-ringed black circle, not a gold-wash tile ("perfectly black").
+    expect(icon).toContain('background: var(--black)');
+    expect(icon).not.toContain('gold-wash');
     expect(block).not.toContain('background: var(--gold);');
   });
 

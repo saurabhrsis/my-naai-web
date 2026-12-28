@@ -38,11 +38,18 @@ describe('the premium layer', () => {
     expect(token('--ease')).toContain('cubic-bezier');
   });
 
-  it('lights the page from the top edge', () => {
+  it('paints the page black, with no gold ray behind the header', () => {
+    // There used to be a gold bloom at the top of every page. At 9% over black
+    // it was a brown haze — "look top greyies or mehandi" — so it is gone: the
+    // page is the page black and nothing else.
     const shell = body('.app-shell,\n.guest-shell').replace(/\s+/g, ' ');
-    expect(shell).toContain('radial-gradient');
-    expect(shell).toContain('rgba(241, 185, 108');
-    expect(shell).toContain('var(--black)');
+    expect(shell).toContain('background: var(--black)');
+    expect(shell).not.toContain('radient');
+    expect(shell).not.toContain('rgba(241, 185, 108');
+    // The same is true of the login / registration page.
+    const auth = body('.auth-page, .login-page, .registration-page').replace(/\s+/g, ' ');
+    expect(auth).toContain('background: var(--black)');
+    expect(auth).not.toContain('radient');
   });
 
   it('gives every card the same black surface and the same resting shadow', () => {
