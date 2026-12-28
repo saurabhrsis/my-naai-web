@@ -2147,29 +2147,16 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
   .subscription-intro p { margin-top: 3px; font-size: 12px; }
   .subscription-mark { width: 32px; height: 32px; border-radius: 10px; }
 
+  /* The card's grid is the same at every width (see .plan-grid .plan-card
+     below); only the type and the frame step down here. */
   .plan-grid { gap: 9px; }
-  .plan-card {
-    min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'title radio'
-      'price radio'
-      'duration best'
-      'note note';
-    align-content: start;
-    align-items: center;
-    column-gap: 10px;
-    row-gap: 2px;
-    padding: 13px 14px;
-    border-radius: 16px;
-  }
-  .plan-card-title { grid-area: title; margin: 0; font-size: 12px; }
-  .plan-card > strong { grid-area: price; font-size: 24px; line-height: 1.15; }
-  .plan-card > span:not(.plan-radio):not(.plan-best):not(.plan-card-title) { grid-area: duration; font-size: 11px; }
-  .plan-card > small { grid-area: note; margin-top: 6px; font-size: 11px; }
-  .plan-radio { position: static; grid-area: radio; width: 22px; height: 22px; align-self: center; }
-  .plan-best { position: static; grid-area: best; justify-self: end; align-self: center; padding: 3px 7px; border-radius: 999px; font-size: 11px; }
+  .plan-card { min-height: 0; padding: 13px 14px; border-radius: 16px; }
+  .plan-card-title { margin: 0; font-size: 12px; }
+  .plan-card > strong { font-size: 24px; line-height: 1.15; }
+  .plan-card > span:not(.plan-radio):not(.plan-best):not(.plan-card-title) { font-size: 11px; }
+  .plan-card > small { margin-top: 6px; font-size: 11px; }
+  .plan-radio { width: 22px; height: 22px; }
+  .plan-best { padding: 3px 7px; font-size: 11px; }
 
   .plan-benefits { margin: 14px 0; gap: 8px 14px; font-size: 11px; }
   .payment-method-note { font-size: 11px; }
@@ -2340,25 +2327,41 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .plan-best { padding: 5px 8px; border-radius: 999px; color: var(--black); background: var(--gold); font-size: 11px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
 
 /* "Best Value in Subscription plan getting override to select button in some
-   mobile devices."
-   The badge hung off the card's TOP EDGE (`top: -10px`) while the select circle
-   sat at `top: 15px` — a 1px gap, and the only thing keeping them apart. That
-   gap survives merely at the default font size: iOS inflates text in landscape,
-   Android's system font scale and browser zoom grow the badge's line box, and
-   every screen wider than the 639px phone breakpoint kept the absolute layout
-   even though the card was no taller. The badge then grew down over the radio,
-   so the tap that should choose a plan landed on the badge. On a phone the two
-   already live in their own grid cells; that is now the layout at EVERY width,
-   so no font size, zoom or text-scale setting can make them collide.
+   mobile devices", and then: "we need all check box in one line, in one place
+   in all card of subscription model. 'Best Value' we have to manage properly."
+
+   One card layout at EVERY width, and one "control strip" at the top of every
+   card:
+
+     ( )                                   BEST VALUE     <- one line, top of the card
+     Quarterly Plan
+     ₹499
+     90 days
+     Best value for busy salons
+
+   * The select circle is the first cell of that strip, in a fixed 22px first
+     column, so its x and y are identical in every card — one line down the
+     phone list, one line across the three cards on a laptop. The title may
+     wrap, the badge may appear, neither moves it.
+   * The "BEST VALUE" badge is the second cell of the same strip, at the far
+     right, so it is exactly opposite the circle and can never be drawn over it
+     (that is the bug this card had when the badge was `top: -10px` and the
+     circle `top: 15px`). It is 20px tall like the circle, so the strip is the
+     same height in a card with a badge and a card without one: every row below
+     it stays on the same line across the three cards.
+   * The text (title, price, duration, note) is full width underneath, so the
+     badge never eats into the price or wraps the title.
+
    Scoped to .plan-grid — the plan CHOICE cards — because the salon account's
    plan card shares the .plan-card class with a completely different shape. */
 .plan-grid .plan-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 22px minmax(0, 1fr);
   grid-template-areas:
-    'title radio'
-    'price radio'
-    'duration best'
+    'radio best'
+    'title title'
+    'price price'
+    'duration duration'
     'note note';
   align-content: start;
   align-items: center;
@@ -2369,14 +2372,15 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
      note. */
   min-height: 0;
 }
-.plan-grid .plan-card-title { grid-area: title; }
+.plan-grid .plan-card-title { grid-area: title; margin: 0; }
 .plan-grid .plan-card > strong { grid-area: price; }
 .plan-grid .plan-card > .plan-duration { grid-area: duration; }
 .plan-grid .plan-card > small { grid-area: note; }
-/* In the flow of their own cells: a static radio and badge cannot be drawn over
-   one another, whatever the browser makes of the font. */
-.plan-grid .plan-radio { grid-area: radio; align-self: center; }
-.plan-grid .plan-best { grid-area: best; justify-self: end; align-self: center; }
+/* The control strip: the circle at the left, the badge at the right, on ONE
+   line at the top of every card. Both are in the flow, so no font size, zoom or
+   text-scale setting can draw one over the other. */
+.plan-grid .plan-radio { grid-area: radio; align-self: center; justify-self: start; }
+.plan-grid .plan-best { grid-area: best; display: inline-flex; align-items: center; min-height: 20px; align-self: center; justify-self: end; }
 .plan-benefits { display: flex; flex-wrap: wrap; gap: 9px 16px; max-width: 670px; margin: 17px 0; color: var(--muted-light); font-size: 12px; }
 .plan-benefits span { display: inline-flex; align-items: center; gap: 5px; }
 .plan-benefits svg { color: var(--green); }

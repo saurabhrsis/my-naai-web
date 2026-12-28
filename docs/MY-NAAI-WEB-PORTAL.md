@@ -240,38 +240,53 @@ The public Razorpay key is read from `VITE_RAZORPAY_KEY_ID` (with the mobile app
 - **The sheet always closes** — a terminal failure or a success used to resolve the promise while the Razorpay iframe was still on screen, leaving the partner looking at a dead payment window while the app carried on underneath. `finish()` now closes Checkout explicitly on those paths.
 - **Registration token** — the temporary `verify-otp-register` token is sent only as an `Authorization` header on `create-salon-with-plan`; it is no longer written into the session before payment, so a cancelled payment cannot leave the portal holding a temporary token.
 
-### The plan picker's "Best Value" badge and the select circle
+### The plan picker: one line for every select circle, and "Best Value"
 
 > "Best Value in Subscription plan getting override to select button in some
-> mobile devices."
+> mobile devices." → "we need all check box in one line, in one place in all card
+> of subscription model. 'Best Value' we have to manage properly."
 
-The badge was `position: absolute; top: -10px; right: 13px` and the select
-circle `position: absolute; top: 15px; right: 15px`: a 1px gap held them apart,
-and only at the default font size. iOS inflates text in landscape, Android's
-system font scale and browser zoom all grow the badge's line box downwards, so
-the badge covered the circle — and anything wider than the `max-width: 639px`
-phone breakpoint (landscape phones, foldables, small tablets, a zoomed desktop)
-kept the absolute layout even though the card was no taller.
+The badge was `position: absolute; top: -10px; right: 13px` and the select circle
+`position: absolute; top: 15px; right: 15px`: a 1px gap held them apart, at the
+default font size only. iOS inflates text in landscape, Android's font scale and
+browser zoom grow the badge downwards, so it covered the circle — and anything
+wider than the `max-width: 639px` phone breakpoint kept the absolute layout.
 
-The compact grid the phone block already used is now the layout at **every**
-width, scoped to `.plan-grid .plan-card` so the salon account's own `.plan-card`
-(a completely different card that shares the class) keeps its shape:
+`.plan-grid .plan-card` is now one grid at **every** width — scoped, because the
+salon account's own `.plan-card` is a different card that shares the class:
+
+```
+( )                                   BEST VALUE     <- the control strip
+Quarterly Plan
+₹499
+90 days
+Best value for busy salons
+```
 
 | Rule | Meaning |
 | --- | --- |
-| `.plan-card` | two columns — content, then the controls — with the areas `title`/`radio`, `price`/`radio`, `duration`/`best`, `note` full width |
-| `.plan-card-title`, `> strong`, `> .plan-duration`, `> small` | each given its cell, so nothing is auto-placed into the radio's column |
-| `.plan-radio`, `.plan-best` | plain flow elements (no `position`, no offsets) in their own cells |
+| columns | `22px minmax(0, 1fr)` |
+| areas | `radio best` on the first row, then `title`, `price`, `duration`, `note` full width |
+| `.plan-radio` | first cell of the strip, `justify-self: start` — the same x and y in every card, however long the title is or whether a badge appears |
+| `.plan-best` | the other end of the same strip, `justify-self: end`, `min-height: 20px` — the same 20px height as the circle, so the strip (and every row under it) is the same height in a card with a badge and one without |
 
-Because both are in the flow, no font size, zoom or text-scale setting can draw
-one over the other, and the whole card stays one tap target. `min-height: 0` on
-the grid card replaces the 120px/205px minimums, which only made a stacked column
-of text look card-shaped and now left a hole under the note.
+Because both live in the flow of that one row, no font size, zoom or text-scale
+setting can draw one over the other — and the whole card remains one tap target.
+The text is full width beneath the strip, so the badge never takes width from the
+price or wraps the title (a third column did exactly that on a laptop: ~80 of the
+price's 149px, which wrapped the title and pushed that card's circle out of line
+with the other two). `min-height: 0` replaces the 120px/205px minimums, which
+only made a stacked column of text look card-shaped.
 
-Guards: `src/styles.subscriptionMobile.test.js` (3) — the all-width grid and its
-four areas, every child given its cell, the radio and badge carrying neither
-`position` nor an offset, and no negative `top`/absolute radio left anywhere in
-the file (media queries included).
+The phone block now tunes only the frame and the type (padding, 24px price,
+11–12px copy, a 22px circle); the layout is stated once, for all widths.
+
+Guards: `src/styles.subscriptionMobile.test.js` (4) — the all-width grid and its
+five areas, every child given its cell, the circle at the strip's left and the
+badge at its right with the same 20px height, both carrying neither `position`
+nor an offset, the grid written exactly once (no media query restates it), the
+circle and badge staying direct children of the card button, and no negative
+`top`/absolute radio left anywhere in the file.
 
 ### Cancelling out of the salon profile editor
 

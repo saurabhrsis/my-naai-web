@@ -78,23 +78,24 @@ describe('the renewal screen on a phone', () => {
     expect(phone).toMatch(/\.subscription-screen \{[^}]*padding-bottom: calc\(88px \+ max\(10px, var\(--safe-bottom\)\)\)/);
   });
 
-  it('lays a plan out as one compact grid instead of a stack', () => {
+  it('steps the card type down without restating its layout', () => {
+    // The grid is the same on a phone and on a laptop (one rule, below); the
+    // phone block only tunes the frame and the type.
     const card = /\.plan-card \{([^}]*)\}/.exec(phone)[1];
-    expect(card).toContain('grid-template-columns: minmax(0, 1fr) auto');
-    expect(card).toContain("'title radio'");
-    expect(card).toContain("'price radio'");
-    expect(card).toContain("'note note'");
-    expect(card).toContain('min-height: 0');
-    // The price is still the biggest thing on the card.
+    expect(card).not.toContain('grid-template');
+    expect(card).toContain('padding: 13px 14px');
     expect(phone).toMatch(/\.plan-card > strong \{[^}]*font-size: 24px/);
+    expect(phone).toMatch(/\.plan-radio \{[^}]*width: 22px/);
   });
 
   it('stops the badge and the radio floating out of the card', () => {
+    // Both are plain flow elements now — no corner, no negative offset — so the
+    // phone rules are sizing only.
     const best = /\.plan-best \{([^}]*)\}/.exec(phone)[1];
-    expect(best).toContain('position: static');
-    expect(best).toContain('border-radius: 999px');
+    expect(best).not.toContain('position');
+    expect(best).toContain('font-size: 11px');
     const radio = /\.plan-radio \{([^}]*)\}/.exec(phone)[1];
-    expect(radio).toContain('position: static');
+    expect(radio).not.toContain('position');
     expect(radio).toContain('width: 22px');
   });
 
@@ -139,34 +140,55 @@ const baseRule = selector => {
   return match ? match[2] : '';
 };
 
-describe('the Best Value badge cannot cover the select circle', () => {
-  it('lays the choice card out as the same grid at every width, not as a stack', () => {
+describe('the plan cards put the two controls in one place', () => {
+  it('gives every card the same grid at every width, not a stack', () => {
     const card = baseRule('.plan-grid .plan-card');
     expect(card, 'the all-width grid is gone').toContain('display: grid');
-    expect(card).toContain('grid-template-columns: minmax(0, 1fr) auto');
-    for (const area of ["'title radio'", "'price radio'", "'duration best'", "'note note'"]) {
+    expect(card).toContain('grid-template-columns: 22px minmax(0, 1fr)');
+    // A control strip on top (circle | badge), then full-width text beneath it —
+    // so the badge can never eat into the price or wrap the title.
+    for (const area of ["'radio best'", "'title title'", "'price price'", "'duration duration'", "'note note'"]) {
       expect(card, `${area} is missing from the template`).toContain(area);
     }
-    // Every child has to be given its cell: an unnamed one auto-places into the
-    // radio's column, which is the collision the client saw.
+    // Every child is given its cell, so nothing auto-places into the circle's.
     expect(baseRule('.plan-grid .plan-card-title')).toContain('grid-area: title');
     expect(baseRule('.plan-grid .plan-card > strong')).toContain('grid-area: price');
     expect(baseRule('.plan-grid .plan-card > .plan-duration')).toContain('grid-area: duration');
     expect(baseRule('.plan-grid .plan-card > small')).toContain('grid-area: note');
   });
 
-  it('keeps both the radio and the badge in the flow, in their own cells', () => {
-    for (const [selector, area, own] of [
-      ['.plan-grid .plan-radio', 'radio', '.plan-radio'],
-      ['.plan-grid .plan-best', 'best', '.plan-best'],
-    ]) {
-      expect(baseRule(selector), `${selector} is not given its cell`).toContain(`grid-area: ${area}`);
-      // The shared rule is a flow element: no position, no offset a bigger font
-      // could push it through. Absolute geometry is why the two overlapped.
+  it('puts the circle and the badge on one line at the top of every card', () => {
+    // "All check box in one line, in one place in all card": the circle is the
+    // first cell of that strip, so its x and y are the same in every card
+    // however long the title is.
+    const radio = baseRule('.plan-grid .plan-radio');
+    expect(radio).toContain('grid-area: radio');
+    expect(radio).toContain('justify-self: start');
+    // "Best Value we have to manage properly": the opposite end of the same
+    // line, and the same 20px height as the circle so the strip — and every row
+    // under it — is the same height in a card with a badge and one without.
+    const best = baseRule('.plan-grid .plan-best');
+    expect(best).toContain('grid-area: best');
+    expect(best).toContain('justify-self: end');
+    expect(best).toContain('min-height: 20px');
+    for (const own of ['.plan-radio', '.plan-best']) {
       const body = baseRule(own);
       expect(body, `${own} is positioned`).not.toContain('position:');
       expect(body, `${own} still carries an offset`).not.toMatch(/(^|;)\s*(top|right|bottom|left):/);
     }
+  });
+
+  it('keeps the circle and the badge as direct children of the card', () => {
+    // The grid places its children by name, so both must stay direct children of
+    // the <button class="plan-card">: wrapped in another div they would fall into
+    // the text column and the strip would break.
+    const screen = readFileSync(`${process.cwd()}/src/components/SubscriptionScreen.jsx`, 'utf8');
+    const card = /<button className=\{cx\('plan-card'[\s\S]*?<\/button>/.exec(screen);
+    expect(card, 'the plan card markup moved').not.toBeNull();
+    expect(card[0]).toContain('className="plan-radio"');
+    expect(card[0]).toContain('className="plan-best"');
+    // Exactly one badge, on the plan the catalog flags.
+    expect(card[0]).toMatch(/\{plan\.best && <span className="plan-best">/);
   });
 
   it('leaves no absolute badge behind at any width', () => {
@@ -174,5 +196,8 @@ describe('the Best Value badge cannot cover the select circle', () => {
     // it back, in a media query either.
     expect(css).not.toMatch(/\.plan-best[^{]*\{[^}]*top:\s*-/);
     expect(css).not.toMatch(/\.plan-radio[^{]*\{[^}]*position:\s*absolute/);
+    // The grid is written once, for every width: no media query restates it.
+    const templateCount = (css.match(/grid-template-areas:\s*\n?\s*'radio best'/g) || []).length;
+    expect(templateCount).toBe(1);
   });
 });
