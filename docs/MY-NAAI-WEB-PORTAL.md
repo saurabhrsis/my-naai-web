@@ -240,6 +240,39 @@ The public Razorpay key is read from `VITE_RAZORPAY_KEY_ID` (with the mobile app
 - **The sheet always closes** — a terminal failure or a success used to resolve the promise while the Razorpay iframe was still on screen, leaving the partner looking at a dead payment window while the app carried on underneath. `finish()` now closes Checkout explicitly on those paths.
 - **Registration token** — the temporary `verify-otp-register` token is sent only as an `Authorization` header on `create-salon-with-plan`; it is no longer written into the session before payment, so a cancelled payment cannot leave the portal holding a temporary token.
 
+### The plan picker's "Best Value" badge and the select circle
+
+> "Best Value in Subscription plan getting override to select button in some
+> mobile devices."
+
+The badge was `position: absolute; top: -10px; right: 13px` and the select
+circle `position: absolute; top: 15px; right: 15px`: a 1px gap held them apart,
+and only at the default font size. iOS inflates text in landscape, Android's
+system font scale and browser zoom all grow the badge's line box downwards, so
+the badge covered the circle — and anything wider than the `max-width: 639px`
+phone breakpoint (landscape phones, foldables, small tablets, a zoomed desktop)
+kept the absolute layout even though the card was no taller.
+
+The compact grid the phone block already used is now the layout at **every**
+width, scoped to `.plan-grid .plan-card` so the salon account's own `.plan-card`
+(a completely different card that shares the class) keeps its shape:
+
+| Rule | Meaning |
+| --- | --- |
+| `.plan-card` | two columns — content, then the controls — with the areas `title`/`radio`, `price`/`radio`, `duration`/`best`, `note` full width |
+| `.plan-card-title`, `> strong`, `> .plan-duration`, `> small` | each given its cell, so nothing is auto-placed into the radio's column |
+| `.plan-radio`, `.plan-best` | plain flow elements (no `position`, no offsets) in their own cells |
+
+Because both are in the flow, no font size, zoom or text-scale setting can draw
+one over the other, and the whole card stays one tap target. `min-height: 0` on
+the grid card replaces the 120px/205px minimums, which only made a stacked column
+of text look card-shaped and now left a hole under the note.
+
+Guards: `src/styles.subscriptionMobile.test.js` (3) — the all-width grid and its
+four areas, every child given its cell, the radio and badge carrying neither
+`position` nor an offset, and no negative `top`/absolute radio left anywhere in
+the file (media queries included).
+
 ### Cancelling out of the salon profile editor
 
 The editor's **Cancel** button is never disabled. It used to render `disabled={isOnboarding}` while the header back arrow was hidden on the same condition, so during onboarding a partner saw a Cancel control that did nothing at all and had no way off the screen — the "cancel button not working" report. `session.isNewSalon` can also be stale-true after a failed profile fetch, which put an ordinary partner in that dead-end.
