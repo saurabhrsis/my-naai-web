@@ -758,6 +758,41 @@ on the origin, the current origin fallback, and no id → no URL),
 `<origin>/salon/<userId>` and confirms it; a blocked clipboard still hands the
 partner the URL).
 
+### Card typography and the salon card's action axis
+
+Two client notes, both CSS-only, both landing at every breakpoint:
+
+> "In Salon card 'Explore Salon' or 'Closed' button — make the align from left
+> side; its starting point should be from where the Address started from, not
+> from the location icon."
+
+The address is `<button class="salon-address"><MapPin size={14} /> <span>…</span></button>`
+with a `6px` gap, so its words begin **20px** from the card's content edge while
+the pin begins at 0. `.salon-card-cta` now carries `margin-left: 20px`, which is
+that axis exactly. Where the action group is alone on the card's last row — the
+phone card, and any card whose salon publishes no hours — the phone block also
+sets `margin-right: auto` in place of the old `margin-left: auto`, so the button
+starts on the left, on the address's axis, instead of against the right edge.
+Because both labels ("Explore Salon" and the shorter "Closed") start from that
+same edge, the button no longer changes its starting point with the label. A
+wide card that prints its opening hours keeps the pair (hours left, action
+right); the offset costs nothing there because the button is not the first thing
+on the line.
+
+> "In Product card, slightly decrease the product name and also manage category
+> font size accordingly."
+
+`.shop-card-body h3` goes **14 → 13px** (line-height 18 → 17), and the
+category/brand line `.shop-card-salon` goes **11 → 10px** with it, so the two
+keep the ratio they had. Both rules are stated once per breakpoint (base, the
+`max-width: 639px` phone card, the `max-width: 380px` step) and all three were
+moved together. The price (16px) still leads the card.
+
+Guards: `src/styles.salonCards.test.js` (+2 — the address's `gap: 6px` against
+the action's `margin-left: 20px`, and no `margin-left: auto` left on the group),
+`src/styles.clientRequests.test.js` and `src/components/ShopScreen.test.jsx`
+(the 13/17 name and the 10px category at both widths).
+
 ## 9. Notification destinations
 
 The notification route mapping is shared by foreground JavaScript and the Firebase messaging service worker:
