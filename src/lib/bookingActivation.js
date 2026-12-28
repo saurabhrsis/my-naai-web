@@ -45,6 +45,40 @@ export function markBookingReady(salonId) {
   return true;
 }
 
+// ── The trial offer, shown once ──────────────────────────────────────────────
+// "On every login of Salon it is showing to start free trial — it should not
+// show that, it should only show when first time he registers."
+//
+// The activation page is a FIRST-RUN screen, so the salon is offered it once and
+// the fact is remembered per salon on this device (a different browser or a
+// cleared storage offers it once more, which is the same deal `isNewSalon` and
+// `--card-raised`-style local flags already make). After that the booking tabs
+// open normally and the trial can still be started from Salon account → plan.
+const OFFERED_KEY = 'mynaai:trial-offered';
+
+export const trialOfferedKey = salonId => `${OFFERED_KEY}:${String(salonId || '').trim()}`;
+
+export function wasTrialOffered(salonId) {
+  const store = storage();
+  if (!store || !salonId) return false;
+  try {
+    return store.getItem(trialOfferedKey(salonId)) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function markTrialOffered(salonId) {
+  const store = storage();
+  if (!store || !salonId) return false;
+  try {
+    store.setItem(trialOfferedKey(salonId), 'true');
+  } catch {
+    return false;
+  }
+  return true;
+}
+
 export function clearBookingReady(salonId) {
   const store = storage();
   if (!store) return;

@@ -295,10 +295,14 @@ describe('getRouteFromPath', () => {
     expect(landingRouteForSession({ role: 'SALON', landing: 'shop', resumeName: '', isNewSalon: true })).toBe('shop');
     expect(landingRouteForSession({ role: 'salon', landing: 'shop', resumeName: 'shop', isNewSalon: true })).toBe('shop');
     // Without the hand-over the old rules stand: finish the profile first, then
-    // the stashed page, then the queue.
+    // the stashed page, then the partner's home.
     expect(landingRouteForSession({ role: 'SALON', isNewSalon: true })).toBe('editProfile');
     expect(landingRouteForSession({ role: 'SALON', resumeName: 'bookingRequests' })).toBe('bookingRequests');
-    expect(landingRouteForSession({ role: 'SALON' })).toBe('queue');
+    // "After login redirect the Salon to shop tab." The queue used to be the
+    // partner's home, which is what put the trial page in front of them on every
+    // single login; the Shop is the home now (and it is never behind a gate).
+    expect(landingRouteForSession({ role: 'SALON' })).toBe('shop');
+    expect(landingRouteForSession({ role: 'SALON', resumeName: '' })).toBe('shop');
     // A customer is never sent to the Shop by a landing flag.
     expect(landingRouteForSession({ role: 'USER', landing: 'shop' })).toBe('home');
     expect(landingRouteForSession({ role: 'USER', resumeName: 'salon' })).toBe('salon');

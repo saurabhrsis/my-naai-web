@@ -56,6 +56,22 @@ describe('the salon profile editor footer', () => {
     expect(css).not.toMatch(/\.editor-actions \.btn[^{]*\{[^}]*width:\s*100%/);
   });
 
+  it('reads as one summary card and never sits on the last card', () => {
+    // "Edit Salon Profile, UI are disturbed." The top of the screen was three
+    // bordered bars; it is one card now, and its rows draw no frame of their own.
+    const overview = rule('.editor-overview');
+    expect(overview).toContain('display: flex');
+    expect(overview).toContain('border-radius: 18px');
+    expect(overview).toContain('overflow: hidden');
+    const rows = /\.editor-overview > \.editor-plan-strip,\s*\.editor-overview > \.editor-status-bar\s*\{([^}]*)\}/.exec(css);
+    expect(rows).not.toBeNull();
+    expect(rows[1]).toContain('border: 0');
+    expect(rows[1]).toContain('background: transparent');
+    // …and the sticky Cancel / Save bar is given the room it takes, so the last
+    // card of the form can always be scrolled clear of it.
+    expect(rule('.edit-salon-screen')).toMatch(/padding-bottom:\s*calc\(76px \+ max\(8px, var\(--safe-bottom\)\)\)/);
+  });
+
   it('does not reserve 100px for a bottom nav the utility shell never draws', () => {
     const override = rule('.app-shell.utility-shell .workspace-content');
     expect(override).toContain('padding-bottom: max(16px, var(--safe-bottom))');

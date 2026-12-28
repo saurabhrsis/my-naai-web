@@ -152,6 +152,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 body.modal-open { overflow: hidden; }
+/* A sheet is the whole screen while it is open: the fixed bottom bar used to
+   paint over the last row of a sheet — the customer's Edit Profile Cancel / Save
+   went behind it. It stands down instead ("buttons go behind the navigation
+   menu"), and comes back the moment the sheet closes. */
+body.modal-open .mobile-nav { display: none; }
 button, input, textarea, select { font: inherit; }
 /* `manipulation` removes the ~300ms double-tap-to-zoom delay so taps feel native
    in an installed PWA, and the gold tap highlight replaces the grey flash. */
@@ -2184,6 +2189,19 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
   .forced-renewal-footer { margin-top: 14px; padding-top: 12px; gap: 8px; }
   .forced-renewal-logout { min-height: 42px; }
 }
+/* "Edit Salon Profile, UI are disturbed" — the top of the screen was three
+   separate bordered bars (plan, profile status, required-fields note) stacked
+   above the form, each with its own colour wash. They are one card now, the way
+   the app's profile screen reads: plan row, status row, one quiet footnote. */
+.editor-overview { max-width: 920px; display: flex; flex-direction: column; margin-bottom: 13px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.editor-overview > .editor-plan-strip,
+.editor-overview > .editor-status-bar { max-width: none; margin: 0; border: 0; border-radius: 0; background: transparent; }
+.editor-overview > .editor-plan-strip { border-bottom: 1px solid var(--line); }
+/* State is a 3px gold/red/green edge on the card, not a gradient wash. */
+.editor-overview > .editor-plan-strip.expired,
+.editor-overview > .editor-status-bar.missing { box-shadow: inset 3px 0 0 var(--red); }
+.editor-overview > .editor-status-bar.ready { box-shadow: inset 3px 0 0 var(--green); }
+.editor-overview .required-legend { max-width: none; padding: 10px 13px; border-top: 1px solid var(--line); font-size: 11px; }
 .profile-editor { display: flex; flex-direction: column; gap: 13px; max-width: 920px; }
 .editor-section { padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--card-raised); }
 .editor-section.needs-attention { border-color: rgba(242, 123, 116, .45); background: linear-gradient(180deg, rgba(242, 123, 116, .07), rgba(242, 123, 116, 0) 62%), var(--black); }
@@ -2203,7 +2221,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .collapsible-flag { flex: none; padding: 3px 8px; border: 1px solid transparent; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: .01em; white-space: nowrap; }
 .collapsible-flag.flag-missing { color: var(--red); border-color: rgba(242, 123, 116, .45); background: rgba(242, 123, 116, .18); }
 .collapsible-flag.flag-ready { color: var(--green); border-color: rgba(110, 209, 158, .4); background: rgba(110, 209, 158, .14); }
-.collapsible-count { flex: none; min-width: 26px; padding: 3px 9px; border-radius: 999px; color: var(--gold); background: var(--card-raised); font-size: 11px; font-weight: 600; text-align: center; }
+.collapsible-count { flex: none; min-width: 26px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--gold); background: var(--gold-wash); font-size: 11px; font-weight: 600; text-align: center; }
 .collapsible-chevron { flex: none; color: var(--gold); transition: transform .25s ease; }
 .collapsible-section.open .collapsible-chevron, .collapsible-item.open .collapsible-chevron { transform: rotate(180deg); }
 .collapsible-body-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s ease; }
@@ -2223,7 +2241,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .editor-section .collapsible-body .field { margin-bottom: 10px; }
 .editor-section .collapsible-body .form-two-col, .editor-section .collapsible-body .form-three-col { margin-bottom: 10px; }
 .editor-section .collapsible-body .switch-form-row, .editor-section .collapsible-body .editor-location-status { margin-bottom: 4px; }
-.editor-plan-strip { display: flex; align-items: center; gap: 9px; max-width: 920px; margin-bottom: 13px; padding: 10px 12px; border: 1px solid rgba(110,209,158,.28); border-radius: 14px; background: var(--card); }
+.editor-plan-strip { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; max-width: 920px; margin-bottom: 13px; padding: 10px 13px; border: 1px solid rgba(110,209,158,.28); border-radius: 14px; background: var(--card); }
 .editor-plan-strip.expired { border-color: rgba(242,123,116,.32); }
 .editor-plan-mark { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 9px; color: var(--black); background: var(--gold); }
 .editor-plan-strip.expired .editor-plan-mark { background: var(--red); }
@@ -2249,10 +2267,11 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .plan-card-meta small { color: var(--muted-light); font-size: 11px; }
 .plan-card-meta strong { color: var(--white); font-size: 12px; font-weight: var(--weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan-card .btn { align-self: flex-start; }
+.plan-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .plan-unknown { border-style: dashed; }
 .add-inline-button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border-radius: 10px; color: var(--gold); background: rgba(241, 185, 108, .16); font-size: 12px; font-weight: 600; }
 .editor-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.editor-photo, .add-photo { position: relative; min-width: 0; min-height: 92px; overflow: hidden; border-radius: 12px; background: var(--card-raised); }
+.editor-photo, .add-photo { position: relative; min-width: 0; min-height: 92px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--card-raised); }
 .editor-photo img { width: 100%; height: 100%; min-height: 92px; object-fit: cover; }
 .editor-photo button { position: absolute; top: 5px; right: 5px; width: 23px; height: 23px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: white; background: rgba(0,0,0,.7); }
 .editor-photo-change { position: absolute; right: 5px; bottom: 5px; width: 25px; height: 25px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--black); background: var(--gold); cursor: pointer; }
@@ -2284,7 +2303,8 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .editor-location-status.location-missing strong { color: var(--gold); }
 .editor-address-grid { margin-top: 12px; }
 .barber-editor-item > .toggle { margin-top: 9px; }
-.editor-actions { position: sticky; bottom: max(8px, var(--safe-bottom)); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 1px solid rgba(241,185,108,.18); border-radius: 15px; background: var(--black); box-shadow: 0 -22px 34px -24px rgba(0, 0, 0, .95); }
+.edit-salon-screen { padding-bottom: calc(76px + max(8px, var(--safe-bottom))); }
+.editor-actions { position: sticky; bottom: max(8px, var(--safe-bottom)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px; border: 1px solid rgba(241,185,108,.18); border-radius: 15px; background: var(--black); box-shadow: 0 -22px 34px -24px rgba(0, 0, 0, .95); }
 /* Opaque, not a var(--black) wash: the bar floats over the form while the partner
    scrolls, and the client's rule for this product is black, not grey — through
    a 94% grey slab the section underneath (an "Add Barber" pill, a heading)
@@ -2343,7 +2363,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .required-star { color: var(--red); font-size: 1.05em; font-style: normal; font-weight: 600; line-height: 1; }
 .required-legend { display: flex; align-items: center; gap: 6px; max-width: 920px; margin: 0; color: var(--muted-light); font-size: 12px; line-height: 1.45; }
-.editor-status-bar { display: flex; align-items: center; gap: 11px; max-width: 920px; margin-bottom: 13px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-raised); }
+.editor-status-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; max-width: 920px; margin-bottom: 13px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--card-raised); }
 .editor-status-bar.missing { border-color: rgba(242, 123, 116, .4); background: linear-gradient(180deg, rgba(242, 123, 116, .08), rgba(242, 123, 116, 0) 70%), var(--black); }
 .editor-status-bar.ready { border-color: rgba(110, 209, 158, .34); }
 .editor-status-mark { width: 30px; height: 30px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: var(--red); background: rgba(242, 123, 116, .18); }
@@ -2412,7 +2432,10 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .modal-header { flex: none; display: flex; align-items: center; justify-content: space-between; min-width: 0; gap: 10px; padding: 17px 16px 12px; }
 .modal-header h2 { min-width: 0; margin: 0; font-size: 20px; letter-spacing: -.03em; }
 .modal-body { flex: 1 1 auto; min-height: 0; padding: 0 16px 18px; overflow-y: auto; overscroll-behavior: contain; }
-.modal-footer { flex: none; display: flex; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+.modal-footer { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+/* The footer's own button row (a sheet whose actions belong to a form inside
+   the scrolling body — the customer's Edit Profile Cancel / Save). */
+.modal-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; width: 100%; }
 .modal-form { display: flex; flex-direction: column; gap: 15px; }
 .modal-form .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 /* Cancel / Save in every modal hug their own labels ("buttons should not be

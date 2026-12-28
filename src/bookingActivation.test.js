@@ -5,8 +5,11 @@ import {
   clearBookingReady,
   isBookingReady,
   markBookingReady,
+  markTrialOffered,
   planIsFree,
   salonBookingReady,
+  trialOfferedKey,
+  wasTrialOffered,
 } from './lib/bookingActivation';
 
 // The client's flow: register → dashboard + shop → the three booking tabs show
@@ -55,6 +58,37 @@ describe('the per-salon booking flag', () => {
     localStorage.setItem('bookingReady', 'true');
     expect(isBookingReady('salon-1')).toBe(false);
     expect(bookingReadyKey('salon-1')).toBe('mynaai:booking-ready:salon-1');
+  });
+});
+
+// "On every login of Salon it is showing to start free trial — it should only
+// show when first time he registers." The offer is remembered per salon, right
+// next to the ready flag but with its own key, so starting the trial does not
+// re-open the question and clearing one does not clear the other.
+describe('the one-time trial offer', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  it('is due until it has been shown, then never again', () => {
+    expect(wasTrialOffered('salon-1')).toBe(false);
+    expect(markTrialOffered('salon-1')).toBe(true);
+    expect(wasTrialOffered('salon-1')).toBe(true);
+    expect(localStorage.getItem(trialOfferedKey('salon-1'))).toBe('true');
+  });
+
+  it('is per salon — another partner on the same device gets their own', () => {
+    markTrialOffered('salon-1');
+    expect(wasTrialOffered('salon-2')).toBe(false);
+    expect(wasTrialOffered('')).toBe(false);
+    expect(wasTrialOffered(null)).toBe(false);
+  });
+
+  it('does not touch the booking flag in either direction', () => {
+    markTrialOffered('salon-1');
+    expect(isBookingReady('salon-1')).toBe(false);
+    markBookingReady('salon-1');
+    clearBookingReady('salon-1');
+    expect(wasTrialOffered('salon-1')).toBe(true);
   });
 });
 

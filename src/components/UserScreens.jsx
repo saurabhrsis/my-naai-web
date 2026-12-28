@@ -1202,14 +1202,26 @@ export function AccountScreen({ session, navigate, onLogout, notify, onSessionUp
         <LogOut size={16} /> Logout
       </button>
       <NotificationDiagnostics />
-      <Modal open={editOpen} onClose={() => setEditOpen(false)} title="Edit Profile">
-        <form className="modal-form" onSubmit={save}>
+      {/* Cancel / Save live in the sheet's FOOTER, not at the end of the
+          scrolling body: on a phone the body's last line sat exactly where the
+          fixed bottom nav is, so the two buttons were drawn behind it. The
+          footer is pinned to the sheet and the nav stands down while a sheet is
+          open (`body.modal-open .mobile-nav`); the submit button reaches the
+          form by id. */}
+      <Modal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title="Edit Profile"
+        footer={(
+          <div className="modal-form-actions">
+            <Button type="button" variant="secondary" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button type="submit" form="customer-profile-form" loading={saving}>Save</Button>
+          </div>
+        )}
+      >
+        <form id="customer-profile-form" className="modal-form" onSubmit={save}>
           <Field label="Name"><input value={name} onChange={event => setName(event.target.value)} placeholder="Name" autoFocus /></Field>
           <Field label="Mobile Number" hint="Your mobile number is used for OTP login."><input value={profile.phoneNumber || session.user?.phoneNumber || ''} disabled /></Field>
-          <div className="form-actions">
-            <Button type="button" variant="secondary" onClick={() => setEditOpen(false)}>Cancel</Button>
-            <Button type="submit" loading={saving}>Save</Button>
-          </div>
         </form>
       </Modal>
     </div>
