@@ -63,18 +63,21 @@ describe('black background, black granite', () => {
     expect(body('.partner-hero-card')).toMatch(/background-color:\s*var\(--black\)/);
   });
 
-  it('keeps the heroes on the page black, not a grey panel', () => {
-    // About/Contact hero, Partner hero and the shop band were grey gradients
-    // (#1a1a1a → #131313, #1f1f1f → #0b0f0d), then a white sheen laid over
-    // black — which is the same grey. Now: the black, a hairline, and the gold
-    // wash as the only light in them.
+  it('keeps the heroes on the page black, with no gold ray behind them', () => {
+    // About/Contact hero, Partner hero and the shop band were grey gradients,
+    // then a gold wash laid over black — which is the "top looks greyish /
+    // mehandi" the client reported. Now: the page black and, at most, a gold
+    // hairline. Nothing paints a gradient behind a hero.
     for (const selector of ['.site-info-hero', '.partner-hero', '.home-shop-band']) {
-      const painted = bodiesWith(selector, 'radial-gradient');
+      const painted = bodiesWith(selector, 'background');
       expect(painted.length, `${selector} has no painted surface`).toBeGreaterThan(0);
-      const rule = painted[0];
-      expect(rule, `${selector} paints a white wash`).not.toContain('rgba(255, 255, 255');
-      expect(rule, `${selector} went grey again`).not.toMatch(/linear-gradient\([^)]*#(1|2)[0-9a-f]{5}/i);
-      expect(rule, `${selector} lost its gold light`).toMatch(/rgba\(241,\s*185,\s*108/);
+      for (const rule of painted) {
+        expect(rule, `${selector} paints a white wash`).not.toContain('rgba(255, 255, 255');
+        expect(rule, `${selector} went grey again`).not.toMatch(/linear-gradient\([^)]*#(1|2)[0-9a-f]{5}/i);
+        expect(rule, `${selector} is painted with gold`).not.toMatch(/radial-gradient\([^)]*241,\s*185,\s*108/);
+        expect(rule, `${selector} is painted with gold`).not.toContain('gold-wash');
+      }
+      expect(painted.join(' '), `${selector} is not black`).toContain('var(--black)');
     }
   });
 });

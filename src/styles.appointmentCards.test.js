@@ -92,13 +92,16 @@ describe('appointment cards — the ticket anatomy', () => {
 });
 
 describe('salon booking requests — the card action and the details sheet', () => {
-  it('gives Details the gold outline the logout button wears', () => {
+  it('gives Details the gold outline the logout button wears, on black', () => {
     const open = rule('.lead-open');
     expect(open).toContain('border: 1px solid rgba(241, 185, 108, .45)');
     expect(open).toContain('min-height: 44px');
     expect(open).toContain('border-radius: 14px');
     expect(open).toContain('color: var(--gold)');
-    expect(open).toContain('background: rgba(241, 185, 108, .1)');
+    // "Perfectly black everywhere": the action is an outline on the page black,
+    // not a 10% gold slab that reads as mehandi.
+    expect(open).toContain('background: var(--black)');
+    expect(open).not.toContain('rgba(241, 185, 108, .1)');
   });
 
   it('pairs Details with the call icon, and answers on their own group', () => {

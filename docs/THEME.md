@@ -24,7 +24,7 @@ page black, and a secondary line of type is white. The app's table:
 | Line / border | `rgba(241,185,108,0.18)` | card and field borders, dividers: the app's gold hairline |
 | Gold | `#F1B96C` | buttons, accents, icons, active tab |
 | Gold soft | `#F8CD94` | hover on gold, type badge text, completed status |
-| Gold wash | `rgba(241,185,108,0.12)` | chips, selected states, highlights |
+| Gold wash | `rgba(241,185,108,0.12)` | retired as a fill — see "perfectly black" below; the token stays defined for old references |
 | Muted | `#FFFFFF` | secondary text, placeholders (white — no line of type is grey) |
 | Muted light | `#FFFFFF` | secondary body text, field labels (the same white) |
 | White | `#FFFFFF` | main text (default text colour) |
@@ -38,16 +38,42 @@ In `src/styles.css` those are the tokens, one per value:
 | --- | --- | --- |
 | `--black` | `#000000` | the page. Not "very dark grey" — black |
 | `--panel` / `--card` | `#000000` | panels, cards, fields: the page black, separated by the hairline and nothing else |
-| `--card-raised` | `#000000` | image placeholders, avatars, skeletons — a raised tile is the page black; a hover is a gold wash |
+| `--card-raised` | `#000000` | image placeholders, avatars, skeletons — a raised tile is the page black; a hover keeps it black and brightens its hairline |
 | `--line` | `rgba(241, 185, 108, 0.18)` | the gold hairline that separates two black surfaces, exactly as in the app. Never a white one: white thinned is grey |
 | `--line-strong` | `rgba(241, 185, 108, 0.38)` | the same hairline, one step brighter (a field's edge, a callout) |
 | `--gold` | **`#f1b96c`** | the one accent: the primary button, active tab, eyebrow, prices |
 | `--gold-soft` | `#f8cd94` | hover of a gold thing |
-| `--gold-wash` | `rgba(241, 185, 108, 0.12)` | chips and highlights |
+| `--gold-wash` | `rgba(241, 185, 108, 0.12)` | not painted anywhere — gold at 12% over black is brown |
 | `--muted` / `--muted-light` | `#ffffff` / `#ffffff` | secondary type — white, because "remove all grey" does not stop at surfaces |
 | `--white` | `#ffffff` | type |
-| `--red` / `--green` | `#f27b74` / `#6ed19e` | a form error and a success dot ("Open now") — **never a surface**; an informational row is a gold wash (`--gold-wash`) under a gold hairline |
+| `--red` / `--green` | `#f27b74` / `#6ed19e` | a form error and a success dot ("Open now") — **never a surface**; an informational row is the black under a gold hairline |
 | `--product-tile` | `#f4f4f4` | the light frame behind a product photo — the one light surface, and it is a photo's frame, not a panel |
+
+### Perfectly black
+
+"Add perfectly black everywhere. install button, login page active, Home pages —
+look top greyies or mehandi color, make it better. Client want perfectly black."
+Gold laid over black at low opacity is a **brown** — 9% behind a header, 12% in
+a chip, 22% on an install button — and that brown is what reads as grey or
+mehandi against `#000`. So:
+
+- **No radial-gradient anywhere in the file.** The bloom at the top of
+  `.app-shell` / `.guest-shell` and the auth pages, the gold arc rings on the
+  home hero, and the old inner-top-light on cards are all gone. A page shell is
+  exactly `background: var(--black)`, painted once.
+- **No gold fill on any surface.** Hover, active, selected and pressed states
+  stay black and say so with a hairline ring
+  (`box-shadow: inset 0 0 0 1px var(--line-strong)`) plus gold type or a
+  `border-color: var(--gold)`. That covers the install (`Add to Home Screen`)
+  button, the login role pills, the booking tabs, the gender toggle, the home
+  action tiles, the Details action on a booking request.
+- **Gold is ink and line only:** type, icons, 1px hairlines, and the flat solid
+  fill of a primary button (`--gold` with `--black` words).
+- **The six exceptions**, and they are shapes rather than surfaces: `::selection`,
+  the scrollbar thumb and its hover, a carousel dot (both dot sets), the
+  trust-row bullet, and the `.skeleton` shimmer.
+
+`src/styles.pureBlack.test.js` enforces all four.
 
 Alpha values are those colours thinned, never new colours: an 18% or 38% gold
 hairline (`--line`, `--line-strong`) is the same gold. There is **no white alpha
@@ -71,9 +97,10 @@ Four rules:
    panel, card, field, chip, badge, hover and pressed state is the page black
    (`#000000`) — there is no raised black either, because a shade of black is a
    grey — separated by the gold hairline: never a grey fill, never a white wash
-   laid over the black, never a grey edge. A hover is a gold wash; an indicator
-   that has to be seen (a carousel dot, a sheet grip, a switch track, a
-   scrollbar thumb) is gold; a loader shimmers in gold. The one light surface is
+   laid over the black, never a grey edge. A hover keeps the black and brightens
+   its hairline (`inset 0 0 0 1px var(--line-strong)`); an indicator that has to
+   be seen (a carousel dot, a sheet grip, a switch track, a scrollbar thumb) is
+   gold; a loader shimmers in gold. The one light surface is
    `--product-tile`: the frame a product photo sits on, "product images, white
    background like old". The salon card is flat black like every other card and
    carries no shadow of its own, so it matches the app's card exactly.
