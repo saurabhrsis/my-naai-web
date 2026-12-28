@@ -104,3 +104,75 @@ describe('the renewal screen on a phone', () => {
     expect(phone).toMatch(/\.plan-benefits \{[^}]*font-size: 11px/);
   });
 });
+
+// "Best Value in Subscription plan getting override to select button in some
+// mobile devices."
+//
+// The badge used to be `position: absolute; top: -10px` and the select circle
+// `position: absolute; top: 15px` — 1px apart, at the default font size only.
+// Any device that enlarges the badge's line box (iOS landscape text inflation,
+// Android font scale, browser zoom) grew it down over the circle, and every
+// screen just above the 639px phone breakpoint kept the absolute layout. The
+// compact grid the phone block already uses is now the layout at every width,
+// scoped to the plan CHOICE cards (.plan-grid) so the salon account's own
+// .plan-card keeps its different shape.
+const stripMedia = text => {
+  let out = '';
+  let index = 0;
+  while (index < text.length) {
+    const at = text.indexOf('@media', index);
+    if (at === -1) { out += text.slice(index); break; }
+    out += text.slice(index, at);
+    let depth = 0;
+    let cursor = at;
+    for (; cursor < text.length; cursor += 1) {
+      if (text[cursor] === '{') depth += 1;
+      else if (text[cursor] === '}') { depth -= 1; if (depth === 0) { cursor += 1; break; } }
+    }
+    index = cursor;
+  }
+  return out;
+};
+const baseCss = stripMedia(css);
+const baseRule = selector => {
+  const match = new RegExp(`(^|\\})\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'm').exec(baseCss);
+  return match ? match[2] : '';
+};
+
+describe('the Best Value badge cannot cover the select circle', () => {
+  it('lays the choice card out as the same grid at every width, not as a stack', () => {
+    const card = baseRule('.plan-grid .plan-card');
+    expect(card, 'the all-width grid is gone').toContain('display: grid');
+    expect(card).toContain('grid-template-columns: minmax(0, 1fr) auto');
+    for (const area of ["'title radio'", "'price radio'", "'duration best'", "'note note'"]) {
+      expect(card, `${area} is missing from the template`).toContain(area);
+    }
+    // Every child has to be given its cell: an unnamed one auto-places into the
+    // radio's column, which is the collision the client saw.
+    expect(baseRule('.plan-grid .plan-card-title')).toContain('grid-area: title');
+    expect(baseRule('.plan-grid .plan-card > strong')).toContain('grid-area: price');
+    expect(baseRule('.plan-grid .plan-card > .plan-duration')).toContain('grid-area: duration');
+    expect(baseRule('.plan-grid .plan-card > small')).toContain('grid-area: note');
+  });
+
+  it('keeps both the radio and the badge in the flow, in their own cells', () => {
+    for (const [selector, area, own] of [
+      ['.plan-grid .plan-radio', 'radio', '.plan-radio'],
+      ['.plan-grid .plan-best', 'best', '.plan-best'],
+    ]) {
+      expect(baseRule(selector), `${selector} is not given its cell`).toContain(`grid-area: ${area}`);
+      // The shared rule is a flow element: no position, no offset a bigger font
+      // could push it through. Absolute geometry is why the two overlapped.
+      const body = baseRule(own);
+      expect(body, `${own} is positioned`).not.toContain('position:');
+      expect(body, `${own} still carries an offset`).not.toMatch(/(^|;)\s*(top|right|bottom|left):/);
+    }
+  });
+
+  it('leaves no absolute badge behind at any width', () => {
+    // A negative top is how the badge hung off the card edge; nothing may bring
+    // it back, in a media query either.
+    expect(css).not.toMatch(/\.plan-best[^{]*\{[^}]*top:\s*-/);
+    expect(css).not.toMatch(/\.plan-radio[^{]*\{[^}]*position:\s*absolute/);
+  });
+});

@@ -2319,14 +2319,55 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .plan-card { position: relative; min-width: 0; min-height: 120px; display: flex; flex-direction: column; align-items: flex-start; padding: 16px; border: 1px solid var(--line); border-radius: 17px; color: var(--white); background: var(--card); text-align: left; }
 .plan-card.active { border-color: var(--gold); background: var(--black); }
 .plan-card:disabled { opacity: .6; }
-.plan-radio { position: absolute; top: 15px; right: 15px; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--muted); border-radius: 50%; color: var(--black); }
+/* In the flow of the card grid (see .plan-grid .plan-card below): a floating
+   corner radio is what the badge used to be able to cover. */
+.plan-radio { width: 20px; height: 20px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid var(--muted); border-radius: 50%; color: var(--black); }
 .plan-card.active .plan-radio { border-color: var(--gold); background: var(--gold); }
 .plan-card-title { margin-bottom: 7px; color: var(--white); font-size: 14px; font-weight: 600; letter-spacing: .01em; }
 .plan-card > strong { color: var(--gold); font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
 .plan-card > span:not(.plan-radio):not(.plan-best) { color: var(--muted-light); font-size: 12px; }
 .plan-duration { margin-top: 2px; }
 .plan-card > small { margin-top: 10px; color: var(--muted-light); font-size: 12px; line-height: 1.45; }
-.plan-best { position: absolute; top: -10px; right: 13px; padding: 5px 8px; border-radius: 7px; color: var(--black); background: var(--gold); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+.plan-best { padding: 5px 8px; border-radius: 999px; color: var(--black); background: var(--gold); font-size: 11px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+
+/* "Best Value in Subscription plan getting override to select button in some
+   mobile devices."
+   The badge hung off the card's TOP EDGE (`top: -10px`) while the select circle
+   sat at `top: 15px` — a 1px gap, and the only thing keeping them apart. That
+   gap survives merely at the default font size: iOS inflates text in landscape,
+   Android's system font scale and browser zoom grow the badge's line box, and
+   every screen wider than the 639px phone breakpoint kept the absolute layout
+   even though the card was no taller. The badge then grew down over the radio,
+   so the tap that should choose a plan landed on the badge. On a phone the two
+   already live in their own grid cells; that is now the layout at EVERY width,
+   so no font size, zoom or text-scale setting can make them collide.
+   Scoped to .plan-grid — the plan CHOICE cards — because the salon account's
+   plan card shares the .plan-card class with a completely different shape. */
+.plan-grid .plan-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title radio'
+    'price radio'
+    'duration best'
+    'note note';
+  align-content: start;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  /* Sized by its content. The 120px/205px minimums existed to make a stacked
+     column of text look like a card; in a grid they only leave a hole under the
+     note. */
+  min-height: 0;
+}
+.plan-grid .plan-card-title { grid-area: title; }
+.plan-grid .plan-card > strong { grid-area: price; }
+.plan-grid .plan-card > .plan-duration { grid-area: duration; }
+.plan-grid .plan-card > small { grid-area: note; }
+/* In the flow of their own cells: a static radio and badge cannot be drawn over
+   one another, whatever the browser makes of the font. */
+.plan-grid .plan-radio { grid-area: radio; align-self: center; }
+.plan-grid .plan-best { grid-area: best; justify-self: end; align-self: center; }
 .plan-benefits { display: flex; flex-wrap: wrap; gap: 9px 16px; max-width: 670px; margin: 17px 0; color: var(--muted-light); font-size: 12px; }
 .plan-benefits span { display: inline-flex; align-items: center; gap: 5px; }
 .plan-benefits svg { color: var(--green); }
