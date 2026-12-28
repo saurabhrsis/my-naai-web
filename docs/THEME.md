@@ -319,7 +319,7 @@ that is still the website. Below 640px the customer side is the app:
 | Promo card with dots | the admin's campaign (`.ad-carousel`) when one is live, otherwise the built-in `.home-app-hero` |
 | Four category tiles | `.home-app-tiles` — Salon Booking, Grooming (Male), Beauty Care (Female), MyNaai Shop |
 | "Top Rated Salons" + View All | `.home-app-section-head`; the list is sorted by rating and capped at four cards (`.salon-grid.is-preview`) until View All |
-| Salon card: photo left, rating, name, location, Explore Salon | `.salon-card` becomes a two-column grid; the open/closed badge and the distance chip stay on the salon's own page; the CTA is a 34px pill as wide as its words |
+| Salon card: photo left, rating, name, location, Explore Salon | `.salon-card` becomes a two-column grid; the open/closed badge and the distance chip stay on the salon's own page; the CTA is a 34px pill as wide as its words, **starting on the address's text axis** (the pin's 14px + its 6px gap = 20px), not under the pin |
 | Profile: name, phone, Edit Profile, menu rows, Logout | `.customer-profile-card`, `.account-card`, `.customer-logout` |
 | Bottom bar: circular icon + label | `.mobile-nav` (Home, Bookings, Shop, Profile — the app's order) |
 

@@ -159,11 +159,15 @@ describe('7 — the shop reads as a product catalogue', () => {
 
   it('draws the product name a rung smaller, in the grid and on its own page', () => {
     // "products ka naam andar aur bahar se thode chote kijiye": the card's name
-    // steps from 16 to 14 on the app's ladder, and the product page's name from
+    // stepped from 16 to 14 on the app's ladder, and the product page's name from
     // 20 to 16, so the price leads the card and the photo leads the page.
-    expect(body('.shop-card-body h3')).toContain('font-size: 14px');
-    expect(body('.shop-card-body h3')).toContain('line-height: 18px');
+    // 'Slightly decrease the product name, and manage the category size
+    // accordingly' took the card's name one more half-step down (13) and the
+    // category/brand line with it (10), keeping the two in the same ratio.
+    expect(body('.shop-card-body h3')).toContain('font-size: 13px');
+    expect(body('.shop-card-body h3')).toContain('line-height: 17px');
     expect(body('.shop-card-body h3')).toContain('font-weight: var(--weight-medium)');
+    expect(body('.shop-card-salon')).toContain('font-size: 10px');
     expect(body('.shop-detail-name')).toContain('font-size: 16px');
     // The desktop page keeps one rung above it, never the 24 it had.
     expect(css).toContain('.shop-detail-name { font-size: 20px; }');

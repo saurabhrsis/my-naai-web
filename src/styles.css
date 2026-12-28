@@ -767,10 +767,19 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 /* Two lines of address at most: a long one used to make its card taller than
    its neighbours in the same row. */
 .salon-address span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* "In Salon card 'Explore Salon' or 'Closed' button — make the align from left
+   side; its starting point should be from where the Address started from, not
+   from the location icon." The address is `[pin 14px][6px gap] text`, so its
+   words begin 20px in. The footer's action group now starts on that same axis
+   instead of the card's own padding (which is the pin's left edge): the two
+   labels — the wide "Explore Salon" and the short "Closed" — begin in the same
+   place, and the button lines up with the address above it. A card that also
+   shows the opening hours keeps the pair (hours left, action right); there the
+   button is not the first thing on its line, so the offset costs nothing. */
 .salon-card-footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
 .wait-copy, .salon-hours-copy { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
 .salon-card .salon-hours-copy { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.salon-card-cta { display: flex; align-items: center; gap: 7px; flex: none; }
+.salon-card-cta { display: flex; align-items: center; gap: 7px; flex: none; margin-left: 20px; }
 .card-share-button { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--gold); }
 .card-share-button:hover { background: var(--black); box-shadow: inset 0 0 0 1px var(--line-strong); }
 /* ONE button, two widths. "In Laptop device and Mobile devices button colors are
@@ -3360,9 +3369,9 @@ img.image-fallback-tile {
    other on any sold-out product that had a rating. */
 .shop-stock-veil { position: absolute; z-index: 2; inset: 50% auto auto 50%; transform: translate(-50%, -50%); padding: 5px 11px; border-radius: 999px; background: rgba(0, 0, 0, .86); color: var(--muted-light); font-size: 11px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .shop-card-body { display: flex; flex-direction: column; gap: 0; flex: 1; padding: 9px 10px 10px; }
-.shop-card-body h3 { margin: 0; font-size: 14px; font-weight: var(--weight-medium); line-height: 18px; color: var(--white); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; }
+.shop-card-body h3 { margin: 0; font-size: 13px; font-weight: var(--weight-medium); line-height: 17px; color: var(--white); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 34px; }
 .shop-card-body h3:hover { color: var(--gold); }
-.shop-card-salon { margin: 3px 0 0; color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); line-height: 12px; letter-spacing: .45px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-card-salon { margin: 3px 0 0; color: var(--muted); font-size: 10px; font-weight: var(--weight-subheading); line-height: 12px; letter-spacing: .45px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .shop-card-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; margin-top: auto; padding-top: 7px; min-width: 0; }
 .shop-card-price-row strong { color: var(--white); font-size: 16px; font-weight: var(--weight-heading); letter-spacing: -.15px; white-space: nowrap; }
@@ -3482,10 +3491,10 @@ img.image-fallback-tile {
      height of another line between the name and the brand. The name still
      clamps at two lines, so the worst case is bounded — the slack of a short
      name now lands above the price, where it reads as padding. */
-  .shop-card-body h3 { font-size: 14px; line-height: 18px; letter-spacing: 0; }
+  .shop-card-body h3 { font-size: 13px; line-height: 17px; letter-spacing: 0; }
   /* Explicit line-height: at 9px the inherited box clipped the descenders of
      a long category name instead of ellipsising it cleanly. */
-  .shop-card-salon { margin-top: 3px; font-size: 11px; line-height: 1.4; letter-spacing: .03em; }
+  .shop-card-salon { margin-top: 3px; font-size: 10px; line-height: 1.4; letter-spacing: .03em; }
   /* Price and MRP never wrap onto a second line: a long MRP ellipsises, so the
      action row below can never move. */
   .shop-card-price-row { flex-wrap: nowrap; min-height: 22px; padding-top: 7px; gap: 5px; }
@@ -3518,9 +3527,9 @@ img.image-fallback-tile {
   /* One more step down on a 320px screen — the same five rows, a touch
      tighter, so the two cards still fit the fold. */
   .shop-card-body { padding: 8px 9px 9px; }
-  .shop-card-body h3 { font-size: 14px; }
+  .shop-card-body h3 { font-size: 13px; }
   .shop-card-price-row strong { font-size: 16px; }
-  .shop-card-salon { font-size: 11px; }
+  .shop-card-salon { font-size: 10px; }
   .shop-off-badge { top: 6px; left: 6px; padding: 0 6px; font-size: 11px; }
   .shop-card-rating { right: 6px; bottom: 6px; padding: 0 5px; font-size: 11px; }
   .shop-card-action > .shop-add-button { letter-spacing: .07em; }
@@ -4210,7 +4219,9 @@ img.image-fallback-tile {
   .salon-card-footer { flex: none; margin-top: auto; }
   .salon-card .salon-hours-copy,
   .salon-card .card-share-button { display: none; }
-  .salon-card-cta { width: auto; flex: none; margin-left: auto; }
+  /* Left, on the address's text axis (pin 14 + gap 6), not pushed to the
+     right edge as it was: the card's action starts where the address does. */
+  .salon-card-cta { width: auto; flex: none; margin-left: 20px; margin-right: auto; }
   /* The card's one action is a full-width bar on a phone; its colour, radius and
      type come from the shared rule so a laptop and a phone print it identically. */
   .card-book-button { width: auto; white-space: nowrap; }

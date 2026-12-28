@@ -126,3 +126,29 @@ describe('the salon type and the distance a phone card can show', () => {
     expect(body('.salon-distance')).toContain('max-width: 54%');
   });
 });
+
+// "In Salon card 'Explore Salon' or 'Closed' button — make the align from left
+// side; its starting point should be from where the Address started from, not
+// from the location icon."
+//
+// The address reads `[pin 14px][6px gap] words`, so the words start 20px in.
+// The card's action group starts on that same axis; a card that also prints its
+// opening hours keeps the pair (hours left, action right), where the offset
+// costs nothing because the button is not the first thing on the line.
+describe('the card action starts on the address axis', () => {
+  it('offsets the action group by the pin and its gap', () => {
+    // The pin is 14px in the markup (`<MapPin size={14} />`) and the address is
+    // `gap: 6px`, so the words begin 20px from the content edge.
+    expect(body('.salon-address')).toContain('gap: 6px');
+    expect(body('.salon-card-cta')).toContain('margin-left: 20px');
+  });
+
+  it('starts it on the left on a phone, not against the right edge', () => {
+    const bodies = [...css.matchAll(/\.salon-card-cta \{([^}]*)\}/g)].map(match => match[1]);
+    // The phone card states it once more with its own width rule; there and in
+    // the base rule the offset is the address axis, and nothing in the file
+    // pushes the group back to the right edge with an auto left margin.
+    expect(bodies.some(bodyText => /margin-left: 20px/.test(bodyText) && /margin-right: auto/.test(bodyText))).toBe(true);
+    expect(bodies.join(' ')).not.toContain('margin-left: auto');
+  });
+});
