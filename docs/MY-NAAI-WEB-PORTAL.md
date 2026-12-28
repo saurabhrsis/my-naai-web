@@ -979,6 +979,19 @@ sheet; Tab is trapped inside it; and the page behind is scroll-locked (iOS
 ignores `overflow: hidden` on `<body>`, so the backdrop also cancels `touchmove`
 that starts outside the sheet).
 
+Layout: the sheet is one centred composition. The grip, the tone icon, the title
+and the message all sit on the middle axis, so the pair of buttons is centred
+under the message as well — `.confirm-actions` is `justify-content: center`
+(`align-items: center` in the stacked column at 380 px and below). The client
+asked for it in the words "Logout Box, make buttons center aligned": the pair used
+to be pinned to the right edge, the only element in the sheet off the axis, and
+because `LOGOUT_CONFIRM` is the one confirmation every role and every shell
+shares, that was the box people saw most. They remain **word-sized pills** with
+`flex-wrap: wrap` — a long second label drops to its own centred line instead of
+stretching both buttons into half-sheet slabs. `src/styles.confirmDialog.test.js`
+(4) guards the centred row, the centred narrow-phone column, the pills that are
+never `flex: 1`/`width: 100%`, and the grip/icon centring the pair now matches.
+
 Deliberately **not** confirmed: accepting or declining a booking request and a
 delay proposal. Those are already two explicit, labelled choices, and the booking
 request runs a countdown that a second dialog would eat into.
