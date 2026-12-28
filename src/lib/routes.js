@@ -108,6 +108,18 @@ export function routeToPath(name, params = {}) {
   return query ? `${base}?${query}` : base;
 }
 
+// The salon's public page as an absolute, shareable URL: `/salon/<id>` on the
+// origin the reader is on. One builder for every place that hands the link out —
+// the customer's share button on a salon page and the partner's "copy salon
+// page link" row in the salon account — so the two can never drift apart. A
+// salon record may carry the id as `salonId` (profile payload) or `id` (list
+// row); both read the same page.
+export function salonPublicUrl(salon = {}, origin = window.location.origin) {
+  const id = salon?.salonId || salon?.id;
+  if (!id) return '';
+  return `${String(origin || '').replace(/\/+$/, '')}${routeToPath('salon', { salonId: id })}`;
+}
+
 // Old links shared before the history-routing switch (`#/salon/<id>`,
 // `#/bookings?...`, notification taps) still resolve: opening them rewrites
 // the address bar to the clean path via AppRoot's location reader.

@@ -685,6 +685,46 @@ unsaved edits goes through the confirmation. `src/components/SalonAccountScreen.
 (+1) covers the
 button beside Edit, the partner-menu row and the Services tile.
 
+## 8.6 The salon's public link, copied from the account
+
+> "Add option for Salon to copy the Salon details page URL, from Account screen."
+
+The partner needs the **customer-facing** address of their page — the one a
+customer's share button produces — not the partner screen they are already
+looking at. So `Salon account` carries a **Copy salon page link** row at the top
+of the partner menu, with a copy glyph instead of a chevron (the row *does*
+something rather than going somewhere), captioned *"Share your page on
+WhatsApp"*.
+
+What it copies is `/salon/<id>` on the reader's own origin — the page with the
+salon's photos, hours, services and the Book button. One builder produces it for
+both sides:
+
+| Where | Reads |
+| --- | --- |
+| `salonPublicUrl(salon, origin)` in `src/lib/routes.js` | `salonId` (profile payload) or `id` (list row); returns `''` when there is no id, so a caller can refuse instead of copying `/salon/undefined` |
+| `salonShareUrl(salon)` in `UserScreens.jsx` | the customer's share button — now a thin wrapper over the same builder |
+| `SalonAccountScreen` (`SalonScreens.jsx`) | passes `{ ...profile, id: session.userId }`, so the link works even for a profile that has not echoed `salonId` back |
+
+The copy itself is `copyTextToClipboard` in `src/lib/clipboard.js`: the async
+Clipboard API first, the legacy `textarea` + `execCommand('copy')` second (the
+API is refused on plain HTTP, in a sandboxed iframe and in older Safari), and
+`false` when both are refused — the caller then puts the URL itself in the toast
+so it can still be copied by hand. No dialogs: `alert`/`prompt` are banned
+app-wide. The temporary field is removed on the refusal path too, which it was
+not before, and one failed `execCommand` used to leave an invisible focused field
+in the document.
+
+Feedback is a toast, *"Salon page link copied — share it with your customers."*
+
+Tests: `src/lib/routes.test.js` (the URL from either field name, a trailing slash
+on the origin, the current origin fallback, and no id → no URL),
+`src/lib/clipboard.test.js` (async path, both fallbacks, a refusal, a `false` from
+`execCommand`, an empty value, and no leftover field),
+`src/components/SalonAccountScreen.test.jsx` (+2: the row copies
+`<origin>/salon/<userId>` and confirms it; a blocked clipboard still hands the
+partner the URL).
+
 ## 9. Notification destinations
 
 The notification route mapping is shared by foreground JavaScript and the Firebase messaging service worker:

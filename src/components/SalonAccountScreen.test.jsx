@@ -238,3 +238,84 @@ describe('starting the free trial from the plan card', () => {
     await act(async () => { root.unmount(); });
   });
 });
+
+// "Add option for Salon to copy the Salon details page URL, from Account
+// screen." The partner needs the CUSTOMER-facing address of their page —
+// /salon/<id>, the one the customer's share button copies — not the partner
+// screen they are already looking at, so the row copies that and says so.
+describe('copying the salon page link from Account', () => {
+  beforeEach(() => { salonProfile.mockReset(); });
+  afterEach(() => { document.body.innerHTML = ''; delete navigator.clipboard; });
+
+  it('copies /salon/<id> on this origin and confirms it in a toast', async () => {
+    salonProfile.mockResolvedValue({ status: 'SUCCESS', data: { salon: completeProfile } });
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const told = vi.fn();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <SalonAccountScreen
+          session={session}
+          navigate={navigate}
+          notify={told}
+          onSessionUpdate={() => {}}
+          onLogout={() => {}}
+        />,
+      );
+    });
+    await flush();
+
+    const row = Array.from(container.querySelectorAll('button')).find(node => node.textContent.includes('Copy salon page link'));
+    expect(row, 'the account menu has no copy row').toBeTruthy();
+    // It is an action, not a door: a copy glyph, not a chevron.
+    expect(row.querySelectorAll('svg').length).toBe(2);
+    expect(row.textContent).toContain('Share your page on WhatsApp');
+
+    await act(async () => { row.click(); });
+    await flush();
+
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/salon/salon-1`);
+    expect(told).toHaveBeenCalledWith('success', 'Salon page link copied — share it with your customers.');
+
+    await act(async () => { root.unmount(); });
+  });
+
+  it('still gives the partner the URL when the clipboard is blocked', async () => {
+    salonProfile.mockResolvedValue({ status: 'SUCCESS', data: { salon: completeProfile } });
+    // No async clipboard and no execCommand: the narrowest, oldest browser.
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    const originalExec = document.execCommand;
+    document.execCommand = () => { throw new Error('blocked'); };
+    const told = vi.fn();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <SalonAccountScreen
+          session={session}
+          navigate={navigate}
+          notify={told}
+          onSessionUpdate={() => {}}
+          onLogout={() => {}}
+        />,
+      );
+    });
+    await flush();
+
+    const row = Array.from(container.querySelectorAll('button')).find(node => node.textContent.includes('Copy salon page link'));
+    await act(async () => { row.click(); });
+    await flush();
+
+    // The link itself becomes the toast: it is still usable, no dialog.
+    expect(told).toHaveBeenCalledWith('info', `${window.location.origin}/salon/salon-1`);
+
+    document.execCommand = originalExec;
+    await act(async () => { root.unmount(); });
+  });
+});

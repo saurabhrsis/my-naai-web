@@ -58,7 +58,8 @@ import { BOOKING_ACTION_WINDOW_MINUTES } from '../lib/bookingLeads';
 import { closeNotification, getNotificationRoute, isActionableNotification } from '../lib/push';
 import { armStoredReminders, cancelBookingReminder, remindersEnabled, scheduleBookingReminder, setRemindersEnabled } from '../lib/reminders';
 import { stashPendingRoute } from '../lib/pendingRoute';
-import { softNavigate } from '../lib/routes';
+import { salonPublicUrl, softNavigate } from '../lib/routes';
+import { copyTextToClipboard } from '../lib/clipboard';
 
 import { subscribeToLiveUpdates } from '../lib/socket';
 import { LOGOUT_CONFIRM, useConfirm } from './ConfirmDialog';
@@ -349,13 +350,13 @@ function GenderToggle({ value, onChange }) {
   return <div className="gender-toggle" role="group" aria-label="Salon for male or female"><span className="gender-toggle-label">Salons for</span><button type="button" className={value === 'male' ? 'active' : ''} onClick={() => onChange('male')} aria-pressed={value === 'male'} aria-label="Male" title="Male"><GenderMark gender="male" /><span className="sr-only">Male</span></button><button type="button" className={value === 'female' ? 'active' : ''} onClick={() => onChange('female')} aria-pressed={value === 'female'} aria-label="Female" title="Female"><GenderMark gender="female" /><span className="sr-only">Female</span></button></div>;
 }
 
-// Every salon has its own route (`#/salon/<id>`) which is what the share
-// button copies/sends — a guest opening that link lands straight on that
-// salon's page (see parseRouteHash in App.jsx). Native share sheet when
-// available, clipboard copy otherwise.
+// Every salon has its own route (`/salon/<id>`) which is what the share button
+// copies/sends — a guest opening that link lands straight on that salon's page.
+// The URL itself comes from lib/routes so the partner's "copy salon page link"
+// in the salon account hands out byte-for-byte the same address. Native share
+// sheet when available, clipboard copy otherwise.
 export function salonShareUrl(salon) {
-  const id = salon.salonId || salon.id;
-  return `${window.location.origin}/salon/${id}`;
+  return salonPublicUrl(salon);
 }
 
 async function shareSalon(salon, notify) {
@@ -369,26 +370,13 @@ async function shareSalon(salon, notify) {
   } catch (shareError) {
     if (shareError?.name === 'AbortError') return; // user closed the share sheet
   }
-  try {
-    await navigator.clipboard.writeText(url);
+  // Async clipboard first, the legacy textarea second (lib/clipboard); if even
+  // that is refused, the link itself is the toast so the guest can copy it by
+  // hand. No dialogs — those are banned app-wide.
+  if (await copyTextToClipboard(url)) {
     notify?.('success', 'Salon link copied — share it anywhere.');
-  } catch {
-    // Legacy copy for browsers without the async clipboard API (no native
-    // dialogs — those are banned app-wide); last resort, show the link in a
-    // toast so the guest can copy it by hand.
-    try {
-      const field = document.createElement('textarea');
-      field.value = url;
-      field.style.position = 'fixed';
-      field.style.opacity = '0';
-      document.body.appendChild(field);
-      field.select();
-      document.execCommand('copy');
-      field.remove();
-      notify?.('success', 'Salon link copied — share it anywhere.');
-    } catch {
-      notify?.('info', url);
-    }
+  } else {
+    notify?.('info', url);
   }
 }
 
