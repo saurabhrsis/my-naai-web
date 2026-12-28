@@ -7,9 +7,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 //
 //   register → dashboard opens directly (no payment screen)
 //            → Naai Shop works straight away
-//            → Customer queue / Booking requests / Booking history show
-//              "Get More Bookings with MyNaai"
+//            → the first booking tab opened shows "Get More Bookings with MyNaai"
 //            → Start Free Trial → the booking side is live.
+//
+// "On every login of Salon it is showing to start free trial — it should not
+// show that, it should only show when first time he registers." The offer is a
+// first-run screen: it is consumed the moment it is shown, so a later login
+// never meets it again (and the login now lands on the Shop, not the queue).
 //
 // These tests drive the real App with a free-plan salon and with a paid one, so
 // the gate is pinned where a partner actually meets it.
@@ -198,16 +202,31 @@ describe('a salon that has not started its trial yet', () => {
     expect(container.querySelector('.salon-queue-screen')).toBeTruthy();
   });
 
-  it('shows the same page on Booking requests and on the history', async () => {
-    for (const path of ['/booking-requests', '/history']) {
-      signInSalon(path);
-      await mount();
-      expect(activation(), `${path} asks for the trial`).toBeTruthy();
-      if (root) act(() => root.unmount());
-      root = null;
-      container?.remove();
-      container = null;
-    }
+  it('offers the trial on whichever booking tab is opened first', async () => {
+    signInSalon('/booking-requests');
+    await mount();
+    expect(activation(), '/booking-requests asks for the trial').toBeTruthy();
+    // …and it is spent: the salon can never be asked twice.
+    expect(localStorage.getItem('mynaai:trial-offered:salon-1')).toBe('true');
+  });
+
+  it('does not ask again on the next login — the booking tabs simply open', async () => {
+    signInSalon('/history');
+    await mount();
+    expect(activation()).toBeTruthy();
+    // The same salon signs in again later (a fresh App, the same device).
+    if (root) act(() => root.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+
+    signInSalon('/history');
+    await mount();
+    expect(activation(), 'the trial page came back on a later login').toBeNull();
+    expect(container.querySelector('.booking-activation-screen')).toBeNull();
+    // The booking side is open for reading; the plan card in Salon account is
+    // where the trial can still be started now.
+    expect(container.querySelector('.salon-booking-history-screen, .salon-queue-screen, .booking-history-screen, .screen')).toBeTruthy();
   });
 });
 

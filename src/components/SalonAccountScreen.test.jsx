@@ -182,3 +182,59 @@ describe('SalonAccountScreen → Edit services', () => {
     await act(async () => { root.unmount(); });
   });
 });
+
+// "It should only show when first time he registers." The trial page is consumed
+// on its first showing, so the place a partner starts the trial afterwards is
+// this card — the plan card in Salon account, next to Manage plan.
+describe('starting the free trial from the plan card', () => {
+  beforeEach(() => { salonProfile.mockReset(); });
+  afterEach(() => { document.body.innerHTML = ''; });
+
+  const freePlanProfile = {
+    ...completeProfile,
+    planType: 'Free',
+    planStartDate: new Date().toISOString(),
+    planEndDate: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
+    isPlanActive: true,
+  };
+
+  async function renderWith(props) {
+    salonProfile.mockResolvedValue({ status: 'SUCCESS', data: { salon: freePlanProfile } });
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <SalonAccountScreen
+          session={session}
+          navigate={navigate}
+          notify={notify}
+          onSessionUpdate={() => {}}
+          onLogout={() => {}}
+          {...props}
+        />,
+      );
+    });
+    await flush();
+    return { container, root };
+  }
+
+  it('offers Start free trial while the booking side is still off', async () => {
+    const start = vi.fn();
+    const { container, root } = await renderWith({ trialActive: false, onStartTrial: start });
+
+    const button = Array.from(container.querySelectorAll('button')).find(node => node.textContent.includes('Start free trial'));
+    expect(button, 'the trial can still be started from the account card').toBeTruthy();
+    expect(button.closest('.plan-card-actions')).toBeTruthy();
+    await act(async () => { button.click(); });
+    expect(start).toHaveBeenCalledTimes(1);
+
+    await act(async () => { root.unmount(); });
+  });
+
+  it('does not offer it once the trial is live', async () => {
+    const { container, root } = await renderWith({ trialActive: true, onStartTrial: () => {} });
+    expect(container.textContent).not.toContain('Start free trial');
+    await act(async () => { root.unmount(); });
+  });
+});

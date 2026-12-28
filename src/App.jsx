@@ -91,7 +91,7 @@ import { EditSalonServicesScreen } from './components/EditSalonServices';
 import { SalonLeadsScreen } from './components/SalonLeads';
 import { SubscriptionEndedModal } from './components/SubscriptionEndedModal';
 import { BookingActivationScreen } from './components/BookingActivationScreen';
-import { isBookingReady, markBookingReady, salonBookingReady } from './lib/bookingActivation';
+import { isBookingReady, markBookingReady, markTrialOffered, salonBookingReady, wasTrialOffered } from './lib/bookingActivation';
 import { createSalonOnFreePlan } from './lib/salonRegistration';
 import { ImageSourcePicker } from './components/ImageSourcePicker';
 import { clearPendingSalonPhotos, stashPendingSalonPhotos } from './lib/pendingSalonPhotos';
@@ -296,7 +296,11 @@ export function landingRouteForSession({ role, landing, resumeName, isNewSalon }
   if (salon && landing) return landing;
   if (salon && isNewSalon) return 'editProfile';
   if (resumeName) return resumeName;
-  return salon ? 'queue' : 'home';
+  // "After login redirect the Salon to shop tab." The Naai Shop is the partner's
+  // home: wholesale is the business, and it is also the one tab that is never
+  // behind the booking gate — landing on the queue is what put the trial screen
+  // in front of the partner on every single login.
+  return salon ? 'shop' : 'home';
 }
 
 // Hand the API whatever token we have — and never hold the visitor hostage to
@@ -1345,6 +1349,12 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
   // page, while a paid plan is live the moment it is bought.
   const [bookingPlan, setBookingPlan] = useState(() => getSubscriptionState(getSalonSubscriptionProfile(session)).plan || null);
   const [trialStarted, setTrialStarted] = useState(() => isSalon && isBookingReady(session.userId));
+  // "Start free trial" is a first-run screen: offered once per salon, remembered
+  // on this device, and never again on a later login. `offerDue` keeps the page
+  // on screen for the whole of that first session (the storage write below is
+  // what stops the next one), so navigating away and back does not lose it
+  // mid-flow while a fresh login can never be greeted by it.
+  const [offerDue, setOfferDue] = useState(() => isSalon && !wasTrialOffered(session.userId));
   const routeName = useRef(route.name);
   useEffect(() => { routeName.current = route.name; }, [route.name]);
   // Keep the latest session available to the device-token sync effect.
@@ -1704,7 +1714,9 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
     // somewhere honest. The backend call below is the durable copy of the same
     // decision, not a gate on this screen.
     markBookingReady(session.userId);
+    markTrialOffered(session.userId);
     setTrialStarted(true);
+    setOfferDue(false);
     notify?.('success', 'Your free trial has started — your salon can take online bookings.');
     navigate('queue', {}, { replace: true });
     // Ask the server to start the trial too, so the salon becomes bookable for
@@ -1727,8 +1739,21 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
   // instead. Everything else — profile, shop, shop orders, notifications,
   // account — is never gated.
   const planBlocksRoute = isPlanExpired && RESTRICTED_SALON_ROUTES.has(route.name);
-  const bookingActivationRoute = isSalon && !isPlanExpired && !isBookingReadyForSalon && RESTRICTED_SALON_ROUTES.has(route.name);
-  const bookingMutedRoutes = isSalon && (!isBookingReadyForSalon || isPlanExpired) ? RESTRICTED_SALON_ROUTES : null;
+  const bookingActivationRoute = isSalon && offerDue && !isPlanExpired && !isBookingReadyForSalon && RESTRICTED_SALON_ROUTES.has(route.name);
+  // Consume the offer only when it is actually on screen — a partner who never
+  // opens a booking tab keeps it for the first time they do — and clear it when
+  // another salon signs in on this device (the flag is per salon, never global).
+  useEffect(() => {
+    if (!isSalon || !session.userId) {
+      setOfferDue(false);
+      return;
+    }
+    if (bookingActivationRoute) markTrialOffered(session.userId);
+    else setOfferDue(!wasTrialOffered(session.userId));
+  }, [isSalon, session.userId, bookingActivationRoute]);
+  // The tabs carry the lock only while they are actually closed: an expired
+  // plan, or the one-time trial offer that is sitting in front of them.
+  const bookingMutedRoutes = isSalon && (isPlanExpired || (offerDue && !isBookingReadyForSalon)) ? RESTRICTED_SALON_ROUTES : null;
   const render = () => {
     const navForScreens = navigate;
     const props = { session, navigate: navForScreens, notify, onSessionUpdate: handleSessionUpdate };
@@ -1769,7 +1794,7 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
     // `signOut` (not `onLogout`): a partner signing out here is usually coming
     // straight back, so the account screen must land where the sidebar and the
     // phone menu already land — the salon login with the role preselected.
-    if (route.name === 'account') return <SalonAccountScreen {...props} onLogout={signOut} />;
+    if (route.name === 'account') return <SalonAccountScreen {...props} onLogout={signOut} onStartTrial={startFreeTrial} trialActive={isBookingReadyForSalon} />;
     if (route.name === 'notifications') return <NotificationsScreen {...props} />;
     if (route.name === 'editProfile') return <EditSalonProfileScreen {...props} params={route.params} onLogout={onLogout} />;
     // The menu on its own: the salon account's "Edit services" button opens this
