@@ -240,23 +240,18 @@ The public Razorpay key is read from `VITE_RAZORPAY_KEY_ID` (with the mobile app
 - **The sheet always closes** — a terminal failure or a success used to resolve the promise while the Razorpay iframe was still on screen, leaving the partner looking at a dead payment window while the app carried on underneath. `finish()` now closes Checkout explicitly on those paths.
 - **Registration token** — the temporary `verify-otp-register` token is sent only as an `Authorization` header on `create-salon-with-plan`; it is no longer written into the session before payment, so a cancelled payment cannot leave the portal holding a temporary token.
 
-### The plan picker: one line for every select circle, and "Best Value"
+### The plan picker: the circle back in the right corner, "Best Value" adjusted
 
-> "Best Value in Subscription plan getting override to select button in some
-> mobile devices." → "we need all check box in one line, in one place in all card
-> of subscription model. 'Best Value' we have to manage properly."
+> "Best Value in Subscription plan getting override to select button in some mobile
+> devices." → "we need all check box in one line, in one place in all card of
+> subscription model." → "we need the circle in old space in right corner — that
+> design was good. We have to just adjust 'Best Value' text."
 
-The badge was `position: absolute; top: -10px; right: 13px` and the select circle
-`position: absolute; top: 15px; right: 15px`: a 1px gap held them apart, at the
-default font size only. iOS inflates text in landscape, Android's font scale and
-browser zoom grow the badge downwards, so it covered the circle — and anything
-wider than the `max-width: 639px` phone breakpoint kept the absolute layout.
-
-`.plan-grid .plan-card` is now one grid at **every** width — scoped, because the
-salon account's own `.plan-card` is a different card that shares the class:
+`.plan-grid .plan-card` is one grid at **every** width — scoped, because the salon
+account's own `.plan-card` is a different card that shares the class:
 
 ```
-( )                                   BEST VALUE     <- the control strip
+BEST VALUE                     ( )
 Quarterly Plan
 ₹499
 90 days
@@ -265,25 +260,25 @@ Best value for busy salons
 
 | Rule | Meaning |
 | --- | --- |
-| columns | `22px minmax(0, 1fr)` |
-| areas | `radio best` on the first row, then `title`, `price`, `duration`, `note` full width |
-| `.plan-radio` | first cell of the strip, `justify-self: start` — the same x and y in every card, however long the title is or whether a badge appears |
-| `.plan-best` | the other end of the same strip, `justify-self: end`, `min-height: 20px` — the same 20px height as the circle, so the strip (and every row under it) is the same height in a card with a badge and one without |
+| columns | `minmax(0, 1fr) 22px` — text, then the circle's fixed 22px column at the card's right edge |
+| areas | `best  radio` on the first row, then `title` / `price` / `duration` / `note` full width |
+| `.plan-radio` | last cell of that strip, `justify-self: end` — the right corner the client liked, at the same x and y in every card however long the title is |
+| `.plan-best` | the left end of the same line, `justify-self: start`, `min-height: 20px` — the same height as the circle, so a card with a badge and one without have a strip of the same height and every row below stays on one line across the three cards |
 
-Because both live in the flow of that one row, no font size, zoom or text-scale
-setting can draw one over the other — and the whole card remains one tap target.
-The text is full width beneath the strip, so the badge never takes width from the
-price or wraps the title (a third column did exactly that on a laptop: ~80 of the
-price's 149px, which wrapped the title and pushed that card's circle out of line
-with the other two). `min-height: 0` replaces the 120px/205px minimums, which
-only made a stacked column of text look card-shaped.
+Both live in the flow of that one row, so no font size, zoom or text-scale setting
+can draw the badge over the circle — the bug this card had when the badge was
+`top: -10px` and the circle `top: 15px`. The text is full width beneath the strip,
+so the badge never takes width from the price or wraps the title (a third column
+did exactly that on a laptop: ~80 of the price's 149px). `min-height: 0` replaces
+the 120px/205px minimums, which only made a stacked column of text look
+card-shaped.
 
-The phone block now tunes only the frame and the type (padding, 24px price,
-11–12px copy, a 22px circle); the layout is stated once, for all widths.
+The phone block tunes only the frame and the type (padding, 24px price, 11–12px
+copy, a 22px circle); the layout is stated once, for all widths.
 
 Guards: `src/styles.subscriptionMobile.test.js` (4) — the all-width grid and its
-five areas, every child given its cell, the circle at the strip's left and the
-badge at its right with the same 20px height, both carrying neither `position`
+five areas, every child given its cell, the circle at the strip's right end and
+the badge at its left with the same 20px height, both carrying neither `position`
 nor an offset, the grid written exactly once (no media query restates it), the
 circle and badge staying direct children of the card button, and no negative
 `top`/absolute radio left anywhere in the file.
@@ -777,36 +772,35 @@ partner the URL).
 
 Two client notes, both CSS-only, both landing at every breakpoint:
 
-> "In Salon card 'Explore Salon' or 'Closed' button — make the align from left
-> side; its starting point should be from where the Address started from, not
-> from the location icon."
+> "In Salon card 'Explore button' or 'closed' button — start it from left align,
+> same as the location icon has."
 
-The address is `<button class="salon-address"><MapPin size={14} /> <span>…</span></button>`
-with a `6px` gap, so its words begin **20px** from the card's content edge while
-the pin begins at 0. `.salon-card-cta` now carries `margin-left: 20px`, which is
-that axis exactly. Where the action group is alone on the card's last row — the
-phone card, and any card whose salon publishes no hours — the phone block also
-sets `margin-right: auto` in place of the old `margin-left: auto`, so the button
-starts on the left, on the address's axis, instead of against the right edge.
-Because both labels ("Explore Salon" and the shorter "Closed") start from that
-same edge, the button no longer changes its starting point with the label. A
-wide card that prints its opening hours keeps the pair (hours left, action
-right); the offset costs nothing there because the button is not the first thing
-on the line.
+The address is `<button class="salon-address"><MapPin size={14} /> <span>…</span></button>`:
+the **pin** is the first thing on that line, at the card's own content edge, and
+the words begin 20px in. `.salon-card-cta` therefore carries **no indent of its
+own** — it starts on the pin's edge, so the address line and the button share one
+margin. (An earlier draft indented it 20px to the address text; the client wants
+the icon's edge.) Where the action group is alone on the card's last row — the
+phone card, and any card whose salon publishes no hours — the phone block sets
+`margin-right: auto`, so the button starts on the left rather than against the
+right edge. Both labels ("Explore Salon" and the shorter "Closed") begin in the
+same place, so the button does not move when the salon closes. A wide card that
+prints its opening hours keeps the pair (hours left, action right).
 
 > "In Product card, slightly decrease the product name and also manage category
 > font size accordingly."
 
-`.shop-card-body h3` goes **14 → 13px** (line-height 18 → 17), and the
-category/brand line `.shop-card-salon` goes **11 → 10px** with it, so the two
-keep the ratio they had. Both rules are stated once per breakpoint (base, the
-`max-width: 639px` phone card, the `max-width: 380px` step) and all three were
-moved together. The price (16px) still leads the card.
+`.shop-card-body h3` is **13px** (line-height 17px, a reserved two-line box of
+34px — down from 14/18/36), and the category/brand line `.shop-card-salon` is
+**10px** with it (down from 11), keeping the ratio the two had. Both rules are
+stated once per breakpoint (base, the `max-width: 639px` phone card, the
+`max-width: 380px` step) and all three were moved together. The price (16px)
+still leads the card.
 
-Guards: `src/styles.salonCards.test.js` (+2 — the address's `gap: 6px` against
-the action's `margin-left: 20px`, and no `margin-left: auto` left on the group),
-`src/styles.clientRequests.test.js` and `src/components/ShopScreen.test.jsx`
-(the 13/17 name and the 10px category at both widths).
+Guards: `src/styles.salonCards.test.js` (2 — the action carries no indent, and no
+`margin-left: auto` is left on the group), `src/styles.clientRequests.test.js`
+and `src/components/ShopScreen.test.jsx` (the 13/17 name and the 10px category at
+both widths).
 
 ## 9. Notification destinations
 

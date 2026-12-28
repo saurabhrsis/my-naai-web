@@ -144,10 +144,11 @@ describe('the plan cards put the two controls in one place', () => {
   it('gives every card the same grid at every width, not a stack', () => {
     const card = baseRule('.plan-grid .plan-card');
     expect(card, 'the all-width grid is gone').toContain('display: grid');
-    expect(card).toContain('grid-template-columns: 22px minmax(0, 1fr)');
+    // Text first, then the circle's fixed 22px column at the card's right edge.
+    expect(card).toContain('grid-template-columns: minmax(0, 1fr) 22px');
     // A control strip on top (circle | badge), then full-width text beneath it —
     // so the badge can never eat into the price or wrap the title.
-    for (const area of ["'radio best'", "'title title'", "'price price'", "'duration duration'", "'note note'"]) {
+    for (const area of ["'best  radio'", "'title title'", "'price price'", "'duration duration'", "'note note'"]) {
       expect(card, `${area} is missing from the template`).toContain(area);
     }
     // Every child is given its cell, so nothing auto-places into the circle's.
@@ -157,19 +158,19 @@ describe('the plan cards put the two controls in one place', () => {
     expect(baseRule('.plan-grid .plan-card > small')).toContain('grid-area: note');
   });
 
-  it('puts the circle and the badge on one line at the top of every card', () => {
-    // "All check box in one line, in one place in all card": the circle is the
-    // first cell of that strip, so its x and y are the same in every card
-    // however long the title is.
+  it('keeps the circle in the right corner and puts the badge at the other end', () => {
+    // "The circle in old space in right corner — that design was good": the
+    // last cell of the strip, hard against the card's right edge, so its x and y
+    // are the same in every card however long the title is.
     const radio = baseRule('.plan-grid .plan-radio');
     expect(radio).toContain('grid-area: radio');
-    expect(radio).toContain('justify-self: start');
-    // "Best Value we have to manage properly": the opposite end of the same
-    // line, and the same 20px height as the circle so the strip — and every row
-    // under it — is the same height in a card with a badge and one without.
+    expect(radio).toContain('justify-self: end');
+    // "We have to just adjust 'Best Value' text": the left end of the same line,
+    // and the same 20px height as the circle so the strip — and every row under
+    // it — is the same height in a card with a badge and one without.
     const best = baseRule('.plan-grid .plan-best');
     expect(best).toContain('grid-area: best');
-    expect(best).toContain('justify-self: end');
+    expect(best).toContain('justify-self: start');
     expect(best).toContain('min-height: 20px');
     for (const own of ['.plan-radio', '.plan-best']) {
       const body = baseRule(own);
@@ -197,7 +198,7 @@ describe('the plan cards put the two controls in one place', () => {
     expect(css).not.toMatch(/\.plan-best[^{]*\{[^}]*top:\s*-/);
     expect(css).not.toMatch(/\.plan-radio[^{]*\{[^}]*position:\s*absolute/);
     // The grid is written once, for every width: no media query restates it.
-    const templateCount = (css.match(/grid-template-areas:\s*\n?\s*'radio best'/g) || []).length;
+    const templateCount = (css.match(/grid-template-areas:\s*\n?\s*'best  radio'/g) || []).length;
     expect(templateCount).toBe(1);
   });
 });
