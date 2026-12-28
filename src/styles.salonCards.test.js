@@ -127,28 +127,26 @@ describe('the salon type and the distance a phone card can show', () => {
   });
 });
 
-// "In Salon card 'Explore Salon' or 'Closed' button — make the align from left
-// side; its starting point should be from where the Address started from, not
-// from the location icon."
+// "In Salon card 'Explore button' or 'closed' button — start it from left
+// align, same as the location icon has."
 //
-// The address reads `[pin 14px][6px gap] words`, so the words start 20px in.
-// The card's action group starts on that same axis; a card that also prints its
-// opening hours keeps the pair (hours left, action right), where the offset
-// costs nothing because the button is not the first thing on the line.
-describe('the card action starts on the address axis', () => {
-  it('offsets the action group by the pin and its gap', () => {
-    // The pin is 14px in the markup (`<MapPin size={14} />`) and the address is
-    // `gap: 6px`, so the words begin 20px from the content edge.
+// The card's content edge is the location pin: `[pin 14px][6px gap] words`. The
+// action group starts on that same edge — under the pin, not indented to the
+// address text — so the two labels ("Explore Salon" and the shorter "Closed")
+// begin in the same place and the address line shares their margin.
+describe('the card action starts at the location icon', () => {
+  it('lines the action up with the pin, not with the address text', () => {
+    // The pin is the first thing in the address line, at the card's own edge.
     expect(body('.salon-address')).toContain('gap: 6px');
-    expect(body('.salon-card-cta')).toContain('margin-left: 20px');
+    // So the action group needs no indent of its own: it starts where the pin
+    // does.
+    const cta = body('.salon-card-cta');
+    expect(cta).not.toMatch(/margin-left:\s*(?!0)/);
   });
 
   it('starts it on the left on a phone, not against the right edge', () => {
     const bodies = [...css.matchAll(/\.salon-card-cta \{([^}]*)\}/g)].map(match => match[1]);
-    // The phone card states it once more with its own width rule; there and in
-    // the base rule the offset is the address axis, and nothing in the file
-    // pushes the group back to the right edge with an auto left margin.
-    expect(bodies.some(bodyText => /margin-left: 20px/.test(bodyText) && /margin-right: auto/.test(bodyText))).toBe(true);
+    expect(bodies.some(bodyText => /margin-left: 0/.test(bodyText) && /margin-right: auto/.test(bodyText))).toBe(true);
     expect(bodies.join(' ')).not.toContain('margin-left: auto');
   });
 });

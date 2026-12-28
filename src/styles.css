@@ -767,19 +767,18 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 /* Two lines of address at most: a long one used to make its card taller than
    its neighbours in the same row. */
 .salon-address span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-/* "In Salon card 'Explore Salon' or 'Closed' button — make the align from left
-   side; its starting point should be from where the Address started from, not
-   from the location icon." The address is `[pin 14px][6px gap] text`, so its
-   words begin 20px in. The footer's action group now starts on that same axis
-   instead of the card's own padding (which is the pin's left edge): the two
-   labels — the wide "Explore Salon" and the short "Closed" — begin in the same
-   place, and the button lines up with the address above it. A card that also
-   shows the opening hours keeps the pair (hours left, action right); there the
-   button is not the first thing on its line, so the offset costs nothing. */
+/* "In Salon card 'Explore button' or 'closed' button — start it from left align,
+   same as the location icon has." The action starts at the card's own left
+   edge — the x of the pin — so the address line and the button share one margin
+   (an earlier draft indented the button to the address TEXT, 20px in; the
+   client wants the icon's edge). The two labels, the wide "Explore Salon" and
+   the short "Closed", both begin there, so the button does not shift when the
+   state changes. A card that also shows its opening hours keeps the pair (hours
+   left, action right). */
 .salon-card-footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
 .wait-copy, .salon-hours-copy { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
 .salon-card .salon-hours-copy { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.salon-card-cta { display: flex; align-items: center; gap: 7px; flex: none; margin-left: 20px; }
+.salon-card-cta { display: flex; align-items: center; gap: 7px; flex: none; }
 .card-share-button { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--gold); }
 .card-share-button:hover { background: var(--black); box-shadow: inset 0 0 0 1px var(--line-strong); }
 /* ONE button, two widths. "In Laptop device and Mobile devices button colors are
@@ -2327,28 +2326,29 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .plan-best { padding: 5px 8px; border-radius: 999px; color: var(--black); background: var(--gold); font-size: 11px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
 
 /* "Best Value in Subscription plan getting override to select button in some
-   mobile devices", and then: "we need all check box in one line, in one place
-   in all card of subscription model. 'Best Value' we have to manage properly."
+   mobile devices." → "we need the circle in old space in right corner — that
+   design was good. We have to just adjust 'Best Value' text."
 
    One card layout at EVERY width, and one "control strip" at the top of every
    card:
 
-     ( )                                   BEST VALUE     <- one line, top of the card
+     BEST VALUE                     ( )
      Quarterly Plan
      ₹499
      90 days
      Best value for busy salons
 
-   * The select circle is the first cell of that strip, in a fixed 22px first
-     column, so its x and y are identical in every card — one line down the
-     phone list, one line across the three cards on a laptop. The title may
-     wrap, the badge may appear, neither moves it.
-   * The "BEST VALUE" badge is the second cell of the same strip, at the far
-     right, so it is exactly opposite the circle and can never be drawn over it
-     (that is the bug this card had when the badge was `top: -10px` and the
-     circle `top: 15px`). It is 20px tall like the circle, so the strip is the
-     same height in a card with a badge and a card without one: every row below
-     it stays on the same line across the three cards.
+   * The select circle is the last cell of that strip, against the card's right
+     edge — the corner the client liked — in a fixed 22px second column, so its
+     x and y are identical in every card: one line down the phone list, one line
+     across the three cards on a laptop. The title may wrap, the badge may
+     appear, neither moves it.
+   * The "BEST VALUE" badge is the other cell of the same line, at the left end,
+     so it is exactly opposite the circle and can never be drawn over it (the
+     bug this card had when the badge was `top: -10px` and the circle
+     `top: 15px`). It is 20px tall like the circle, so a card with a badge and a
+     card without one have a strip of the same height: every row below it stays
+     on the same line across the three cards.
    * The text (title, price, duration, note) is full width underneath, so the
      badge never eats into the price or wraps the title.
 
@@ -2356,9 +2356,9 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
    plan card shares the .plan-card class with a completely different shape. */
 .plan-grid .plan-card {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 22px;
   grid-template-areas:
-    'radio best'
+    'best  radio'
     'title title'
     'price price'
     'duration duration'
@@ -2376,11 +2376,11 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .plan-grid .plan-card > strong { grid-area: price; }
 .plan-grid .plan-card > .plan-duration { grid-area: duration; }
 .plan-grid .plan-card > small { grid-area: note; }
-/* The control strip: the circle at the left, the badge at the right, on ONE
-   line at the top of every card. Both are in the flow, so no font size, zoom or
-   text-scale setting can draw one over the other. */
-.plan-grid .plan-radio { grid-area: radio; align-self: center; justify-self: start; }
-.plan-grid .plan-best { grid-area: best; display: inline-flex; align-items: center; min-height: 20px; align-self: center; justify-self: end; }
+/* The control strip: the circle at the RIGHT corner (the design the client
+   liked), the badge at the left end of the same line. Both are in the flow, so
+   no font size, zoom or text-scale setting can draw one over the other. */
+.plan-grid .plan-radio { grid-area: radio; align-self: center; justify-self: end; }
+.plan-grid .plan-best { grid-area: best; display: inline-flex; align-items: center; min-height: 20px; align-self: center; justify-self: start; }
 .plan-benefits { display: flex; flex-wrap: wrap; gap: 9px 16px; max-width: 670px; margin: 17px 0; color: var(--muted-light); font-size: 12px; }
 .plan-benefits span { display: inline-flex; align-items: center; gap: 5px; }
 .plan-benefits svg { color: var(--green); }
@@ -4223,9 +4223,9 @@ img.image-fallback-tile {
   .salon-card-footer { flex: none; margin-top: auto; }
   .salon-card .salon-hours-copy,
   .salon-card .card-share-button { display: none; }
-  /* Left, on the address's text axis (pin 14 + gap 6), not pushed to the
-     right edge as it was: the card's action starts where the address does. */
-  .salon-card-cta { width: auto; flex: none; margin-left: 20px; margin-right: auto; }
+  /* Left, on the card's own edge — the location pin's x — not pushed to the
+     right edge: the action starts where the address's icon does. */
+  .salon-card-cta { width: auto; flex: none; margin-left: 0; margin-right: auto; }
   /* The card's one action is a full-width bar on a phone; its colour, radius and
      type come from the shared rule so a laptop and a phone print it identically. */
   .card-book-button { width: auto; white-space: nowrap; }
