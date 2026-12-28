@@ -99,8 +99,21 @@ describe('the flow primary action', () => {
       }
     }
     // The copy yields the width instead, so the pair still shares one line.
+    // `1 1 0` and not `1 1 auto`: a wrapped flex line is broken on the items'
+    // BASE sizes, so an `auto` basis let a long label ("Pick services, a
+    // specialist and a time slot") push the pill onto a second line before
+    // anything shrank — the client's "Book Salon and Choose a time are not
+    // beside the content" report. A zero basis takes only what is left.
     const copy = blocksFor('.sticky-continue > div')[0];
     expect(copy).toBeTruthy();
-    expect(copy.body).toContain('flex: 1 1 auto');
+    expect(copy.body).toContain('flex: 1 1 0');
+    expect(copy.body).not.toContain('flex: 1 1 auto');
+    // And the bar itself must never wrap, at any width.
+    for (const selector of ['.sticky-continue', '.schedule-total']) {
+      const base = blocksFor(selector).find(block => block.body.includes('position: sticky'));
+      expect(base, selector).toBeTruthy();
+      expect(base.body).toContain('flex-wrap: nowrap');
+    }
+    expect(css).not.toMatch(/\.(sticky-continue|schedule-total)[^{]*\{[^}]*flex-wrap:\s*wrap/);
   });
 });

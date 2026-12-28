@@ -1068,8 +1068,15 @@ a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px 
 .service-preview svg { color: var(--gold); }
 .service-preview span { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .service-preview strong { color: var(--gold); font-size: 12px; }
-.sticky-continue, .schedule-total { position: sticky; z-index: 10; bottom: max(8px, var(--safe-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px -1px 0; padding: 12px; border: 1px solid rgba(241,185,108,.2); border-radius: 17px; background: var(--black); box-shadow: 0 14px 35px rgba(0,0,0,.55); }
-.sticky-continue > div, .schedule-total > div { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+/* One row, never two. The copy and the pill share the line at every width:
+   "Book Salon" and "Choose a time" used to drop under their copy because the
+   bar wrapped — a wrapped flex line is broken on the items' *base* sizes, so a
+   long label ("Pick services, a specialist and a time slot") pushed the pill to
+   a second line before anything shrank. The copy now starts at zero width and
+   takes what the pill leaves (`flex: 1 1 0`), so it is the words that wrap, not
+   the row — "Review & confirm" already read this way because its copy is short. */
+.sticky-continue, .schedule-total { position: sticky; z-index: 10; bottom: max(8px, var(--safe-bottom)); display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; margin: 22px -1px 0; padding: 12px; border: 1px solid rgba(241,185,108,.2); border-radius: 17px; background: var(--black); box-shadow: 0 14px 35px rgba(0,0,0,.55); }
+.sticky-continue > div, .schedule-total > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .sticky-continue span, .schedule-total span { color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); }
 .sticky-continue small, .schedule-total strong { color: var(--white); font-size: 12px; }
 .sticky-continue .btn, .schedule-total .btn { flex: none; min-height: 42px; padding: 0 15px; font-size: 11px; }
@@ -2803,7 +2810,10 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
      sticky action bar get one row each instead of two lines of 12px text
      ("Save and continue to payment" beside "Cancel" was the reported one), and
      the label drops a notch so a full sentence fits the width of the phone. */
-  .editor-actions, .delay-actions, .request-actions > div, .sticky-continue, .schedule-total { flex-wrap: wrap; }
+  /* The two-button action bars fold onto separate lines; the booking bars never
+     do — their copy shrinks instead (`flex: 1 1 0`), so the pill always sits
+     beside it on the same line. */
+  .editor-actions, .delay-actions, .request-actions > div { flex-wrap: wrap; }
   /* Width and padding shrink to fit a phone; the TYPE does not. A 12.5px label
      here and a 13px one on a laptop is the "font is different" the client saw,
      so every one of these keeps the shared 13px / 12px. */

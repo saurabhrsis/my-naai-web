@@ -241,18 +241,21 @@ all of them (`.sticky-continue .btn`, `.schedule-total .btn`,
   the old 208px minimum turned a short label like "Book salon" into a slab. It
   is never `width: 100%` — that is what made the same action look like a
   different control on each screen.
-* **Beside the copy, at the right end of the row** — `margin-left: auto`, not
+* **Beside the copy, at the right end of one row** — `margin-left: auto`, not
   the shared `margin-inline: auto` that parked the booking bars' pills in the
-  middle of the empty space next to their label. The copy takes the free width
-  (`flex: 1 1 auto; min-width: 0`), so the pair stays on one line and the pill
-  keeps its whole word.
-* **One row at every width.** The booking bars used to turn into a column at
-  640px and again at 380px, which left the pill centred under the label on the
-  very screens the client was looking at. Narrowing now only tightens the bar's
-  padding (`padding: 10px 9px`, a 16px button pad at 380px); `flex-wrap` is the
-  last resort, and even then the auto margin holds the pill to the right edge.
-  `styles.flowActions.test.js` and `styles.mobileChrome.test.js` fail if any
-  block stacks them again.
+  middle of the empty space next to their label.
+* **One row, always: `flex-wrap: nowrap` on the bar and `flex: 1 1 0` on the
+  copy.** This is the second half of the same report. The bars were
+  `flex-wrap: wrap`, and a wrapped flex line is broken on the items' *base*
+  sizes — so "Pick services, a specialist and a time slot" (an `auto` basis)
+  pushed "Book salon" and "Choose a time" onto a second line before anything
+  shrank, while "Review & confirm" stayed beside its short copy and looked
+  right. With a zero basis the copy takes only what the pill leaves, so it is
+  the words that wrap, never the row. The booking bars used to turn into a
+  column at 640px and again at 380px as well; that is gone, and narrowing only
+  tightens the bar's padding (`padding: 10px 9px`, a 16px button pad at 380px).
+  `styles.flowActions.test.js` and `styles.mobileChrome.test.js` fail if a block
+  stacks them or a wrap comes back.
 
 ## 3a. Selects
 
