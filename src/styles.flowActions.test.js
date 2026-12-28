@@ -8,7 +8,7 @@
 // The first is the native <select> popup, which belongs to the device — so the
 // menu is drawn here, with single-line options on a panel clamped to the screen.
 // The second is five different primary buttons that were three different sizes;
-// one rule draws them all, narrower than the bar they sit in.
+// one rule draws them all, sized by their own labels rather than by the bar.
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 
@@ -53,7 +53,7 @@ describe('the select menu', () => {
 describe('the flow primary action', () => {
   it('is one rule for every "continue" at the foot of a step', () => {
     const blocks = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selectors, body]) => ({ selectors, body }));
-    const sharedRule = blocks.find(block => block.body.includes('min-width: 208px'));
+    const sharedRule = blocks.find(block => block.body.includes('font-size: 14px') && block.body.includes('margin-inline: auto'));
     expect(sharedRule, 'a shared flow-action rule').toBeTruthy();
     for (const selector of [
       '.sticky-continue .btn',
@@ -66,9 +66,11 @@ describe('the flow primary action', () => {
     const shared = sharedRule.body;
     expect(shared).toContain('min-height: 44px');
     expect(shared).toContain('font-size: 14px');
-    expect(shared).toContain('min-width: 208px');
-    // Narrower than the bar it sits in: the pill is sized by its label.
-    expect(shared).toContain('width: auto');
+    // Exactly as wide as its words — "buttons should not be large, make it
+    // according to words". The old 208px floor made a short label into a slab.
+    expect(shared).toContain('min-width: 0');
+    expect(shared).not.toContain('min-width: 208px');
+    expect(shared).toContain('width: fit-content');
     expect(shared).toContain('margin-inline: auto');
     expect(shared).toContain('flex: none');
   });

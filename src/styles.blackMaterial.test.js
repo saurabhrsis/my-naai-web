@@ -25,8 +25,9 @@ describe('black background, black granite', () => {
     expect(token('--black')).toBe('#000000');
     expect(token('--panel')).toBe('#000000');
     expect(token('--card')).toBe('#000000');
-    // Only the deep-end token stays a hair off black, for switches and tracks.
-    expect(token('--card-raised')).toMatch(/^#0[0-9a-f]{5}$/i);
+    // The deep end is the same black now: "remove all grey, make completely
+    // black" — a raised tile is the page black, separated by the gold hairline.
+    expect(token('--card-raised')).toBe('#000000');
   });
 
   it('leaves no grey fill in the stylesheet', () => {

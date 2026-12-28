@@ -1,7 +1,7 @@
 // Where to send a guest back to once they finish logging in.
 //
 // A visitor can browse salons without an account; the moment they tap
-// Book now / bookmark / anything account-gated, the app stashes the exact
+// Explore Salon / bookmark / anything account-gated, the app stashes the exact
 // route here (usually the salon's own `/salon/<id>` link) and opens login.
 // `completeAuth` pops it and resumes that route, so the booking flow feels
 // uninterrupted even across an OTP detour. Kept in its own module because

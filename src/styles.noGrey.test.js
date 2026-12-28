@@ -1,11 +1,12 @@
-// "Use Black Color everywhere, not grey. Every page, every card."
+// "Remove all grey colour or other greyish shade. Make completely black."
 //
 // A grey surface is the easy accident: 5% white over black is not "black with
 // some depth", it is a grey panel — and on a page that is meant to be the app's
-// black it reads as a different material. This suite is the guard. Every colour
-// the stylesheet paints a surface, an edge or a light with has to be one of the
-// twelve palette values; the single exception is the line token, the 10% white
-// hairline that separates two black surfaces.
+// black it reads as a different material. This suite is the guard, and since the
+// client asked for the app's black it now covers type too: every colour the
+// stylesheet paints a surface, an edge or a line of type with has to come from
+// the palette, and a thinned white is no longer among them. An edge is the gold
+// hairline (the app's rule between two black surfaces), never a white one.
 //
 // It reads declarations, not prose, so a comment may still say "grey" while the
 // rule it explains paints black.
@@ -25,18 +26,18 @@ const token = name => {
   return match ? match[1].trim() : '';
 };
 
-// The twelve, plus the two tints the theme is allowed to type directly (the
-// page black and the product tile). Anything else is a thirteenth colour.
+// The palette, plus the product tile the theme is allowed to type directly.
+// The three greys this file used to allow (#0a0a0a, #9aa1a3, #c6cbcc) are gone
+// with the grey they painted: retyping one fails here.
 const SOLID = new Set([
-  '#000000', '#0a0a0a', '#f4f4f4',
+  '#000000', '#f4f4f4',
   '#f1b96c', '#f8cd94',
-  '#9aa1a3', '#c6cbcc',
   '#ffffff', '#f27b74', '#6ed19e',
 ]);
 const TRIPLES = new Set([
-  '0,0,0', '10,10,10', '244,244,244',
+  '0,0,0', '244,244,244',
   '255,255,255', '241,185,108', '248,205,148',
-  '154,161,163', '198,203,204', '242,123,116', '110,209,158',
+  '242,123,116', '110,209,158',
 ]);
 
 const declarations = propPattern => {
@@ -59,12 +60,14 @@ const strayColours = value => {
 };
 
 describe('black everywhere, never grey', () => {
-  it('paints no surface with a white wash — that is what "grey" was', () => {
-    // Every `rgba(255, 255, 255, …)` in the file, minus the one that defines
-    // the hairline. A surface may not be a thinned white.
+  it('paints no surface — and draws no edge — with a white wash', () => {
+    // There is no `rgba(255, 255, 255, …)` left anywhere in the file: a thinned
+    // white is what "grey" was, whether it filled a panel or drew a hairline.
     const whites = [...css.matchAll(/rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([\d.]+)\s*\)/g)];
-    expect(whites.map(match => match[0])).toEqual(['rgba(255, 255, 255, 0.10)']);
-    expect(token('--line')).toBe('rgba(255, 255, 255, 0.10)');
+    expect(whites.map(match => match[0])).toEqual([]);
+    // The edge is the app's gold hairline.
+    expect(token('--line')).toBe('rgba(241, 185, 108, 0.18)');
+    expect(token('--line-strong')).toBe('rgba(241, 185, 108, 0.38)');
     // …and it is used as a line, never as a fill.
     for (const { value } of declarations('background(?:-color|-image)?')) {
       expect(value, `a background paints grey: ${value}`).not.toContain('255, 255, 255');
@@ -110,11 +113,11 @@ describe('black everywhere, never grey', () => {
     expect(css).not.toContain('rgba(255, 255, 255, .0');
   });
 
-  it('keeps the grey that carries meaning to the two muted text tokens', () => {
-    // Secondary copy is still a real grey — the client's own #9AA1A3 and
-    // #C6CBCC — and it is the only grey left, because it is type, not surface.
-    expect(token('--muted')).toBe('#9aa1a3');
-    expect(token('--muted-light')).toBe('#c6cbcc');
+  it('writes secondary copy in white, not in grey', () => {
+    // "Remove all grey" reaches the type: the two muted steps are the same
+    // white as the body, so no line of copy is a greyish shade.
+    expect(token('--muted')).toBe('#ffffff');
+    expect(token('--muted-light')).toBe('#ffffff');
     for (const { prop, value } of declarations('color')) {
       expect(strayColours(value), `${prop}: ${value}`).toEqual([]);
     }

@@ -42,8 +42,11 @@ describe('button labels fit their buttons', () => {
   });
 
   it('gives two-button action bars one row each on a phone', () => {
-    // "Save and continue to payment" beside "Cancel" — the reported pair.
-    expect(phone).toMatch(/\.editor-actions \.btn[^{]*\{[^}]*flex:\s*1 1 100%/);
+    // "Save and continue to payment" beside "Cancel" — the reported pair. Each
+    // takes its own row, and each is only as wide as its words ("buttons should
+    // not be large, make it according to words"), never a full-width block.
+    expect(phone).toMatch(/\.editor-actions \.btn[^{]*\{[^}]*flex:\s*0 1 auto/);
+    expect(phone).toMatch(/\.editor-actions \.btn[^{]*\{[^}]*width:\s*auto/);
     // The label keeps the shared size (the app's 14px): a phone used to drop it, which
     // made the same button print in two different fonts across devices.
     expect(btn).toMatch(/font-size:\s*14px/);

@@ -509,7 +509,7 @@ function AppRoot() {
     adoptGuestCart(shopStorageOwnerId(stored)).forEach(line => {
       pushCartAdd(String(line.productId), line.qty);
     });
-    // Guests who landed here from a salon page (Book now → login) go straight
+    // Guests who landed here from a salon page (Explore Salon → login) go straight
     // back to that exact salon; everyone else lands on their role home.
     const resume = resolveResumeRoute(stored.role, popPendingRoute());
     const nextRoute = landingRouteForSession({

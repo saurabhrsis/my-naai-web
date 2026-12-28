@@ -36,7 +36,7 @@ describe('salon cards are one size', () => {
     const cardBody = body('.salon-card-body');
     expect(cardBody).toContain('flex: 1 1 auto');
     expect(cardBody).toContain('min-height: 0');
-    // Book now sits on the floor of the card, wherever the row settled.
+    // Explore Salon sits on the floor of the card, wherever it settled.
     expect(body('.salon-card-footer')).toContain('margin-top: auto');
   });
 

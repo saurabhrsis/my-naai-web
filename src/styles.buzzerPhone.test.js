@@ -97,11 +97,15 @@ describe('The booking-buzzer card on a phone', () => {
     expect(phoneSome('.buzzer-test-card .perm-row-icon', 'grid-column: 1')).toBe(true);
   });
 
-  it('drops the test button underneath as a full-width, thumb-sized target', () => {
+  it('drops the test button underneath, sized to its own words', () => {
     const button = phoneBody('.buzzer-test-card .buzzer-test-button').join(' ');
+    // Its own line under the sentence — but a pill as wide as "Test booking
+    // buzzer", not a full-width bar ("buttons should not be large").
     expect(button).toContain('grid-column: 1 / -1');
-    expect(button).toContain('width: 100%');
-    expect(button).toContain('min-height: 46px');
+    expect(button).toContain('width: auto');
+    expect(button).toContain('justify-self: start');
+    expect(button).toContain('min-height: 44px');
+    expect(button).not.toContain('width: 100%');
     // The label must be allowed to wrap rather than push the card wider.
     expect(button).toContain('white-space: normal');
   });

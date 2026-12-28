@@ -455,7 +455,7 @@ function SalonCard({ salon, saved, now, priority = false, onSelect, onBook, onSh
           {hoursLabel && <span className="salon-hours-copy"><Clock3 size={16} /> {hoursLabel}</span>}
           <div className="salon-card-cta">
             <button className="card-share-button" aria-label={`Share ${salon.name}`} onClick={event => { event.stopPropagation(); onShare(salon); }}><Share2 size={15} /></button>
-            <button className={cx('card-book-button', !isOpen && 'disabled')} disabled={!isOpen} onClick={event => { event.stopPropagation(); onBook(salon); }}>{isOpen ? 'Book now' : (status.reason === 'break' ? 'On break' : 'Closed')}</button>
+            <button className={cx('card-book-button', !isOpen && 'disabled')} disabled={!isOpen} onClick={event => { event.stopPropagation(); onBook(salon); }}>{isOpen ? 'Explore Salon' : (status.reason === 'break' ? 'On break' : 'Closed')}</button>
           </div>
         </div>
       </div>

@@ -18,13 +18,12 @@
 }
 
 /* ── The theme ────────────────────────────────────────────────────────────────
-   One palette, shared with the mobile app, and nothing outside it: black, white,
-   one gold, and the greys/red/green that carry meaning. "Use only black and gold
-   colours" — so no screen earns a second accent, and no surface is a lighter
-   grey pretending to be a card: cards, panels and fields are the page black,
-   separated by a hairline and nothing else. No grey fill, no white wash laid
-   over a surface, no grey hover — a surface is black, and gold is the only
-   light that lands on it.
+   One palette, shared with the mobile app, and nothing outside it: the page
+   black, white type, one gold, and red/green as statuses. "Use only black and
+   gold colours" and "remove all grey, make completely black" — so there is no
+   grey in the file at all: not a fill, not a wash, not a hover, not a border and
+   not a line of type. A surface is the page black, an edge is the gold
+   hairline, and white is the only other ink.
 
    Gold is the brand colour and the only accent. Its two tints are the same hue
    (a hover is lighter, a wash is 12% of it) and the alpha values below are the
@@ -33,21 +32,24 @@
    touches an image. */
 :root {
   /* ── The palette ────────────────────────────────────────────────────────
-     These twelve values are the client's list, verbatim. A rule reaches for
-     one of these names (or a tint of one) rather than typing a colour, so the
-     website and the app cannot drift apart again. */
+     Black, white, gold, red/green — and the product tile, which the client
+     asked to keep light ("photo of product need same"). A rule reaches for one
+     of these names (or a tint of one) rather than typing a colour, so the
+     website and the app cannot drift apart again. There is no grey value here:
+     the old --card-raised and the two muted steps are the same black and the
+     same white now. */
   --black: #000000;              /* page background */
   --panel: #000000;              /* panels */
   --card: #000000;               /* cards */
-  --card-raised: #0a0a0a;        /* image placeholders, avatars, skeletons */
+  --card-raised: #000000;        /* nothing is a shade of black: a raised tile is the page black */
   --product-tile: #f4f4f4;       /* light frame behind product photos */
-  --line: rgba(255, 255, 255, 0.10);          /* borders and dividers */
-  --line-strong: rgba(241, 185, 108, 0.30);   /* the same hairline, in gold */
+  --line: rgba(241, 185, 108, 0.18);          /* borders and dividers: the gold hairline, never a grey one */
+  --line-strong: rgba(241, 185, 108, 0.38);   /* the same hairline, one step brighter */
   --gold: #f1b96c;               /* buttons, accents, active states */
   --gold-soft: #f8cd94;          /* hover on gold */
   --gold-wash: rgba(241, 185, 108, 0.12);     /* chips and highlights */
-  --muted: #9aa1a3;              /* secondary copy */
-  --muted-light: #c6cbcc;        /* secondary copy, one step brighter */
+  --muted: #ffffff;              /* secondary copy: white, so no line of type is grey */
+  --muted-light: #ffffff;        /* the same white, kept as a name the components ask for */
   --white: #ffffff;              /* main text */
   --red: #f27b74;                /* errors */
   --green: #6ed19e;              /* success, "Open now" */
@@ -194,9 +196,12 @@ img { display: block; max-width: 100%; }
    not primary (`.btn-secondary`, the state buttons, a closed/disabled action)
    keeps the outline. A screen therefore still has exactly one filled control. */
 .btn {
-  min-height: 46px; max-width: 100%; min-width: 0;
+  min-height: 42px; max-width: 100%; min-width: 0;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 9px 20px; border-radius: 999px;
+  /* "Buttons should not be large, make it according to words": a pill is as
+     wide as its label plus one padding step — never a full-width block and
+     never a 52px slab. */
+  padding: 8px 16px; border-radius: 999px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--white);
@@ -302,7 +307,6 @@ img { display: block; max-width: 100%; }
    splash screen (full-bleed photo, shaded gradient, bottom-anchored copy),
    trimmed to the three permission buttons and one Continue. */
 .setup-row-cta { flex: none; padding: 7px 13px; border-radius: 9px; background: var(--gold); color: var(--black); font-size: 11px; font-weight: 600; }
-.setup-continue { width: 100%; min-height: 50px; border-radius: 14px; font-size: 16px; font-weight: 600; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
 .auth-image-shade { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .18) 38%, rgba(0, 0, 0, .92) 100%); }
 .install-auth-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 11px; border: 1px solid rgba(241, 185, 108, .4); border-radius: 30px; background: rgba(241, 185, 108, .12); color: var(--gold); font-size: 11px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .install-auth-button:hover { background: rgba(241, 185, 108, .2); }
@@ -406,7 +410,7 @@ img { display: block; max-width: 100%; }
 .phone-input span { padding: 0 13px; color: var(--gold); font-weight: 600; font-size: 14px; border-right: 1px solid var(--line); }
 .phone-input input { flex: 1; min-width: 0; min-height: 46px; padding: 0 13px; border: 0; background: transparent; color: var(--white); outline: 0; letter-spacing: .09em; }
 .otp-input { text-align: center; letter-spacing: .55em; font-size: 20px !important; font-weight: 600; }
-.auth-form-wrap form > .btn, .registration-card form > .btn { width: 100%; margin-top: 20px; min-height: 52px; }
+.auth-form-wrap form > .btn, .registration-card form > .btn { width: fit-content; display: flex; margin: 20px auto 0; min-height: 46px; }
 .form-error { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 16px; padding: 11px 12px; color: var(--red); background: rgba(242, 123, 116, .09); border: 1px solid rgba(242, 123, 116, .22); border-radius: 11px; font-size: 12px; line-height: 1.4; }
 .resend-link, .back-form-link { display: block; width: 100%; background: transparent; color: var(--gold); text-align: center; font-size: 12px; font-weight: 600; }
 .resend-link { margin-top: 18px; }
@@ -481,7 +485,7 @@ img { display: block; max-width: 100%; }
 .mobile-menu-button svg { flex: none; }
 /* Grow the tap target to Apple's 44pt minimum without changing the visual. */
 .mobile-menu-button::after { content: ''; position: absolute; inset: -3px; }
-.mobile-menu-button:hover { color: var(--gold); background: var(--card-raised); }
+.mobile-menu-button:hover { color: var(--gold); background: var(--gold-wash); }
 .mobile-menu-button[aria-expanded="true"] { color: var(--black); background: var(--gold); border-color: var(--gold); }
 /* The drawer: a child of the sticky bar, so it inherits its stacking context
    and slides in directly underneath instead of reflowing the bar. */
@@ -490,7 +494,7 @@ img { display: block; max-width: 100%; }
   display: flex; flex-direction: column; gap: 3px;
   padding: 9px max(15px, var(--safe-right)) calc(12px + var(--safe-bottom)) max(15px, var(--safe-left));
   border-bottom: 1px solid var(--line);
-  background: rgba(10, 10, 10, .985);
+  background: rgba(0, 0, 0, .985);
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
   box-shadow: 0 22px 48px rgba(0, 0, 0, .5);
   max-height: calc(var(--viewport-height) - 78px); overflow-y: auto; overscroll-behavior: contain;
@@ -765,7 +769,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .card-share-button { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--gold); }
 .card-share-button:hover { background: rgba(241,185,108,.12); }
 /* ONE button, two widths. "In Laptop device and Mobile devices button colors are
-   different, it should be same, color, font" — the salon card's Book now was a
+   different, it should be same, color, font" — the salon card's Book now/Explore Salon was a
    flat var(--gold) block at 10px on a laptop and a lighter gold pill at
    11.5px on a phone (and a 9px-radius 10.5px box under 520px). The look now
    lives here, once: a FLAT var(--gold) fill with var(--black) words — no
@@ -888,7 +892,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
   .product-image-wrap { height: auto; aspect-ratio: 4 / 3; max-height: 200px; }
 }
 .product-image { width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.stock-label { position: absolute; top: 9px; left: 9px; padding: 5px 7px; border-radius: 6px; color: var(--green); background: rgba(10, 10, 10, .72); font-size: 11px; font-weight: 600; }
+.stock-label { position: absolute; top: 9px; left: 9px; padding: 5px 7px; border-radius: 6px; color: var(--green); background: rgba(0, 0, 0, .72); font-size: 11px; font-weight: 600; }
 .stock-label.out-stock { color: var(--red); background: rgba(0, 0, 0, .75); }
 .product-copy { padding: 11px; }
 .product-salon { display: block; overflow: hidden; margin-bottom: 4px; color: var(--gold); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
@@ -942,7 +946,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    .workspace-content padding-bottom). The old rule used `space-between` with a
    single label — which left the word stranded at the left edge of a full-width
    bar with a dead `.logout-arrow` slot on the right. */
-.logout-button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; margin-bottom: 16px; padding: 13px 15px; border: 1px solid rgba(242, 123, 116, .22); border-radius: 14px; color: var(--red); background: rgba(242,123,116,.08); font-size: 14px; font-weight: 600; }
+.logout-button { width: fit-content; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 0 auto 16px; padding: 10px 20px; border: 1px solid rgba(242, 123, 116, .22); border-radius: 14px; color: var(--red); background: rgba(242,123,116,.08); font-size: 14px; font-weight: 600; }
 .logout-button svg { flex: none; }
 .logout-button:hover { background: rgba(242, 123, 116, .14); border-color: rgba(242, 123, 116, .34); }
 .logout-button:active { background: rgba(242, 123, 116, .2); }
@@ -950,7 +954,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    words and 999px radius the phone drew — instead of the red block it used to
    become at width, so the control no longer changes colour between a laptop and
    a phone (the salon partner's logout below keeps its own treatment). */
-.customer-logout { width: 100%; min-height: 46px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 14px; }
+.customer-logout { width: fit-content; min-height: 44px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); background: transparent; font-size: 14px; }
 .customer-logout:hover { background: var(--gold-wash); border-color: var(--gold); color: var(--gold); }
 .customer-logout:active { background: var(--gold-wash); }
 .version-label { margin: 18px 0; color: var(--muted); font-size: 11px; text-align: center; }
@@ -1008,7 +1012,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .detail-section { margin-top: 25px; }
 /* Inline booking action: the salon page's website-side CTA (the sticky bar
    below repeats it for phones). Guests see "Login to book". */
-.detail-book-inline { width: 100%; margin-top: 15px; min-height: 50px; font-size: 14px; }
+.detail-book-inline { width: fit-content; display: flex; margin: 15px auto 0; min-height: 44px; font-size: 14px; }
 .detail-book-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; text-align: center; }
 /* All public salon details — info rows, full service list, hours/days and the
    team — on the same rail width as the hero above them. */
@@ -1174,7 +1178,7 @@ a.detail-info-row:hover { background: var(--gold-wash); }
 .booking-review-actions { display: flex; align-items: stretch; gap: 8px; width: 100%; }
 .booking-review-actions .btn { min-width: 0; min-height: 44px; }
 .booking-review-actions .btn-secondary { flex: 0 0 auto; padding: 0 18px; }
-.booking-review-actions .btn:not(.btn-secondary) { flex: 1 1 auto; }
+.booking-review-actions .btn:not(.btn-secondary) { flex: 0 1 auto; }
 @media (max-width: 380px) {
   .booking-review-facts { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1303,7 +1307,7 @@ a.detail-info-row:hover { background: var(--gold-wash); }
 .salon-profile-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 15px; }
 .salon-profile-stats > div, .salon-profile-stats > button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 11px 5px; border: 0; border-radius: 12px; color: inherit; background: var(--card); font: inherit; }
 .salon-profile-stats > button { cursor: pointer; }
-.salon-profile-stats > button:hover { background: var(--card-raised); }
+.salon-profile-stats > button:hover { background: var(--gold-wash); }
 .salon-profile-stats strong { color: var(--gold); font-size: 16px; }
 .salon-profile-stats span { color: var(--muted); font-size: 11px; }
 /* Edit + Edit services sit side by side in the account hero; on a narrow phone
@@ -1352,7 +1356,7 @@ a.detail-info-row:hover { background: var(--gold-wash); }
 .service-editor-fields input, .service-editor-fields select { width: 100%; min-width: 0; min-height: 42px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--white); background: var(--card-raised); font-size: 14px; }
 .service-editor-fields input:focus, .service-editor-fields select:focus { border-color: var(--gold); background: var(--card-raised); outline: none; }
 .service-editor-fields [aria-invalid="true"] { border-color: rgba(242,123,116,.7); }
-.service-editor-actions { position: sticky; z-index: 10; bottom: max(8px, var(--safe-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding: 11px 12px; border: 1px solid rgba(241,185,108,.2); border-radius: 16px; background: rgba(10, 10, 10, .96); box-shadow: 0 14px 35px rgba(0,0,0,.34); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.service-editor-actions { position: sticky; z-index: 10; bottom: max(8px, var(--safe-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding: 11px 12px; border: 1px solid rgba(241,185,108,.2); border-radius: 16px; background: rgba(0, 0, 0, .96); box-shadow: 0 14px 35px rgba(0,0,0,.34); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .service-editor-actions > div:first-child { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .service-editor-actions strong { color: var(--white); font-size: 12px; font-weight: var(--weight-medium); }
 .service-editor-actions small { color: var(--muted); font-size: 11px; }
@@ -1394,7 +1398,7 @@ a.detail-info-row:hover { background: var(--gold-wash); }
 .lead-rate strong { color: var(--gold); }
 .lead-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .lead-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
-.lead-filter select { appearance: none; -webkit-appearance: none; min-height: 38px; padding: 0 30px 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa1a3' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center; color: var(--white); font-size: 12px; font-weight: 600; cursor: pointer; }
+.lead-filter select { appearance: none; -webkit-appearance: none; min-height: 38px; padding: 0 30px 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center; color: var(--white); font-size: 12px; font-weight: 600; cursor: pointer; }
 .lead-filter select:focus { border-color: rgba(241, 185, 108, .55); outline: none; }
 .lead-count { color: var(--muted); font-size: 11px; font-weight: 600; }
 .lead-note { margin: 0 0 12px; padding: 9px 11px; border: 1px dashed rgba(241, 185, 108, .35); border-radius: 11px; color: var(--muted-light); font-size: 11px; line-height: 1.45; }
@@ -1623,7 +1627,7 @@ a.contact-detail-card:hover { border-color: rgba(241, 185, 108, .35); }
 .contact-form .form-error { margin-bottom: 0; }
 /* The Send message button is a form action, not a page banner: full width only
    while the form itself is one column (thumb reach), then it hugs its label. */
-.contact-form .btn { width: 100%; min-height: 44px; margin-top: 2px; padding: 0 18px; font-size: 12px; }
+.contact-form .btn { width: auto; align-self: flex-start; min-height: 44px; margin-top: 2px; padding: 0 18px; font-size: 12px; }
 @media (min-width: 640px) {
   .contact-form .btn { width: auto; min-width: 168px; min-height: 42px; align-self: flex-start; }
 }
@@ -1647,7 +1651,7 @@ a.contact-detail-card:hover { border-color: rgba(241, 185, 108, .35); }
 .proposed-time strong { color: var(--gold); font-size: 20px; }
 .delay-card > small { color: var(--muted); font-size: 11px; }
 .delay-actions { display: flex; gap: 9px; max-width: 650px; margin-top: 14px; }
-.delay-actions .btn { flex: 1; }
+.delay-actions .btn { flex: 0 1 auto; }
 .request-card { max-width: 720px; padding: 17px; border: 1px solid var(--line-strong); border-radius: 20px; background: linear-gradient(145deg, rgba(241,185,108,.1), transparent), var(--card); }
 .request-card-top { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .request-avatar { width: 52px; height: 52px; }
@@ -1662,8 +1666,8 @@ a.contact-detail-card:hover { border-color: rgba(241, 185, 108, .35); }
 .request-detail-grid strong { font-size: 14px; }
 .request-actions { max-width: 720px; display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
 .request-actions > div { display: flex; gap: 9px; }
-.request-actions > div .btn { flex: 1; }
-.request-actions > .btn { width: 100%; }
+.request-actions > div .btn { flex: 0 1 auto; }
+.request-actions > .btn { width: auto; }
 /* Booking-request response timer (mirrors the mobile app's 60-second countdown). */
 .request-timer { margin-left: auto; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 7px 10px; border: 1px solid rgba(241,185,108,.3); border-radius: 12px; color: var(--gold); background: rgba(0,0,0,.2); }
 .request-timer small { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
@@ -1719,7 +1723,7 @@ a.contact-detail-card:hover { border-color: rgba(241, 185, 108, .35); }
 .site-navbar-actions { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; min-width: 0; }
 /* The hamburger that owns the panel below 820px; invisible on desktop. */
 .site-nav-toggle { display: none; align-items: center; justify-content: center; width: 38px; height: 38px; flex: none; border: 1px solid var(--line); border-radius: 12px; color: var(--white); background: var(--card); transition: background .18s, color .18s, border-color .18s; }
-.site-nav-toggle:hover { color: var(--gold); background: var(--card-raised); }
+.site-nav-toggle:hover { color: var(--gold); background: var(--gold-wash); }
 .site-nav-toggle[aria-expanded="true"] { color: var(--black); background: var(--gold); border-color: var(--gold); }
 /* Below 1024px — every phone and tablet, portrait or landscape — the four
    route links move into the dropdown panel; from 1024px up they sit inline in
@@ -2076,7 +2080,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .booking-activation-list { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 4px 0 0; padding: 0; list-style: none; }
 .booking-activation-list li { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; color: var(--white); background: var(--card); font-size: 12px; font-weight: 400; }
 .booking-activation-list svg { flex: none; color: var(--gold); }
-.booking-activation-start { width: 100%; min-height: 48px; margin-top: 6px; justify-content: center; font-size: 14px; }
+.booking-activation-start { width: fit-content; display: flex; min-height: 44px; margin: 6px auto 0; justify-content: center; font-size: 14px; }
 .booking-activation-note { width: 100%; margin: 0; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.5; text-align: center; }
 .booking-activation-shop { display: inline-flex; align-items: center; gap: 7px; align-self: center; padding: 7px 10px; border: 1px solid transparent; border-radius: 10px; color: var(--muted-light); background: transparent; font-size: 12px; font-weight: 600; }
 .booking-activation-shop:hover { color: var(--gold); border-color: rgba(241, 185, 108, .28); }
@@ -2102,8 +2106,8 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .subscription-ended-list svg { flex: none; margin-top: 1px; color: var(--muted); }
 /* The two exits are the sheet's FOOTER (see Modal's `footer`), so the button that
    renews is pinned under the copy instead of scrolling out of a short screen. */
-.subscription-ended-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; }
-.subscription-ended-actions .btn { width: 100%; min-height: 46px; }
+.subscription-ended-actions { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.subscription-ended-actions .btn { width: auto; min-height: 44px; }
 .subscription-ended-hint { color: var(--muted); font-size: 11px; font-weight: 400; text-align: center; }
 .forced-renewal-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 670px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .forced-renewal-logout { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; color: var(--red); background: rgba(242,123,116,.1); border: 1px solid rgba(242,123,116,.22); font-size: 12px; font-weight: 600; }
@@ -2162,16 +2166,18 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
     position: sticky;
     z-index: 12;
     bottom: max(10px, var(--safe-bottom));
+    display: flex;
+    justify-content: center;
     margin: 16px 0 0;
     padding: 8px;
     border: 1px solid rgba(241, 185, 108, .22);
     border-radius: 20px;
-    background: rgba(10, 10, 10, .92);
+    background: rgba(0, 0, 0, .92);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 1);
   }
-  .subscription-cta .subscription-continue { min-height: 50px; margin: 0; }
+  .subscription-cta .subscription-continue { min-height: 44px; margin: 0; }
   .gateway-status { margin-top: 10px; font-size: 11px; }
 
   /* The hard-paywall footer (Sign out) sits above the sticky bar, never under it. */
@@ -2248,7 +2254,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .editor-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .editor-photo, .add-photo { position: relative; min-width: 0; min-height: 92px; overflow: hidden; border-radius: 12px; background: var(--card-raised); }
 .editor-photo img { width: 100%; height: 100%; min-height: 92px; object-fit: cover; }
-.editor-photo button { position: absolute; top: 5px; right: 5px; width: 23px; height: 23px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: white; background: rgba(10,10,10,.7); }
+.editor-photo button { position: absolute; top: 5px; right: 5px; width: 23px; height: 23px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: white; background: rgba(0,0,0,.7); }
 .editor-photo-change { position: absolute; right: 5px; bottom: 5px; width: 25px; height: 25px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--black); background: var(--gold); cursor: pointer; }
 .add-photo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px dashed rgba(241,185,108,.4); color: var(--gold); font-size: 11px; cursor: pointer; }
 .editor-items { display: flex; flex-direction: column; gap: 9px; }
@@ -2283,7 +2289,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
    scrolls, and the client's rule for this product is black, not grey — through
    a 94% grey slab the section underneath (an "Add Barber" pill, a heading)
    still showed as a blurred ghost behind Cancel. */
-.editor-actions .btn { flex: 1; }
+.editor-actions .btn { flex: 0 1 auto; }
 .subscription-intro { display: flex; align-items: flex-start; gap: 11px; max-width: 670px; min-width: 0; margin-bottom: 19px; padding: 14px; border-radius: 15px; background: var(--gold-wash); }
 .subscription-intro > div:last-child { min-width: 0; }
 .subscription-mark { width: 35px; height: 35px; display: flex; flex: none; align-items: center; justify-content: center; border-radius: 11px; color: var(--black); background: var(--gold); }
@@ -2304,7 +2310,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .plan-benefits { display: flex; flex-wrap: wrap; gap: 9px 16px; max-width: 670px; margin: 17px 0; color: var(--muted-light); font-size: 12px; }
 .plan-benefits span { display: inline-flex; align-items: center; gap: 5px; }
 .plan-benefits svg { color: var(--green); }
-.subscription-continue { width: 100%; max-width: 670px; min-height: 52px; }
+.subscription-continue { width: auto; max-width: 100%; min-height: 44px; }
 .secure-payment { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 670px; color: var(--muted-light); font-size: 12px; }
 
 /* Notification diagnostics (Account screens) */
@@ -2408,13 +2414,15 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .modal-body { flex: 1 1 auto; min-height: 0; padding: 0 16px 18px; overflow-y: auto; overscroll-behavior: contain; }
 .modal-footer { flex: none; display: flex; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
 .modal-form { display: flex; flex-direction: column; gap: 15px; }
-.modal-form .form-actions { display: flex; gap: 8px; margin-top: 4px; }
-.form-actions .btn { flex: 1; }
+.modal-form .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+/* Cancel / Save in every modal hug their own labels ("buttons should not be
+   large, make it according to words") — no half-row fill, no full-width bar. */
+.form-actions .btn { flex: 0 1 auto; }
 .image-multi-upload { display: flex; flex-wrap: wrap; gap: 9px; }
 .image-multi-thumb { position: relative; width: 74px; height: 74px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
 .image-multi-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .image-multi-cover { position: absolute; top: 5px; left: 5px; padding: 2px 7px; border-radius: 7px; background: var(--green); color: var(--black); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
-.image-multi-remove { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(10, 10, 10, .78); color: var(--white); cursor: pointer; }
+.image-multi-remove { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .78); color: var(--white); cursor: pointer; }
 .image-multi-remove:hover { background: rgba(242, 123, 116, .9); }
 /* Photo sources. Every "add a photo" control is now a real button that asks
    camera-or-gallery first (see components/ImageSourcePicker.jsx), so the four
@@ -2426,7 +2434,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .registration-photos { display: flex; flex-wrap: wrap; gap: 9px; }
 .registration-photo { position: relative; width: 74px; height: 74px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
 .registration-photo img { width: 100%; height: 100%; object-fit: cover; }
-.registration-photo > button { position: absolute; top: 4px; right: 4px; width: 21px; height: 21px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: var(--white); background: rgba(10, 10, 10, .78); cursor: pointer; }
+.registration-photo > button { position: absolute; top: 4px; right: 4px; width: 21px; height: 21px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: var(--white); background: rgba(0, 0, 0, .78); cursor: pointer; }
 .registration-photo-add { width: 74px; height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0; border: 1px dashed rgba(241, 185, 108, .45); border-radius: 12px; color: var(--gold); background: transparent; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
 .registration-photo-add:hover, .registration-photo-add:focus-visible { background: rgba(241, 185, 108, .07); }
 .image-source-sheet { display: flex; flex-direction: column; gap: 14px; }
@@ -2439,7 +2447,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .image-source-option strong { font-size: 14px; }
 .image-source-option small { color: var(--muted); font-size: 12px; }
 .image-multi-add { position: relative; width: 74px; height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px dashed rgba(110, 209, 158, .45); border-radius: 12px; color: var(--green); background: rgba(110, 209, 158, .05); font-size: 11px; font-weight: 600; cursor: pointer; }
-.product-more-images { position: absolute; top: 8px; right: 8px; padding: 3px 8px; border-radius: 8px; background: rgba(10, 10, 10, .82); color: var(--white); font-size: 11px; font-weight: 600; backdrop-filter: blur(6px); }
+.product-more-images { position: absolute; top: 8px; right: 8px; padding: 3px 8px; border-radius: 8px; background: rgba(0, 0, 0, .82); color: var(--white); font-size: 11px; font-weight: 600; backdrop-filter: blur(6px); }
 .switch-form-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .switch-form-row > span { display: flex; flex-direction: column; gap: 4px; }
 .switch-form-row strong { color: var(--white); font-size: 14px; }
@@ -2488,11 +2496,14 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
 .confirm-icon { width: 46px; height: 46px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--gold); background: var(--gold-wash); border: 1px solid var(--line-strong); }
 .confirm-sheet h2 { margin: 0; color: var(--white); font-size: 16px; line-height: 1.3; letter-spacing: -.02em; }
 .confirm-sheet p { margin: 8px 0 0; color: var(--muted-light); font-size: 12px; line-height: 1.55; }
-.confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 18px; }
-.confirm-btn { min-height: 48px; padding: 0 12px; border-radius: 14px; font-size: 14px; font-weight: 600; letter-spacing: .01em; transition: transform .18s, background .18s, opacity .18s; }
+/* A confirm dialog's pair: two word-sized pills on the right, never two
+   half-sheet slabs ("buttons should not be large, make it according to
+   words"). */
+.confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+.confirm-btn { min-height: 44px; padding: 0 18px; border-radius: 14px; font-size: 14px; font-weight: 600; letter-spacing: .01em; transition: transform .18s, background .18s, opacity .18s; }
 .confirm-btn:active { transform: scale(.98); }
 .confirm-cancel { color: var(--white); background: var(--card-raised); border: 1px solid var(--line); }
-.confirm-cancel:hover { background: var(--card-raised); }
+.confirm-cancel:hover { background: var(--gold-wash); }
 .confirm-ok { color: var(--black); background: var(--gold); }
 .confirm-ok:hover { background: var(--gold-soft); }
 .confirm-danger .confirm-icon { color: var(--red); background: rgba(242, 123, 116, .12); border-color: rgba(242, 123, 116, .34); }
@@ -2680,7 +2691,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
   .home-topline > div:first-child { flex: 1 1 180px; }
   .home-actions { margin-left: auto; }
   /* Mobile salon-card balance: the wait time keeps the left edge; Share and a
-     compact Book now sit on the right. The booking CTA is a card helper, not a
+     compact Explore Salon sits on the right. The CTA is a card helper, not a
      banner — a full-width 38px button dwarfed the card content it belonged to. */
   .salon-card-footer { flex-wrap: nowrap; gap: 10px; }
   .salon-card .wait-copy, .salon-card .salon-hours-copy { flex: 1 1 auto; min-width: 0; font-size: 11px; }
@@ -2718,10 +2729,10 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
   /* Width and padding shrink to fit a phone; the TYPE does not. A 12.5px label
      here and a 13px one on a laptop is the "font is different" the client saw,
      so every one of these keeps the shared 13px / 12px. */
-  .editor-actions .btn, .delay-actions .btn, .request-actions > div .btn, .sticky-continue .btn, .schedule-total .btn { flex: 1 1 100%; width: 100%; }
+  .editor-actions .btn, .delay-actions .btn, .request-actions > div .btn, .sticky-continue .btn, .schedule-total .btn { flex: 0 1 auto; width: auto; }
   .btn { padding-right: 14px; padding-left: 14px; }
   .btn-small { padding-right: 11px; padding-left: 11px; }
-  .subscription-continue { min-height: 48px; }
+  .subscription-continue { min-height: 44px; }
   .toast { max-width: 100%; }
 }
 
@@ -2736,7 +2747,7 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
   .site-footer-grid { gap: 18px 11px; }
   .workspace-content { padding-right: max(12px, var(--safe-right)); padding-left: max(12px, var(--safe-left)); }
   .mobile-shell-bar { padding-right: max(14px, var(--safe-right)); padding-left: max(14px, var(--safe-left)); }
-  .confirm-actions { grid-template-columns: 1fr; }
+  .confirm-actions { flex-direction: column; align-items: flex-end; }
   .confirm-ok { order: -1; }
   .home-actions { gap: 4px; }
   .gender-toggle-label { display: none; }
@@ -2759,14 +2770,14 @@ a.store-badge:hover { border-color: var(--gold); background: var(--black); }
   .product-manage-row > div:last-child { margin-left: auto; }
 
   .request-actions > div, .delay-actions { flex-direction: column; }
-  .request-actions > div .btn, .delay-actions .btn { width: 100%; }
+  .request-actions > div .btn, .delay-actions .btn { width: auto; }
   .form-two-col, .form-three-col { grid-template-columns: 1fr; gap: 10px; }
   .editor-section { padding: 14px 11px; }
   .collapsible-title h2 { font-size: 16px; }
   .type-option-grid { gap: 5px; }
   .type-option-grid button { padding: 0 4px; font-size: 11px; }
   .sticky-continue, .schedule-total { align-items: stretch; flex-direction: column; }
-  .sticky-continue .btn, .schedule-total .btn { width: 100%; }
+  .sticky-continue .btn, .schedule-total .btn { width: auto; }
   /* Queue card on the narrowest iPhones: the row still carries every detail, so
      it tightens the chrome (avatar, padding, label size) instead of dropping it. */
   .queue-card { gap: 11px; padding: 12px 11px 11px 12px; }
@@ -2889,8 +2900,8 @@ img.image-fallback-tile {
 .permission-gate-benefits span { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.45; color: var(--muted-light); }
 .permission-gate-benefits svg { flex: none; margin-top: 1px; color: var(--gold); }
 .permission-gate-steps { margin: 0 0 14px; }
-.permission-gate-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 16px; }
-.permission-gate-actions .btn { width: 100%; min-height: 48px; }
+.permission-gate-actions { display: grid; grid-template-columns: 1fr; justify-items: start; gap: 8px; margin-top: 16px; }
+.permission-gate-actions .btn { width: auto; min-height: 44px; }
 /* The sheet's secondary actions: a even two-column grid instead of a wrapping
    flex row. Four actions in one row on a 390px phone gave each ~60px, so
    "Copy support report" broke over three lines and every tile grew to 77px
@@ -3092,8 +3103,9 @@ img.image-fallback-tile {
   .buzzer-test-card .buzzer-test-button {
     grid-column: 1 / -1;
     grid-row: 2;
-    width: 100%;
-    min-height: 46px;
+    width: auto;
+    justify-self: start;
+    min-height: 44px;
     margin-top: 2px;
     border-radius: 12px;
     font-size: 12px;
@@ -3272,7 +3284,7 @@ img.image-fallback-tile {
 /* On the product frame's own black an `rgba(0,0,0,.66)` chip disappears, leaving
    a gold star and a number floating; the hairline ring makes it a chip on black
    and on a white product shot alike (the same treatment as "Out of stock"). */
-.shop-card-rating { position: absolute; z-index: 2; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 8px; background: rgba(10, 10, 10, .72); color: var(--white); font-size: 11px; font-weight: var(--weight-body); }
+.shop-card-rating { position: absolute; z-index: 2; right: 9px; bottom: 9px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 8px; background: rgba(0, 0, 0, .72); color: var(--white); font-size: 11px; font-weight: var(--weight-body); }
 .shop-card-rating svg { color: var(--gold); fill: var(--gold); }
 /* A sold-out product used to fade the WHOLE card to 60% — the name, the price
    and the ADD chip were as faint as the photo, which read as a broken card
@@ -3283,7 +3295,7 @@ img.image-fallback-tile {
 /* Centred on the photo, not parked along its bottom edge: the bottom-right
    corner belongs to the rating pill, and the two used to land on top of each
    other on any sold-out product that had a rating. */
-.shop-stock-veil { position: absolute; z-index: 2; inset: 50% auto auto 50%; transform: translate(-50%, -50%); padding: 5px 11px; border-radius: 999px; background: rgba(10, 10, 10, .86); color: var(--muted-light); font-size: 11px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.shop-stock-veil { position: absolute; z-index: 2; inset: 50% auto auto 50%; transform: translate(-50%, -50%); padding: 5px 11px; border-radius: 999px; background: rgba(0, 0, 0, .86); color: var(--muted-light); font-size: 11px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .shop-card-body { display: flex; flex-direction: column; gap: 0; flex: 1; padding: 9px 10px 10px; }
 .shop-card-body h3 { margin: 0; font-size: 14px; font-weight: var(--weight-medium); line-height: 18px; color: var(--white); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; }
 .shop-card-body h3:hover { color: var(--gold); }
@@ -3661,7 +3673,7 @@ img.image-fallback-tile {
 .shop-bill-row.total strong { font-size: 14px; font-weight: var(--weight-heading); }
 .shop-bill-saved { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--green); font-size: 11px; font-weight: var(--weight-body); }
 
-.shop-proceed-button { width: 100%; }
+.shop-proceed-button { width: auto; }
 
 /* ── Checkout ── */
 .shop-address-card { padding: 15px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
@@ -3766,7 +3778,7 @@ img.image-fallback-tile {
 .shop-order-item > span { color: var(--muted-light); font-size: 12px; font-weight: 600; }
 .shop-order-bill { margin-top: 10px; padding-top: 4px; border-top: 1px dashed var(--line); }
 .shop-order-address p, .shop-order-payment p { margin: 4px 0 0; color: var(--muted-light); font-size: 12px; line-height: 1.5; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.shop-cancel-button { width: 100%; margin-bottom: 10px; }
+.shop-cancel-button { width: fit-content; display: flex; margin: 0 auto 10px; }
 .shop-support-note { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .shop-support-note svg { color: var(--green); flex: none; }
 .shop-support-note a { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-weight: 600; }
@@ -3795,7 +3807,7 @@ img.image-fallback-tile {
 /* An unpinned map is still a map: it shows the area the pin should be dropped
    in (and says so) instead of the old grey "no location saved" box. */
 .location-map-unpinned iframe { filter: grayscale(.35) brightness(.86); }
-.location-map-badge { position: absolute; z-index: 3; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 8px; background: rgba(10, 10, 10, .86); color: var(--muted-light); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.location-map-badge { position: absolute; z-index: 3; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 8px; background: rgba(0, 0, 0, .86); color: var(--muted-light); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
 
 /* ── Pin picker ─────────────────────────────────────────────────────────────
    Plain OpenStreetMap raster tiles (see src/lib/tileMap.js): pan with a drag,
@@ -3807,9 +3819,9 @@ img.image-fallback-tile {
 .location-picker-map.is-dragging { cursor: grabbing; }
 .location-picker-tile { position: absolute; z-index: 1; width: 256px; height: 256px; max-width: none; pointer-events: none; }
 .location-picker-pin { position: absolute; z-index: 5; display: grid; place-items: center; color: var(--gold); transform: translate(-50%, -100%); filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .65)); pointer-events: none; }
-.location-picker-hint { position: absolute; z-index: 4; left: 50%; bottom: 10px; max-width: calc(100% - 22px); padding: 5px 10px; border-radius: 9px; background: rgba(10, 10, 10, .84); color: var(--green); font-size: 11px; font-weight: 600; text-align: center; transform: translateX(-50%); }
+.location-picker-hint { position: absolute; z-index: 4; left: 50%; bottom: 10px; max-width: calc(100% - 22px); padding: 5px 10px; border-radius: 9px; background: rgba(0, 0, 0, .84); color: var(--green); font-size: 11px; font-weight: 600; text-align: center; transform: translateX(-50%); }
 .location-picker-tools { position: absolute; z-index: 6; top: 8px; right: 8px; display: grid; gap: 4px; }
-.location-picker-tools button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: rgba(10, 10, 10, .9); color: var(--white); cursor: pointer; }
+.location-picker-tools button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: rgba(0, 0, 0, .9); color: var(--white); cursor: pointer; }
 .location-picker-tools button:hover:not(:disabled) { border-color: rgba(110, 209, 158, .5); color: var(--green); }
 .location-picker-tools button:disabled { opacity: .4; cursor: default; }
 /* OSM's tile policy needs the credit to stay on the map. */
@@ -4134,10 +4146,10 @@ img.image-fallback-tile {
   .salon-card-footer { flex: none; margin-top: auto; }
   .salon-card .salon-hours-copy,
   .salon-card .card-share-button { display: none; }
-  .salon-card-cta { width: 100%; }
+  .salon-card-cta { width: auto; flex: none; margin-left: auto; }
   /* The card's one action is a full-width bar on a phone; its colour, radius and
      type come from the shared rule so a laptop and a phone print it identically. */
-  .card-book-button { width: 100%; white-space: nowrap; }
+  .card-book-button { width: auto; white-space: nowrap; }
   /* The closed / on-break state is the outlined gold pill (see
      .card-book-button.disabled above) — one rule for both widths. */
 
@@ -4547,7 +4559,7 @@ h1, h2, h3 { text-wrap: balance; }
   .sticky-continue,
   .schedule-total { flex-direction: column; align-items: stretch; gap: 10px; }
   .sticky-continue .btn,
-  .schedule-total .btn { width: 100%; justify-content: center; }
+  .schedule-total .btn { width: auto; justify-content: center; }
 }
 
 /* ── Type scale across the breakpoints ──────────────────────────────────────
@@ -4693,9 +4705,10 @@ h1, h2, h3 { text-wrap: balance; }
    "Choose a time", "Review & confirm"), 14px on a 44px pill in the review sheet
    ("Send request"), and a 100%-wide block on the shop checkout ("Place order").
    One rule draws all of them now — the same 14px SemiBold on the same 44px gold
-   pill — and none of them fills the bar it sits in: the pill is sized by its own
-   label, centred, with a 208px floor so the shortest label still reads as a
-   button rather than a chip. */
+   pill — and none of them fills the bar it sits in: the pill is exactly as wide
+   as its own label. The old 208px floor is gone too: "buttons should not be
+   large, make it according to words" — a 22px pad either side of the words is
+   the whole measurement. */
 .sticky-continue .btn,
 .schedule-total .btn,
 .booking-review-actions .btn:not(.btn-secondary),
@@ -4705,11 +4718,13 @@ h1, h2, h3 { text-wrap: balance; }
   /* A wrapped line of the sticky bar has one item in it, so the auto margins
      are what keep the pill centred under the label instead of left-aligned. */
   margin-inline: auto;
-  width: auto;
-  min-width: 208px;
+  /* `fit-content`, not `auto`: two of these are block-level boxes (the shop's
+     Place order is a `display: flex`), where `auto` would mean "the full row". */
+  width: fit-content;
+  min-width: 0;
   max-width: 100%;
   min-height: 44px;
-  padding: 0 24px;
+  padding: 0 22px;
   font-size: 14px;
   line-height: 1.2;
 }

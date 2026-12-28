@@ -45,12 +45,15 @@ describe('the salon profile editor footer', () => {
     expect(actions).not.toMatch(/background:\s*rgba\(/);
   });
 
-  it('stacks the two buttons as full-width phone targets', () => {
-    // The 1023px block is where every phone action row folds to one button per
-    // line; the editor's pair is in that list.
+  it('keeps Cancel and Save as small as their words', () => {
+    // "Buttons should not be large, make it according to words." The pair stacks
+    // one per line in the sticky bar, but each pill is only as wide as its
+    // label — the editor footer used to stretch both to the full width.
     const phoneBlock = css.slice(css.indexOf('@media (max-width: 1023px)'));
     expect(phoneBlock).toContain('.editor-actions .btn, .delay-actions .btn');
-    expect(phoneBlock).toContain('.editor-actions .btn, .delay-actions .btn, .request-actions > div .btn, .sticky-continue .btn, .schedule-total .btn { flex: 1 1 100%; width: 100%; }');
+    expect(phoneBlock).toContain('.editor-actions .btn, .delay-actions .btn, .request-actions > div .btn, .sticky-continue .btn, .schedule-total .btn { flex: 0 1 auto; width: auto; }');
+    // …and nothing in the file stretches an editor button to the full width.
+    expect(css).not.toMatch(/\.editor-actions \.btn[^{]*\{[^}]*width:\s*100%/);
   });
 
   it('does not reserve 100px for a bottom nav the utility shell never draws', () => {

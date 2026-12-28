@@ -1,10 +1,12 @@
 // The client's palette, locked shut.
 //
 // "Make the website use exactly the same colours as the mobile app… Use only
-// black and gold colours. Do not add any other colour to the website or the
-// app." Every colour the site paints is therefore one of twelve values (or a
-// tint of one). This test reads the stylesheet's declarations — not its prose —
-// and fails the moment a thirteenth colour is typed anywhere in `src`.
+// black and gold colours." then "remove all grey colour, make completely
+// black". Every colour the site paints is therefore black, white, gold, a
+// status red/green, or the one light product tile (or a tint of one) — and no
+// step of grey is among them. This test reads the stylesheet's declarations —
+// not its prose — and fails the moment a grey or a thirteenth colour is typed
+// anywhere in `src`.
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 
@@ -23,13 +25,13 @@ const token = (name) => {
 const PALETTE = {
   '--black': '#000000',
   '--card': '#000000',
-  '--card-raised': '#0a0a0a',
-  '--line': 'rgba(255, 255, 255, 0.10)',
+  '--card-raised': '#000000',
+  '--line': 'rgba(241, 185, 108, 0.18)',
   '--gold': '#f1b96c',
   '--gold-soft': '#f8cd94',
   '--gold-wash': 'rgba(241, 185, 108, 0.12)',
-  '--muted': '#9aa1a3',
-  '--muted-light': '#c6cbcc',
+  '--muted': '#ffffff',
+  '--muted-light': '#ffffff',
   '--white': '#ffffff',
   '--red': '#f27b74',
   '--green': '#6ed19e',
@@ -39,31 +41,35 @@ const PALETTE = {
 // Solid colours a declaration may still type directly: the palette above plus
 // the two tints of it that are the same colour thinned (a gold hairline and the
 // page black). Everything else must be a `var(--token)`.
+// The grey values this file used to paint (`#0a0a0a`, `#9aa1a3`, `#c6cbcc`)
+// are deliberately absent: a declaration that retypes one now fails, which is
+// the point of the exercise.
 const SOLID = new Set([
-  '#000000', '#0a0a0a', '#f4f4f4',
+  '#000000', '#f4f4f4',
   '#f1b96c', '#f8cd94',
-  '#9aa1a3', '#c6cbcc',
   '#ffffff', '#f27b74', '#6ed19e',
 ]);
 // …and the RGB triples a tint may be built from. They are the palette colours,
 // so an alpha value never introduces a thirteenth colour.
 const TRIPLES = new Set([
-  '0,0,0', '10,10,10', '244,244,244',
+  '0,0,0', '244,244,244',
   '255,255,255', '241,185,108', '248,205,148',
-  '154,161,163', '198,203,204', '242,123,116', '110,209,158',
+  '242,123,116', '110,209,158',
 ]);
 
 describe('the palette', () => {
   it('is the client’s list, value for value', () => {
     expect(token('--black')).toBe('#000000');
     expect(token('--card')).toBe('#000000');
-    expect(token('--card-raised')).toBe('#0a0a0a');
-    expect(token('--line')).toBe('rgba(255, 255, 255, 0.10)');
+    // A raised tile is the page black; an edge is the gold hairline.
+    expect(token('--card-raised')).toBe('#000000');
+    expect(token('--line')).toBe('rgba(241, 185, 108, 0.18)');
     expect(token('--gold')).toBe('#f1b96c');
     expect(token('--gold-soft')).toBe('#f8cd94');
     expect(token('--gold-wash')).toBe('rgba(241, 185, 108, 0.12)');
-    expect(token('--muted')).toBe('#9aa1a3');
-    expect(token('--muted-light')).toBe('#c6cbcc');
+    // Secondary copy is white: no line of type may be grey.
+    expect(token('--muted')).toBe('#ffffff');
+    expect(token('--muted-light')).toBe('#ffffff');
     expect(token('--white')).toBe('#ffffff');
     expect(token('--red')).toBe('#f27b74');
     expect(token('--green')).toBe('#6ed19e');
@@ -91,7 +97,7 @@ describe('the palette', () => {
         continue;
       }
       if (name === '--line-strong') {
-        expect(token('--line-strong')).toBe('rgba(241, 185, 108, 0.30)');
+        expect(token('--line-strong')).toBe('rgba(241, 185, 108, 0.38)');
         continue;
       }
       expect(Object.keys(PALETTE), `${name} is not in the palette`).toContain(name);
