@@ -417,6 +417,21 @@ left-hugging column the rail exists to remove.
   and `clamp(30px, 2vw, 36px)` on a wide screen, and `.section-heading h2` steps
   22px → 24px with it.
 
+**The promo strip shows the whole creative from 640px up.** The ads are 3:2
+landscape (6240×4160 and 1500×1000), so a full-width strip on a 1440px laptop is
+~4.5:1 — `object-fit: cover` there scaled the artwork about three times and cut
+"Salon Booking &" off the top of the card and the gold call to action off the
+bottom ("images not showing correctly, it properly fit in mobile device, but
+laptop devices not look good"). The strip is `contain` at every width and, from
+640px, capped to `min(760px, var(--ad-max-height) × var(--ad-ratio))`: the frame
+*is* the artwork's shape, so a laptop shows the same complete creative a phone
+does, just larger — a 760 × 507 card that shares the 760px cap (and the left
+edge) of the search field beneath it, with page black around it instead of
+blurred panels. Phones are untouched; their screen is narrower than the cap.
+`src/styles.adCarousel.test.js` (4) fails if `cover` comes back, if the cap
+loses its 640px home, or if the laptop budget stops being the last word on
+`--ad-max-height`.
+
 A button is the one label that does **not** step: `.btn` is 14px SemiBold at
 320px and at 1920px, because "the font is different" was a client complaint.
 `styles.buttonParity.test.js` still fails if any block re-types it.

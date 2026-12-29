@@ -310,10 +310,11 @@ function AdCarousel({ ads }) {
         <div className="ad-track" style={{ transform: `translateX(-${active * 100}%)` }}>
           {slides.map((src, index) => (
             <div className="ad-slide" key={`${src}-${index}`}>
-              {/* Phones/tablets: `contain` in an exact-ratio strip — the FULL
-                  artwork, never cropped. Laptop and up (media query in
-                  styles.css): the image fills the full-width strip with a
-                  centered crop, so no dead side panels on large screens. */}
+              {/* `contain` in a strip whose shape IS the artwork's — the FULL
+                  picture, never cropped, on every device. The wrap is capped to
+                  the width that ratio allows at the device's height budget and
+                  centred (see the end of styles.css), so a laptop shows the
+                  same complete creative a phone does, just larger. */}
               <span className="ad-backdrop" style={{ backgroundImage: `url("${src}")` }} aria-hidden="true" />
               <ImageWithFallback src={src} fallback="" alt="" className="ad-image" loading="eager" ref={slideRef(`${src}-${index}`)} onLoad={readRatio(`${src}-${index}`)} />
             </div>
