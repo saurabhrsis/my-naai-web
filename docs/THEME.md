@@ -21,7 +21,8 @@ page black, and a secondary line of type is white. The app's table:
 | --- | --- | --- |
 | Black (page, card, panel) | `#000000` | page background, salon card, search box, panels |
 | Card raised | `#000000` | image placeholders, avatars, skeletons — the page black, not a shade of it |
-| Line / border | `rgba(241,185,108,0.18)` | card and field borders, dividers: the app's gold hairline |
+| Line / border | `rgba(241,185,108,0.18)` | field borders, dividers: the gold hairline |
+| Salon card line | `rgba(255,255,255,0.18)` | the salon card's own edge — the app's neutral hairline, sampled from the reference screenshot (≈ `#2e2e2e` on black) |
 | Gold | `#F1B96C` | buttons, accents, icons, active tab |
 | Gold soft | `#F8CD94` | hover on gold, type badge text, completed status |
 | Gold wash | `rgba(241,185,108,0.12)` | retired as a fill — see "perfectly black" below; the token stays defined for old references |
@@ -39,7 +40,8 @@ In `src/styles.css` those are the tokens, one per value:
 | `--black` | `#000000` | the page. Not "very dark grey" — black |
 | `--panel` / `--card` | `#000000` | panels, cards, fields: the page black, separated by the hairline and nothing else |
 | `--card-raised` | `#000000` | image placeholders, avatars, skeletons — a raised tile is the page black; a hover keeps it black and brightens its hairline |
-| `--line` | `rgba(241, 185, 108, 0.18)` | the gold hairline that separates two black surfaces, exactly as in the app. Never a white one: white thinned is grey |
+| `--line` | `rgba(241, 185, 108, 0.18)` | the gold hairline that separates two black surfaces (fields, dividers, most cards) |
+| `--line-app` | `rgba(255, 255, 255, 0.18)` | the **salon card's** edge, and only it: the app's own neutral hairline, sampled from the client's reference screenshot (the card edge there reads ≈ `#2a2a2a`–`#434343` over the card). "in salon card, border to card are in golden, we need in black white, check the app old border color, we need same exactly." It is the one white wash in the file, and it is a 1px line, never a fill |
 | `--line-strong` | `rgba(241, 185, 108, 0.38)` | the same hairline, one step brighter (a field's edge, a callout) |
 | `--gold` | **`#f1b96c`** | the one accent: the primary button, active tab, eyebrow, prices |
 | `--gold-soft` | `#f8cd94` | hover of a gold thing |

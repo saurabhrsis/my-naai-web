@@ -100,6 +100,14 @@ describe('the palette', () => {
         expect(token('--line-strong')).toBe('rgba(241, 185, 108, 0.38)');
         continue;
       }
+      if (name === '--line-app') {
+        // The app's own card edge, sampled from the client's reference
+        // screenshot: white at 18% over black (≈ #2e2e2e). One role only — the
+        // salon card's hairline — and the client asked for it by name: "border
+        // to card are in golden, we need in black white… same as app".
+        expect(token('--line-app')).toBe('rgba(255, 255, 255, 0.18)');
+        continue;
+      }
       expect(Object.keys(PALETTE), `${name} is not in the palette`).toContain(name);
     }
   });
