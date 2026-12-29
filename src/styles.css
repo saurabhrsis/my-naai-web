@@ -44,6 +44,12 @@
   --card-raised: #000000;        /* nothing is a shade of black: a raised tile is the page black */
   --product-tile: #f4f4f4;       /* light frame behind product photos */
   --line: rgba(241, 185, 108, 0.18);          /* borders and dividers: the gold hairline, never a grey one */
+  /* The app's OWN card edge, sampled from the client's reference screenshot:
+     the salon cards there are a white hairline at ~18% over the card, which
+     renders around #2e2e2e on black — never a gold one. "in salon card, border
+     to card are in golden, we need in black white, check the app old border
+     color, we need same exactly." One token, used by the salon card only. */
+  --line-app: rgba(255, 255, 255, 0.18);
   --line-strong: rgba(241, 185, 108, 0.38);   /* the same hairline, one step brighter */
   --gold: #f1b96c;               /* buttons, accents, active states */
   --gold-soft: #f8cd94;          /* hover on gold */
@@ -706,8 +712,10 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 /* Full width at every size — a card that hugs one side of the phone (the
    left-aligned look reported on mobile) usually means the grid item never
    stretched, so it is pinned explicitly here. */
-.salon-card { width: 100%; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--card); transition: transform .22s, border .22s, box-shadow .22s; }
-.salon-card:hover { transform: translateY(-3px); border-color: rgba(241,185,108,.28); box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.salon-card { width: 100%; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line-app); border-radius: 20px; background: var(--card); transition: transform .22s, border .22s, box-shadow .22s; }
+/* Hover lifts the card and deepens its shadow; the edge stays the app's neutral
+   hairline (a gold edge on tap is what the client reported). */
+.salon-card:hover { transform: translateY(-3px); border-color: var(--line-app); box-shadow: 0 12px 30px rgba(0,0,0,.2); }
 /* One 16:10 frame everywhere instead of five hard-coded pixel heights (157 /
    177 / 195 / 205 / 220) that gave the same photo a different crop on every
    breakpoint. The plain `height` stays as the fallback for browsers without
@@ -4166,7 +4174,7 @@ img.image-fallback-tile {
     border-radius: 16px;
     background: var(--black);
   }
-  .salon-card:hover { transform: none; border-color: var(--line); }
+  .salon-card:hover { transform: none; border-color: var(--line-app); }
   /* A square thumbnail, not a full-height strip. The photo used to run the whole
      height of the card at 104px wide, so a landscape salon shot was cropped to a
      narrow portrait slice and the picture stood taller than anything else on

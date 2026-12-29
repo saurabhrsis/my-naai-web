@@ -61,10 +61,15 @@ const strayColours = value => {
 
 describe('black everywhere, never grey', () => {
   it('paints no surface — and draws no edge — with a white wash', () => {
-    // There is no `rgba(255, 255, 255, …)` left anywhere in the file: a thinned
-    // white is what "grey" was, whether it filled a panel or drew a hairline.
+    // A thinned white is what "grey" was, whether it filled a panel or drew a
+    // hairline. There is exactly one exception, and the client asked for it by
+    // name: `--line-app`, the app's own salon-card edge ("border to card are in
+    // golden, we need in black white… check the app old border color").
     const whites = [...css.matchAll(/rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([\d.]+)\s*\)/g)];
-    expect(whites.map(match => match[0])).toEqual([]);
+    expect(whites.map(match => match[0])).toEqual(['rgba(255, 255, 255, 0.18)']);
+    expect(whites.length).toBe(1);
+    // It is a line token, declared once — never inlined anywhere else.
+    expect(css.match(/rgba\(255, 255, 255, 0\.18\)/g).length).toBe(1);
     // The edge is the app's gold hairline.
     expect(token('--line')).toBe('rgba(241, 185, 108, 0.18)');
     expect(token('--line-strong')).toBe('rgba(241, 185, 108, 0.38)');
