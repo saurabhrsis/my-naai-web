@@ -655,11 +655,10 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .search-field input { min-width: 0; flex: 1; height: 44px; border: 0; outline: 0; color: var(--white); background: transparent; font-size: 14px; }
 .search-field input::placeholder { color: var(--muted); }
 .search-field button { display: flex; padding: 2px; color: var(--muted); background: transparent; }
-/* The banner is a FULL-WIDTH strip on every device: on phones the strip is
-   exactly the artwork's shape; the device's height budget caps taller
-   strips. Below 1024px the whole artwork stays visible and any leftover
-   sides get the blurred copy of it (`.ad-backdrop`); on laptop and larger
-   the image itself fills the strip (cover — see .ad-image). Per-device
+/* The banner is a full-width strip on a phone, where the strip is exactly the
+   artwork's shape. From 640px up it is capped to the shape the artwork has at
+   the device's height budget, so it stays a card instead of a 4.5:1 band that
+   could only be filled by cropping (see the end of this file). Per-device
    height budgets in the media queries below. */
 .ad-carousel-wrap {
   --ad-max-height: 280px;
@@ -670,20 +669,23 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .ad-carousel:active { cursor: grabbing; }
 .ad-track { display: flex; transition: transform .35s ease; }
 /* Slide: the strip takes the artwork's own ratio (measured, clamped; min
-   across the slide set so the page never jumps between slides) up to the
-   device's height budget. When the budget caps a wide strip, `contain` shows
-   the complete artwork centered and the blurred backdrop fills the leftover
-   sides — full image, no crop, no black. */
+   across the slide set so the page never jumps between slides). The wrap is
+   capped to the width that ratio allows at the height budget (the 640px block
+   near the end of this file), so the strip and the artwork share one shape — the
+   complete picture, no crop, and no leftover sides for the backdrop to fill. */
 .ad-slide { position: relative; min-width: 100%; height: auto; aspect-ratio: var(--ad-ratio, 1.5); min-height: 120px; max-height: var(--ad-max-height, 280px); overflow: hidden; background: var(--card-raised); }
 .ad-backdrop { position: absolute; inset: -8%; background-position: center; background-size: cover; filter: blur(26px) saturate(1.15); opacity: .95; }
-/* Phones/tablets keep the artwork's exact shape (contain = whole image, no
-   crop). On LAPTOP AND LARGER the image itself fills the full-width strip —
-   the centered crop trims only the top/bottom edges (the creatives carry
-   their message in the middle), so there are never dead side panels. */
+/* The artwork is shown WHOLE at every width — `contain`, never `cover`. The
+   creatives are 3:2 landscape (ad1–ad3 are 6240×4160 / 1500×1000), so a
+   full-width strip on a 1440px laptop is ~4.5:1: `cover` there zoomed the
+   artwork about three times and cut the message out of it — "images not showing
+   correctly, it properly fit in mobile device, but laptop devices not look
+   good". The strip is therefore capped to the width the artwork has at the
+   device's height budget (`--ad-max-height` × its own ratio, the 640px block
+   near the end of this file), so the frame has the ad's exact shape: whole image,
+   no crop and no blurred side panels. On a phone the cap is wider than the
+   screen, so nothing changes there. */
 .ad-image { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
-@media (min-width: 1024px) {
-  .ad-image { object-fit: cover; object-position: center; }
-}
 .carousel-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
 .carousel-dot { width: 7px; height: 7px; padding: 0; border-radius: 7px; background: rgba(241, 185, 108, .30); }
 .carousel-dot.active { width: 18px; background: var(--gold); }
@@ -4898,9 +4900,41 @@ h1, h2, h3 { text-wrap: balance; }
   .forced-renewal-footer { margin-right: auto; margin-left: auto; }
 }
 
+/* ══ The promo strip shows the whole artwork ═════════════════════════════════
+   The creatives are 3:2 landscape. A full-width strip is ~4.5:1 on a 1440px
+   laptop, and the old `object-fit: cover` filled it by scaling the picture up
+   about three times and cropping the top and bottom away — "Salon Booking &"
+   ran out of the top of the card and the gold call to action was sliced in
+   half. "it properly fit in mobile device, but laptop devices not look good."
+
+   From 640px up the strip is capped to the width the artwork's own ratio allows
+   at the device's height budget, and to 760px — the same cap the search field
+   beside it has, so the banner, the field and the greeting share one left edge
+   and one column:
+
+     tablet   ~700 available > cap 630  → a 630 × 420 card
+     laptop   1360 available > cap 760  → a 760 × 507 card (the 1024px block
+             below raises the height budget to 520px / 58vh for it)
+
+   `contain` then has nothing to letterbox (the frame IS the ratio), so the
+   blurred `.ad-backdrop` never shows there either — nothing but page black
+   around the artwork. A phone is untouched: its screen is narrower than the
+   cap, so the strip is the full-width card it already was. */
+@media (min-width: 640px) {
+  .ad-carousel-wrap {
+    max-width: min(760px, calc(var(--ad-max-height) * var(--ad-ratio, 1.5)));
+    --ad-max-height: min(420px, 46vh);
+  }
+}
 @media (min-width: 1024px) {
   /* The phone nav is gone from here up, so the clearance for it goes too. */
   .workspace-content { padding-bottom: max(36px, var(--safe-bottom)); }
+
+  /* The promo strip gets a hero budget on a laptop (520px, 58vh on a short
+     window) — taller than the 340/420 the tablet and 1200px blocks set above,
+     so it has to be said here, after them. The strip's width follows from this
+     number and the artwork's ratio (the 640px block above). */
+  .ad-carousel-wrap { --ad-max-height: min(520px, 58vh); }
 
   /* One rail, centred by `.screen`'s own `margin: 0 auto`. */
   .bookings-screen,

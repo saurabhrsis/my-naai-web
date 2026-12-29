@@ -80,8 +80,12 @@ describe('appointment cards — the ticket anatomy', () => {
   it('pairs the facts up once there is room for two columns', () => {
     const wide = css.slice(css.indexOf('@media (min-width: 520px)'));
     expect(wide).toContain('.booking-facts { grid-template-columns: repeat(2, minmax(0, 1fr));');
-    const ipad = css.slice(css.indexOf('@media (min-width: 1024px)'));
-    expect(ipad).toContain('.booking-facts { grid-template-columns: repeat(3, minmax(0, 1fr));');
+    // The three-across row is the tablet step (760px+). Assert the query that
+    // actually wraps the rule — slicing from some later `min-width: 1024px`
+    // block only ever proved the declaration existed *before* it.
+    const factsAt = css.indexOf('.booking-facts { grid-template-columns: repeat(3, minmax(0, 1fr));');
+    expect(factsAt).toBeGreaterThan(-1);
+    expect(css.slice(css.lastIndexOf('@media', factsAt), factsAt)).toContain('min-width: 760px');
   });
 
   it('keeps all five families on the same 20px surface', () => {
