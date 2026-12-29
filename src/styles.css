@@ -4926,6 +4926,40 @@ h1, h2, h3 { text-wrap: balance; }
     --ad-max-height: min(420px, 46vh);
   }
 }
+/* ══ The laptop hero is two columns ═══════════════════════════════════════════
+   The banner can only be as wide as a 3:2 creative allows at the height budget
+   (760px at 520px tall), and a 760px card sitting in a 1360px page left a third
+   of the hero as bare black to its right — "add the blank space in right that
+   are not looking good". From 1024px up the band is a two-column grid instead:
+   the banner on the left, the greeting and the search control in the column
+   beside it.
+
+   The right column is centred against the banner by giving it a 1fr row above
+   and below (row 2 is the search itself), so the black above "SALON BOOKINGS,
+   SIMPLIFIED" is the same as the black under the Male/Female pill — the copy
+   reads as a hero block instead of a line floating at the top. `align-self:
+   end` on the greeting puts its baseline just above the search field.
+
+   Only when a campaign exists (`.has-ads`): with no ads the banner is not
+   rendered at all and the band stays the plain stack the rest of the site uses.
+   Phones and tablets keep that stack — this grid never leaves a 1024px block. */
+@media (min-width: 1024px) {
+  .home-hero-band.has-ads {
+    display: grid;
+    /* 440px is the narrowest the right column can be and still hold the search
+       field beside the Male/Female pill on one line (that pairing is a client
+       decision from the responsive pass — the toggle never goes back to a row
+       of its own). */
+    grid-template-columns: minmax(0, 760px) minmax(440px, 1fr);
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: 34px;
+  }
+  /* The banner owns the whole left column; the dots stay inside it. */
+  .home-hero-band.has-ads > .ad-carousel-wrap { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+  .home-hero-band.has-ads > .home-topline { grid-column: 2; grid-row: 1; align-self: end; margin: 0 0 20px; }
+  .home-hero-band.has-ads > .home-search-row { grid-column: 2; grid-row: 2; margin: 0; }
+}
+
 @media (min-width: 1024px) {
   /* The phone nav is gone from here up, so the clearance for it goes too. */
   .workspace-content { padding-bottom: max(36px, var(--safe-bottom)); }

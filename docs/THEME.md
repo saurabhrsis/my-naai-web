@@ -432,6 +432,17 @@ blurred panels. Phones are untouched; their screen is narrower than the cap.
 loses its 640px home, or if the laptop budget stops being the last word on
 `--ad-max-height`.
 
+**From 1024px the hero is two columns.** The banner can only be 760px wide at
+its height budget, which left a third of a 1360px hero as bare black to its
+right ("add the blank space in right that are not looking good"). With a live
+campaign (`.home-hero-band.has-ads`) the band is a grid: the banner in the left
+column, the greeting and the search control — field plus the Male/Female pill,
+still on one line — in the right one, and the copy centred against the banner by
+a `1fr` row above and below the search. With no campaign the banner is not
+rendered at all and the band is the plain stack; phones and tablets keep that
+stack. `src/styles.homeHero.test.js` (4) pins the columns, the row placement and
+that the grid never appears outside a 1024px block.
+
 A button is the one label that does **not** step: `.btn` is 14px SemiBold at
 320px and at 1920px, because "the font is different" was a client complaint.
 `styles.buttonParity.test.js` still fails if any block re-types it.
