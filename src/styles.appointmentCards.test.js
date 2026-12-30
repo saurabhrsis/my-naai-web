@@ -96,9 +96,11 @@ describe('appointment cards — the ticket anatomy', () => {
 });
 
 describe('salon booking requests — the card action and the details sheet', () => {
-  it('gives Details the gold outline the logout button wears, on black', () => {
+  it('gives Details the same hairline the logout button wears, on black', () => {
     const open = rule('.lead-open');
-    expect(open).toContain('border: 1px solid rgba(241, 185, 108, .45)');
+    // One decorative hairline in the whole app now — the client's cart edge,
+    // white at 10% — so this outline is the token, never a gold tint.
+    expect(open).toContain('border: 1px solid var(--line)');
     expect(open).toContain('min-height: 44px');
     expect(open).toContain('border-radius: 14px');
     expect(open).toContain('color: var(--gold)');

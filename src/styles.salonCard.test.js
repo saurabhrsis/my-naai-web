@@ -36,16 +36,15 @@ describe('the salon card is the app black', () => {
 
   it('keeps a hairline, so a black card still reads on the black page', () => {
     // '"in salon card, border to card are in golden, we need in black white,
-    // check the app old border color, we need same exactly." The card's edge is
-    // the app's own neutral hairline now — a white line at 18% over black
-    // (≈ #2e2e2e), sampled from the client's reference screenshot — and not the
-    // gold `--line` the rest of the UI draws with.
-    expect(base('.salon-card')).toContain('border: 1px solid var(--line-app)');
-    expect(base('.salon-card')).not.toContain('var(--line)');
+    // check the app old border color, we need same exactly." — and then "make
+    // every decorative border match the My Naai app's cart hairline". The card
+    // draws that one token, the same line every other border in the app uses;
+    // the separate 18% `--line-app` it briefly had is gone with the rest.
+    expect(base('.salon-card')).toContain('border: 1px solid var(--line)');
     // …and the hover keeps the same hue: no gold ring on tap or on desktop.
     const hovers = all('.salon-card:hover');
     for (const hover of hovers) expect(hover).not.toContain('241, 185, 108');
-    expect(hovers.some(hover => hover.includes('border-color: var(--line-app)'))).toBe(true);
+    expect(hovers.some(hover => hover.includes('border-color: var(--line)'))).toBe(true);
   });
 });
 

@@ -235,10 +235,11 @@ describe('tab names are whole at every width', () => {
     // The open one is outlined in gold, not filled as a slab.
     const active = body('.booking-mode-switch button.active');
     expect(active).toContain('color: var(--gold)');
-    // Black, not a gold wash: the chosen tab is told apart by its gold edge.
+    // Black, not a gold wash: the chosen tab is told apart by its gold type,
+    // and its edge is the app's one hairline like every other border.
     expect(active).toContain('background: var(--black)');
     expect(active).not.toContain('gold-wash');
-    expect(active).toContain('border-color: rgba(241, 185, 108, .55)');
+    expect(active).toContain('border-color: var(--line)');
     expect(active).not.toContain('background: var(--gold);');
     // No panel around them any more.
     const switchBox = body('.booking-mode-switch');

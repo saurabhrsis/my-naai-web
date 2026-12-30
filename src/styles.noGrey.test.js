@@ -62,17 +62,18 @@ const strayColours = value => {
 describe('black everywhere, never grey', () => {
   it('paints no surface — and draws no edge — with a white wash', () => {
     // A thinned white is what "grey" was, whether it filled a panel or drew a
-    // hairline. There is exactly one exception, and the client asked for it by
-    // name: `--line-app`, the app's own salon-card edge ("border to card are in
-    // golden, we need in black white… check the app old border color").
+    // hairline. There is exactly one exception, and it is the app's cart
+    // hairline the client asked for by name: `--line`, white at 10%. It is
+    // declared once, as a token, and never inlined.
     const whites = [...css.matchAll(/rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([\d.]+)\s*\)/g)];
-    expect(whites.map(match => match[0])).toEqual(['rgba(255, 255, 255, 0.18)']);
+    expect(whites.map(match => match[0])).toEqual(['rgba(255, 255, 255, 0.10)']);
     expect(whites.length).toBe(1);
     // It is a line token, declared once — never inlined anywhere else.
-    expect(css.match(/rgba\(255, 255, 255, 0\.18\)/g).length).toBe(1);
-    // The edge is the app's gold hairline.
-    expect(token('--line')).toBe('rgba(241, 185, 108, 0.18)');
-    expect(token('--line-strong')).toBe('rgba(241, 185, 108, 0.38)');
+    expect(css.match(/rgba\(255, 255, 255, 0\.10\)/g).length).toBe(1);
+    // The edge is that one hairline; the gold and the brighter step are gone.
+    expect(token('--line')).toBe('rgba(255, 255, 255, 0.10)');
+    expect(token('--line-strong')).toBe('');
+    expect(token('--line-app')).toBe('');
     // …and it is used as a line, never as a fill.
     for (const { value } of declarations('background(?:-color|-image)?')) {
       expect(value, `a background paints grey: ${value}`).not.toContain('255, 255, 255');
@@ -95,7 +96,7 @@ describe('black everywhere, never grey', () => {
     }
   });
 
-  it('draws every edge with the hairline or the gold hairline', () => {
+  it('draws every edge with the one hairline', () => {
     for (const { prop, value } of declarations('border(?:-top|-bottom|-left|-right|-color)?')) {
       expect(strayColours(value), `${prop}: ${value}`).toEqual([]);
       if (/rgba?\(/.test(value)) {

@@ -101,12 +101,12 @@ describe('phone home = the app screen', () => {
   });
 
   // "when Salon is closed, we are showing closed button give border color, like
-  // we have to logout". The closed / on-break CTA is the same outlined gold
-  // pill as Logout instead of a grey slab with an invisible hairline.
+  // we have to logout". The closed / on-break CTA is the same outlined pill as
+  // Logout, on the one hairline, with gold words instead of a grey slab.
   it('outlines the closed salon button the way Logout is outlined', () => {
     // One state rule for both widths, so a phone and a laptop print it alike.
     const closed = /\.card-book-button\.disabled \{([^}]*)\}/.exec(css)[1];
-    expect(closed).toContain('border-color: var(--gold)');
+    expect(closed).toContain('border-color: var(--line)');
     expect(closed).toContain('color: var(--gold)');
     expect(closed).toContain('background: transparent');
     // The open salon keeps the flat filled gold, so the two states still differ.
@@ -114,7 +114,9 @@ describe('phone home = the app screen', () => {
     expect(open).toContain('background: var(--gold)');
     expect(open).toContain('color: var(--black)');
     // The Logout pill it is matched to — also one treatment at every width now.
-    expect(css).toMatch(/\.customer-logout \{[^}]*border: 1px solid var\(--gold\)[^}]*color: var\(--gold\)[^}]*background: transparent/);
+    // The pill is the one hairline with gold words — the same outline the closed
+    // salon button wears.
+    expect(css).toMatch(/\.customer-logout \{[^}]*border: 1px solid var\(--line\)[^}]*color: var\(--gold\)[^}]*background: transparent/);
     expect(css).toMatch(/\.customer-logout \{[^}]*font-size: 14px/);
   });
 
@@ -131,10 +133,10 @@ describe('phone home = the app screen', () => {
   it('turns the salon card on its side with a bordered Explore Salon', () => {
     const block = phoneBlock();
     expect(block).toMatch(/\.salon-card\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*104px minmax\(0, 1fr\)/);
-    // Same button as on a laptop: the shared rule carries the gold border and
+    // Same button as on a laptop: the shared rule carries the hairline and
     // the 999px radius, and no breakpoint stretches it to the card's width —
     // a pill is only as wide as "Explore Salon".
-    expect(css).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid var\(--gold\)[^}]*border-radius:\s*999px/);
+    expect(css).toMatch(/\.card-book-button\s*\{[^}]*border:\s*1px solid var\(--line\)[^}]*border-radius:\s*999px/);
     expect(block).toMatch(/\.card-book-button \{ width: auto/);
     // Open/closed and distance are still on the phone card — as the compact
     // metadata row, not as chips laid over the photo.

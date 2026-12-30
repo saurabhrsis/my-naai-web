@@ -26,7 +26,7 @@ describe('the shop tab on the My Naai palette', () => {
   it('draws the cart strip as the app card, not a green bar', () => {
     const bar = rule('.shop-cart-bar');
     expect(bar).not.toContain('var(--shop-green)');
-    expect(bar).toContain('border: 1px solid rgba(241, 185, 108, .38)');
+    expect(bar).toContain('border: 1px solid var(--line)');
     expect(bar).toContain('border-radius: 16px');
     // The action is one gold pill, not the whole bar.
     const cta = rule('.shop-cart-bar-cta');

@@ -88,7 +88,8 @@ describe('the theme', () => {
     // Client, on matching the app: "Primary buttons … flat fill #F1B96C with
     // text #000000. Remove the gradient."
     const primary = ruleBody('.btn-primary');
-    expect(primary).toContain('border-color: var(--gold)');
+    // The fill is the gold; the edge is the shared hairline, as everywhere else.
+    expect(primary).toContain('border-color: var(--line)');
     expect(primary).toContain('background: var(--gold)');
     expect(primary).toContain('color: var(--black)');
     // …and no gradient anywhere on it.
@@ -102,7 +103,7 @@ describe('the theme', () => {
     // A disabled (closed) action is the outline, not a filled block.
     const disabled = ruleBody('.btn:disabled');
     expect(disabled).toContain('background: transparent');
-    expect(disabled).toContain('border-color: var(--gold)');
+    expect(disabled).toContain('border-color: var(--line)');
     expect(disabled).toContain('color: var(--gold)');
 
     // The state buttons keep their meaning, moved from the fill into the outline.
@@ -116,7 +117,7 @@ describe('the theme', () => {
 
   it('gives icon buttons the same outline treatment', () => {
     const icon = ruleBody('.icon-btn');
-    expect(icon).toContain('border: 1px solid var(--gold)');
+    expect(icon).toContain('border: 1px solid var(--line)');
     expect(icon).toContain('background: transparent');
   });
 });

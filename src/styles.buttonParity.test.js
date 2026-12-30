@@ -128,7 +128,8 @@ describe('one button, two widths', () => {
     const base = exact(shared, '.customer-logout');
     expect(base).toBeTruthy();
     const body = base.body;
-    expect(body).toContain('border: 1px solid var(--gold)');
+    // The outline is the one hairline; the gold is in the words.
+    expect(body).toContain('border: 1px solid var(--line)');
     expect(body).toContain('color: var(--gold)');
     expect(body).toContain('background: transparent');
     expect(body).toContain('border-radius: 999px');
