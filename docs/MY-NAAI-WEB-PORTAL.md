@@ -457,10 +457,17 @@ The last step of the customer booking flow (`ScheduleScreen` in
 Payment used to be invisible until the salon counter; it is now a stated part of
 the checkout.
 
-**A review card stands between the bar and the API call** — `Review your booking`,
-built on `Modal` with `.booking-review*` styles. Nothing is sent until the button
-inside it is tapped, so the last thing read before the request leaves is a
-line-by-line statement of what is being asked for:
+**A review SCREEN stands between the bar and the API call** — `Review your
+booking`. It was a `Modal` dialog; the client asked for the app's placement
+("Review your Booking screen make Same as Mobile app Screen, placement and
+all"), so `Review & confirm` now swaps the schedule screen for a full screen of
+its own (`.booking-review-screen`), with the same `PageHeader` — back arrow
+included — and the same sticky bar at the foot (`.schedule-total
+.booking-review-bar`): the figure on the left, one word-sized **Send request**
+pill on the right. Back is the header arrow; it changes nothing and the schedule
+screen comes back exactly as it was. Nothing is sent until that one button is
+tapped, so the last thing read before the request leaves is a line-by-line
+statement of what is being asked for, in the order the app shows it:
 
 | Line | What it says |
 | --- | --- |
@@ -471,12 +478,13 @@ line-by-line statement of what is being asked for:
 | Barber | the specialist chosen, or **Any available barber** |
 | **Pay at Salon after Service** | `Pay ₹ N at the salon after your service — cash, UPI or card, whichever the salon accepts. Nothing is charged now.` |
 
-The footer is `Back` (closes the card, sends nothing, and the bar opens it again)
-and `Send booking request` (the only path to `createBookingRequest`, with its own
-sending state). The bar itself no longer calls the API: it validates the slot and
-services first — an empty time or an empty service list is refused with the same
-message as before — then opens the card. Closing the card leaves nothing behind;
-submitting closes it and lands on the *Request sent* screen.
+The header's back arrow is `Back` (it leaves the screen, sends nothing, and the
+schedule bar opens it again); the bar's `Send request` is the only path to
+`createBookingRequest`, with its own sending state. The schedule bar itself no
+longer calls the API: it validates the slot and services first — an empty time or
+an empty service list is refused with the same message as before — then opens the
+review screen. Leaving the screen changes nothing; submitting closes it and lands
+on the *Request sent* screen.
 
 - **One method, preselected: "Pay at Salon".** My Naai takes no payment for a
   booking (Terms §4; Privacy §2 says no card, UPI, wallet or bank details are
@@ -503,17 +511,24 @@ submitting closes it and lands on the *Request sent* screen.
 
 Styles: `.schedule-pay-options`, `.schedule-pay-option`, `.schedule-pay-icon`,
 `.schedule-pay-copy`, `.schedule-pay-tick`, `.schedule-pay-note`,
-`.schedule-total-pay` for the method; `.booking-review`, `.booking-review-salon`,
-`.booking-review-services`, `.booking-review-total`, `.booking-review-facts`,
-`.booking-review-pay`, `.booking-review-actions` for the review card — all in
-`src/styles.css`, in the booking gold palette (the shop's `.shop-pay-*` is the
-green equivalent).
+`.schedule-total-pay` for the method; `.booking-review-screen`, `.booking-review`,
+`.booking-review-salon`, `.booking-review-services`, `.booking-review-rows`
+(one icon row per fact: date, time, duration, barber), `.booking-review-total`
+(the loud line, 22px gold), `.booking-review-pay` (a quiet hairline note, no
+gold box) and `.booking-review-bar` for the review screen — all in
+`src/styles.css`, on the app's body step (`var(--text-body)`: 14px in the hand,
+16px on a laptop, 17px wide) in the booking gold palette (the shop's
+`.shop-pay-*` is the green equivalent).
 
 Tests: `src/components/BookingFlow.test.jsx` — preselected option with the summed
 amount, no card/UPI fields, the method repeated after the request is sent, and the
-review card: it shows salon, services with prices, timing, barber and total; it
-names the chosen barber instead of "any"; it carries the *Pay at Salon after
-Service* note with the amount; `Back` sends nothing and can be reopened; and
+review SCREEN: it is not a `role="dialog"` (no `.modal-card`), it sits in
+`.booking-review-screen` with the page header's back arrow, and its blocks are in
+the app's order — salon → services → date & time rows → total → payment note →
+pinned bar; it shows salon, services with prices, timing (one icon row per fact),
+barber and total; it names the chosen barber instead of "any"; it carries the
+*Pay at Salon after Service* note with the amount; the header arrow sends nothing
+and the bar reopens the screen; and
 `createBookingRequest` is called exactly once, from the card's own button, with
 no `paymentMode` in the payload.
 
@@ -649,9 +664,10 @@ separate boxes were scrolling inside a page that was already scrolling:
 - `.modal-card` became a flex column with `overflow: hidden`; `.modal-header` and
   `.modal-footer` are `flex: none`, and only `.modal-body` scrolls
   (`overflow-y: auto`, `overscroll-behavior: contain`). The title and the
-  *Back* / *Send booking request* buttons stay put while a long review scrolls —
-  the same `Modal` used elsewhere, so the shop's cart dialog benefits too. No
-  global footer rule was added; the change is containment, not styling.
+  footer's buttons stay put while a long dialog scrolls — the same `Modal` used
+  elsewhere, so the shop's cart dialog benefits too. No global footer rule was
+  added; the change is containment, not styling. (The booking review is no longer
+  one of these callers: it is a screen with its own sticky bar, see §8.1.)
 
 Tests: `src/components/BookingSteps.test.jsx` (10) — the salon loads from the id
 in the URL (the exact case that used to render nothing), a loading state instead

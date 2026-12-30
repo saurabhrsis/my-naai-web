@@ -1170,48 +1170,67 @@ a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px 
 /* The sticky confirm bar repeats the method under the amount, so the last thing
    the customer reads before confirming is how they will pay. */
 .schedule-total-pay { display: inline-flex; align-items: center; gap: 5px; color: var(--green); font-size: 11px; font-style: normal; font-weight: var(--weight-heading); }
-/* ── The booking checkout ─────────────────────────────────────────────────────
-   The card that stands between "Review & confirm" and the API call: salon,
-   services with prices, date, time, duration, barber, the amount and how it is
-   paid. It reads top-to-bottom in the order a customer checks a counter bill,
-   and the payment note sits last so it is the line beside the button. */
-.booking-review { display: flex; flex-direction: column; gap: 14px; }
-.booking-review-salon { display: flex; align-items: flex-start; gap: 11px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.booking-review-mark { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 11px; background: var(--black); color: var(--gold); box-shadow: inset 0 0 0 1px var(--line); }
-.booking-review-salon > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* ══ Review your booking — a screen, not a sheet ══════════════════════════════
+   "Review your booking — make same as mobile app screen, placement and all."
+
+   It used to be a dialog floating over the schedule. In the app it is a screen,
+   so it IS one now: the same page header (with its back arrow), the same
+   `.schedule-section` rhythm as the screens either side of it, and the same
+   sticky bar at the foot — the figure on the left, one pill on the right. The
+   order is the order the counter reads a bill in: who, what, when, who cuts,
+   how much, how it is paid.
+
+   Type follows the app's body step rather than the sheet's 11–12px: the
+   services, the icon rows, the total's label and the payment copy all ride
+   `var(--text-body)` — 14px in the hand, 16px on a laptop, 17px wide. Only the
+   uppercase captions and the fine print stay small, because they are captions. */
+.booking-review { display: flex; flex-direction: column; gap: 0; }
+.booking-review-screen { padding-bottom: max(4px, var(--safe-bottom)); }
+
+/* Who */
+.booking-review-salon { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 22px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.booking-review-mark { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: var(--black); color: var(--gold); box-shadow: inset 0 0 0 1px var(--line); }
+.booking-review-salon > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .booking-review-salon small { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-.booking-review-salon strong { color: var(--white); font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
-.booking-review-place { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-light); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
-.booking-review-block { display: flex; flex-direction: column; gap: 8px; }
-.booking-review-block h3 { margin: 0; color: var(--muted-light); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-.booking-review-services { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.booking-review-services li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
-.booking-review-services span { min-width: 0; color: var(--white); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
-.booking-review-services strong { flex: none; color: var(--gold); font-size: 12px; }
-.booking-review-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 2px 0 0; padding: 10px 11px 0; border-top: 1px solid var(--line); }
-.booking-review-total span { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.booking-review-total strong { color: var(--gold); font-size: 16px; letter-spacing: -.02em; }
-.booking-review-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 0; }
-.booking-review-facts > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.booking-review-facts dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
-.booking-review-facts dd { margin: 0; color: var(--white); font-size: 12px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.booking-review-pay { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1.5px solid var(--gold); border-radius: 14px; background: var(--black); }
-.booking-review-pay > svg { flex: none; margin-top: 1px; color: var(--gold); }
-.booking-review-pay strong { display: block; color: var(--gold); font-size: 14px; letter-spacing: -.01em; }
-.booking-review-pay p { margin: 3px 0 0; color: var(--muted-light); font-size: 12px; line-height: 1.5; }
-.booking-review-fineprint { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.booking-review-salon strong { color: var(--white); font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.booking-review-place { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-light); font-size: var(--text-fine); line-height: 1.45; overflow-wrap: anywhere; }
+
+/* What — one card, one row per service, hairline between (a list, not chips). */
+.booking-review-services { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
+.booking-review-services li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 13px 14px; }
+.booking-review-services li + li { border-top: 1px solid var(--line); }
+.booking-review-services span { min-width: 0; color: var(--white); font-size: var(--text-body); line-height: 1.4; overflow-wrap: anywhere; }
+.booking-review-services strong { flex: none; color: var(--white); font-size: var(--text-body); font-weight: var(--weight-heading); white-space: nowrap; }
+
+/* When — the app's icon rows: mark, label, value, one fact per line. */
+.booking-review-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
+.booking-review-rows li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 13px 14px; }
+.booking-review-rows li + li { border-top: 1px solid var(--line); }
+.booking-review-rows > li > svg { color: var(--gold); }
+.booking-review-rows span { color: var(--muted-light); font-size: var(--text-body); }
+.booking-review-rows strong { color: var(--white); font-size: var(--text-body); font-weight: var(--weight-medium); text-align: right; overflow-wrap: anywhere; }
+
+/* How much — the total is the loud line on the screen. */
+/* No top margin of its own: the section above it already ends on 23px, and
+   adding another gap pushed the total away from the facts it sums up. */
+.booking-review-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 0 2px 12px; border-bottom: 1px solid var(--line); }
+.booking-review-total span { color: var(--muted-light); font-size: var(--text-body); }
+.booking-review-total strong { color: var(--gold); font-size: 22px; font-weight: var(--weight-heading); letter-spacing: -.02em; white-space: nowrap; }
+
+/* How it is paid — a quiet note beside the loud number, not a gold box
+   competing with the button that sends the request. */
+.booking-review-pay { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: transparent; }
+.booking-review-pay > svg { flex: none; margin-top: 1px; color: var(--muted-light); }
+.booking-review-pay strong { display: block; color: var(--white); font-size: var(--text-small); font-weight: var(--weight-medium); letter-spacing: -.01em; }
+.booking-review-pay p { margin: 4px 0 0; color: var(--muted); font-size: var(--text-fine); line-height: 1.5; }
+
+.booking-review-fineprint { display: flex; align-items: flex-start; gap: 6px; margin: 14px 0 0; color: var(--muted); font-size: var(--text-fine); line-height: 1.5; }
 .booking-review-fineprint svg { flex: none; margin-top: 1px; color: var(--green); }
-/* The checkout's two actions. A 50/50 split with a long label ("Send booking
-   request") wrapped the primary to two lines and left it looking like a
-   paragraph inside a pill. Back takes only the width it needs; the primary owns
-   the rest, on one line, at a comfortable 44px. */
-.booking-review-actions { display: flex; align-items: stretch; gap: 8px; width: 100%; }
-.booking-review-actions .btn { min-width: 0; min-height: 44px; }
-.booking-review-actions .btn-secondary { flex: 0 0 auto; padding: 0 18px; }
-.booking-review-actions .btn:not(.btn-secondary) { flex: 0 1 auto; }
-@media (max-width: 380px) {
-  .booking-review-facts { grid-template-columns: minmax(0, 1fr); }
-}
+
+/* The one action, in the schedule screen's own bar. `.schedule-total` draws it
+   (sticky, black, the gold figure on the left, a word-sized pill on the right);
+   this only sets it apart from the copy above. */
+.booking-review-bar { margin-top: 22px; }
 
 /* Partner dashboard */
 .queue-group { display: grid; gap: 10px; }
@@ -4826,12 +4845,10 @@ h1, h2, h3 { text-wrap: balance; }
    Where it sits is per surface (`margin-inline: auto` used to centre every one
    of them, which left the booking bars' pills floating in the middle of the
    empty space beside their copy). The booking bars — detail, services,
-   schedule — put the pill at the RIGHT end of the row, beside the copy, at
-   every width; the review sheet already had Back left / action right; the shop
-   block stays centred. */
+   schedule — and the review screen it leads to — put the pill at the RIGHT end
+   of the row, beside the copy, at every width; the shop block stays centred. */
 .sticky-continue .btn,
 .schedule-total .btn,
-.booking-review-actions .btn:not(.btn-secondary),
 .shop-proceed-button {
   flex: none;
   align-self: center;
@@ -4853,10 +4870,8 @@ h1, h2, h3 { text-wrap: balance; }
    own and these margins still hold it to the right edge. */
 .sticky-continue .btn,
 .schedule-total .btn { margin-left: auto; margin-right: 0; }
-/* The review sheet keeps Back on the left and the action on the right, and the
-   checkout's button is block-level so `margin: auto` centres it rather than the
-   inline-flex box the rest of the buttons use. */
-.booking-review-actions .btn:not(.btn-secondary) { margin-left: auto; margin-right: 0; }
+/* The review screen's bar is `.schedule-total`, so it already sits on the rule
+   above — the pill at the right end, beside the figure. */
 .shop-proceed-button { display: flex; justify-content: center; margin: 0 auto; }
 
 /* ══ Device fit: tablet, laptop, wide ════════════════════════════════════════
