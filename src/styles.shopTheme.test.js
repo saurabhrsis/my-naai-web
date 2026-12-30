@@ -58,6 +58,20 @@ describe('the shop tab on the My Naai palette', () => {
     expect(css).toMatch(/\.shop-success-icon \{ color: var\(--green\)/);
   });
 
+  it('sets the cart line in regular weight on one type step', () => {
+    // "In 'Your Cart' Screen remove the boldness of product name, align fontsize
+    // correctly." The name was an <h3>, so the global heading weight made it
+    // 600/bold; it and the two money lines now share `--text-body`, which steps
+    // 14 → 16 → 17 with the device instead of a hard pixel size.
+    const name = rule('.shop-cart-copy h3');
+    expect(name).toContain('font-size: var(--text-body)');
+    expect(name).toContain('font-weight: var(--weight-body)');
+    expect(name).not.toContain('font-weight: 600');
+    expect(name).not.toContain('font-size: 14px');
+    expect(rule('.shop-cart-price-line strong')).toContain('font-size: var(--text-body)');
+    expect(rule('.shop-cart-line-total')).toContain('font-size: var(--text-body)');
+  });
+
   it('gives the facet strip the same 44px rhythm as the search field', () => {
     expect(rule('.shop-select-shell select')).toContain('height: 44px');
     expect(css).toContain('.shop-select-shell select { height: 42px;');

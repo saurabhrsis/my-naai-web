@@ -3726,9 +3726,16 @@ img.image-fallback-tile {
 .shop-cart-item .shop-stepper { flex: none; }
 .shop-cart-image { width: 72px; height: 72px; flex: none; border-radius: 12px; object-fit: cover; object-position: center; background: var(--panel); }
 .shop-cart-copy { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
-.shop-cart-copy h3 { margin: 0; font-size: 14px; line-height: 1.35; color: var(--white); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* The product name is a label, not a headline. It was an <h3> — so it inherited
+   the 600 heading weight from the global rule — at a hard 14px, which made it
+   shout louder than the price and the line total beside it: "remove the boldness
+   of product name, align fontsize correctly". It is regular weight now, and all
+   three lines of the row ride the one body step (`--text-body`), so they scale
+   together on a phone (14px), a laptop (16px) and a wide screen (17px) instead
+   of the name being pinned to a pixel size. */
+.shop-cart-copy h3 { margin: 0; color: var(--white); font-size: var(--text-body); font-weight: var(--weight-body); letter-spacing: 0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .shop-cart-price-line { display: flex; align-items: baseline; gap: 6px; margin: 0; color: var(--muted); flex-wrap: wrap; }
-.shop-cart-price-line strong { color: var(--white); font-size: 14px; font-weight: var(--weight-heading); white-space: nowrap; }
+.shop-cart-price-line strong { color: var(--white); font-size: var(--text-body); font-weight: var(--weight-heading); white-space: nowrap; }
 .shop-cart-price-line span { font-size: 11px; font-weight: var(--weight-medium); }
 .shop-cart-price-line s { color: var(--muted); font-size: 11px; white-space: nowrap; }
 .shop-cart-remove { align-self: center; margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 0; color: var(--muted-light); font-size: 11px; font-weight: var(--weight-body); background: none; }
@@ -3737,7 +3744,7 @@ img.image-fallback-tile {
 /* Bottom row: quantity control left, the line total pinned to the right —
    one compact line instead of the old stacked right-hand column. */
 .shop-cart-item-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; flex-wrap: wrap; }
-.shop-cart-line-total { color: var(--white); font-size: 14px; font-weight: 600; white-space: nowrap; margin-left: auto; }
+.shop-cart-line-total { color: var(--white); font-size: var(--text-body); font-weight: 600; white-space: nowrap; margin-left: auto; }
 
 /* Phones: tighten the rows. */
 @media (max-width: 639px) {
