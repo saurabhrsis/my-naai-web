@@ -26,7 +26,7 @@ describe('black background, black granite', () => {
     expect(token('--panel')).toBe('#000000');
     expect(token('--card')).toBe('#000000');
     // The deep end is the same black now: "remove all grey, make completely
-    // black" — a raised tile is the page black, separated by the gold hairline.
+    // black" — a raised tile is the page black, separated by the app hairline.
     expect(token('--card-raised')).toBe('#000000');
   });
 

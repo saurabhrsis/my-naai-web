@@ -26,7 +26,7 @@ const PALETTE = {
   '--black': '#000000',
   '--card': '#000000',
   '--card-raised': '#000000',
-  '--line': 'rgba(241, 185, 108, 0.18)',
+  '--line': 'rgba(255, 255, 255, 0.10)',
   '--gold': '#f1b96c',
   '--gold-soft': '#f8cd94',
   '--gold-wash': 'rgba(241, 185, 108, 0.12)',
@@ -61,9 +61,11 @@ describe('the palette', () => {
   it('is the client’s list, value for value', () => {
     expect(token('--black')).toBe('#000000');
     expect(token('--card')).toBe('#000000');
-    // A raised tile is the page black; an edge is the gold hairline.
+    // A raised tile is the page black; an edge is the app's cart hairline —
+    // white at 10%, never a gold tint: "make every decorative border match the
+    // My Naai app's cart hairline".
     expect(token('--card-raised')).toBe('#000000');
-    expect(token('--line')).toBe('rgba(241, 185, 108, 0.18)');
+    expect(token('--line')).toBe('rgba(255, 255, 255, 0.10)');
     expect(token('--gold')).toBe('#f1b96c');
     expect(token('--gold-soft')).toBe('#f8cd94');
     expect(token('--gold-wash')).toBe('rgba(241, 185, 108, 0.12)');
@@ -88,24 +90,16 @@ describe('the palette', () => {
       expect(declared).not.toContain(name);
     }
     // …and every colour token that IS declared is one of the twelve (or a tint
-    // of one) — --line-strong is the gold hairline, not a new hue.
+    // of one). The two extra greys the theme used to carry — a brighter
+    // `--line-strong` and the salon card's 18% `--line-app` — are gone: one
+    // hairline, one token.
+    expect(declared).not.toContain('--line-strong');
+    expect(declared).not.toContain('--line-app');
     for (const name of declared) {
       // The client's "panels, cards, fields" share one black; the two names are
       // kept because the components ask for them by role.
       if (name === '--panel') {
         expect(token('--panel')).toBe('#000000');
-        continue;
-      }
-      if (name === '--line-strong') {
-        expect(token('--line-strong')).toBe('rgba(241, 185, 108, 0.38)');
-        continue;
-      }
-      if (name === '--line-app') {
-        // The app's own card edge, sampled from the client's reference
-        // screenshot: white at 18% over black (≈ #2e2e2e). One role only — the
-        // salon card's hairline — and the client asked for it by name: "border
-        // to card are in golden, we need in black white… same as app".
-        expect(token('--line-app')).toBe('rgba(255, 255, 255, 0.18)');
         continue;
       }
       expect(Object.keys(PALETTE), `${name} is not in the palette`).toContain(name);

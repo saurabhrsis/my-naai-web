@@ -21,8 +21,7 @@ page black, and a secondary line of type is white. The app's table:
 | --- | --- | --- |
 | Black (page, card, panel) | `#000000` | page background, salon card, search box, panels |
 | Card raised | `#000000` | image placeholders, avatars, skeletons — the page black, not a shade of it |
-| Line / border | `rgba(241,185,108,0.18)` | field borders, dividers: the gold hairline |
-| Salon card line | `rgba(255,255,255,0.18)` | the salon card's own edge — the app's neutral hairline, sampled from the reference screenshot (≈ `#2e2e2e` on black) |
+| Line / border | `rgba(255,255,255,0.10)` | **every** decorative edge: fields, dividers, cards (the salon card included), badges, selected tiles, focus states — the app's cart hairline, white at 10% over the black |
 | Gold | `#F1B96C` | buttons, accents, icons, active tab |
 | Gold soft | `#F8CD94` | hover on gold, type badge text, completed status |
 | Gold wash | `rgba(241,185,108,0.12)` | retired as a fill — see "perfectly black" below; the token stays defined for old references |
@@ -40,15 +39,13 @@ In `src/styles.css` those are the tokens, one per value:
 | `--black` | `#000000` | the page. Not "very dark grey" — black |
 | `--panel` / `--card` | `#000000` | panels, cards, fields: the page black, separated by the hairline and nothing else |
 | `--card-raised` | `#000000` | image placeholders, avatars, skeletons — a raised tile is the page black; a hover keeps it black and brightens its hairline |
-| `--line` | `rgba(241, 185, 108, 0.18)` | the gold hairline that separates two black surfaces (fields, dividers, most cards) |
-| `--line-app` | `rgba(255, 255, 255, 0.18)` | the **salon card's** edge, and only it: the app's own neutral hairline, sampled from the client's reference screenshot (the card edge there reads ≈ `#2a2a2a`–`#434343` over the card). "in salon card, border to card are in golden, we need in black white, check the app old border color, we need same exactly." It is the one white wash in the file, and it is a 1px line, never a fill |
-| `--line-strong` | `rgba(241, 185, 108, 0.38)` | the same hairline, one step brighter (a field's edge, a callout) |
+| `--line` | `rgba(255, 255, 255, 0.10)` | **the** hairline: the app's cart edge, and the only decorative border colour in the file — fields, dividers, cards (the salon card included), badges, selected tiles, focus and hover states. "make every decorative border match the My Naai app's cart hairline." It is a 1px line, never a fill |
 | `--gold` | **`#f1b96c`** | the one accent: the primary button, active tab, eyebrow, prices |
 | `--gold-soft` | `#f8cd94` | hover of a gold thing |
 | `--gold-wash` | `rgba(241, 185, 108, 0.12)` | not painted anywhere — gold at 12% over black is brown |
 | `--muted` / `--muted-light` | `#ffffff` / `#ffffff` | secondary type — white, because "remove all grey" does not stop at surfaces |
 | `--white` | `#ffffff` | type |
-| `--red` / `--green` | `#f27b74` / `#6ed19e` | a form error and a success dot ("Open now") — **never a surface**; an informational row is the black under a gold hairline |
+| `--red` / `--green` | `#f27b74` / `#6ed19e` | a form error and a success dot ("Open now") — **never a surface**; an informational row is the black under the app hairline |
 | `--product-tile` | `#f4f4f4` | the light frame behind a product photo — the one light surface, and it is a photo's frame, not a panel |
 
 ### Perfectly black
@@ -64,9 +61,8 @@ mehandi against `#000`. So:
   home hero, and the old inner-top-light on cards are all gone. A page shell is
   exactly `background: var(--black)`, painted once.
 - **No gold fill on any surface.** Hover, active, selected and pressed states
-  stay black and say so with a hairline ring
-  (`box-shadow: inset 0 0 0 1px var(--line-strong)`) plus gold type or a
-  `border-color: var(--gold)`. That covers the install (`Add to Home Screen`)
+  stay black and say so with a hairline ring (`box-shadow: inset 0 0 0 1px
+  var(--line)`) plus gold type. That covers the install (`Add to Home Screen`)
   button, the login role pills, the booking tabs, the gender toggle, the home
   action tiles, the Details action on a booking request.
 - **Gold is ink and line only:** type, icons, 1px hairlines, and the flat solid
@@ -77,11 +73,41 @@ mehandi against `#000`. So:
 
 `src/styles.pureBlack.test.js` enforces all four.
 
-Alpha values are those colours thinned, never new colours: an 18% or 38% gold
-hairline (`--line`, `--line-strong`) is the same gold. There is **no white alpha
-anywhere in the file** — a white laid over black at any percentage is grey, and
-grey is not a surface, an edge or an ink. `--yellow` and the shop's emerald are
-gone; a warning is gold, a status is green.
+Alpha values are those colours thinned, never new colours. There is exactly
+**one white alpha in the file** — `--line`, white at 10% — and it is a 1px edge,
+never a surface and never an ink: the client asked for the app's cart hairline
+everywhere. A white laid over black as a *fill* is still grey and still banned.
+`--yellow` and the shop's emerald are gone; a warning is gold, a status is
+green.
+
+**One hairline, and it is the app's cart edge.** "Make every decorative border
+match the My Naai app's cart hairline." So there is one edge colour and one
+only: `--line` = `rgba(255, 255, 255, 0.10)`, the line the app draws round a
+cart row. It replaced four earlier edges in a single sweep —
+
+- the gold `--line` (`rgba(241, 185, 108, .18)`) and its brighter sibling
+  `--line-strong` (`.38`), both **deleted** rather than aliased so nothing can
+  drift back to a gold tint;
+- `--line-app`, the white-at-18% salon-card edge, also **deleted** — the salon
+  card now wears the same hairline as everything else;
+- every literal: gold at six alphas, `var(--gold)` outlines on selected and
+  focused controls (fields, the open select, the required marker, date tiles,
+  barber / payment / role / tab pills, active cards), white washes at 4–18%,
+  and the black rings on badges (`#000`, `var(--card)`, `var(--card-raised)`).
+
+`box-shadow: … 0 0 0 1px/2px <colour>` rings are borders too, and they were
+converted with the rest. **Two exceptions, and they are status, not
+decoration:** red (`rgba(242, 123, 116, …)`, `--red`) for cancelled, unpaid,
+expired, a booked slot and an error; green (`rgba(110, 209, 158, …)`,
+`--green`) for confirmed. `border: transparent` is untouched. Radius, width,
+size and type never moved — only the colour.
+
+`src/styles.hairline.test.js` enforces it: the token is white at 10%, no border
+in the file carries any other colour except the two status hues, the selected
+and focused controls draw `var(--line)`, and the shapes the flow tests pin are
+unchanged. `src/styles.palette.test.js` and `src/styles.noGrey.test.js` now
+know that `--line` is the single permitted white alpha and that `--line-strong`
+/ `--line-app` no longer exist.
 
 Four rules:
 
@@ -98,9 +124,9 @@ Four rules:
    every page, every card" and then "make completely black like the app". Every
    panel, card, field, chip, badge, hover and pressed state is the page black
    (`#000000`) — there is no raised black either, because a shade of black is a
-   grey — separated by the gold hairline: never a grey fill, never a white wash
-   laid over the black, never a grey edge. A hover keeps the black and brightens
-   its hairline (`inset 0 0 0 1px var(--line-strong)`); an indicator that has to
+   grey — separated by the app's one hairline: never a grey fill, never a white
+   wash laid over the black, never a second edge colour. A hover keeps the black
+   and adds its hairline (`inset 0 0 0 1px var(--line)`); an indicator that has to
    be seen (a carousel dot, a sheet grip, a switch track, a scrollbar thumb) is
    gold; a loader shimmers in gold. The one light surface is
    `--product-tile`: the frame a product photo sits on, "product images, white
@@ -194,10 +220,10 @@ black words, exactly as in the app.
 
 | Class | Fill | Border | Label |
 | --- | --- | --- | --- |
-| `.btn-primary` | `var(--gold)` (flat) | gold | `var(--black)` |
-| `.btn-secondary` | transparent | gold hairline (`--line`) | white |
+| `.btn-primary` | `var(--gold)` (flat) | hairline (`--line`) | `var(--black)` |
+| `.btn-secondary` | transparent | hairline (`--line`) | white |
 | `.btn-success` / `.btn-danger` | transparent | green / red | same colour |
-| `.btn:disabled`, a closed salon's CTA | transparent | gold | gold |
+| `.btn:disabled`, a closed salon's CTA | transparent | hairline (`--line`) | gold |
 
 No gradient and no gloss on the gold: "flat fill #F1B96C with text #000000,
 remove the gradient" is the client's instruction, and the salon card's Explore
