@@ -168,9 +168,20 @@ describe('7 — the shop reads as a product catalogue', () => {
     expect(body('.shop-card-body h3')).toContain('line-height: 17px');
     expect(body('.shop-card-body h3')).toContain('font-weight: var(--weight-medium)');
     expect(body('.shop-card-salon')).toContain('font-size: 10px');
-    expect(body('.shop-detail-name')).toContain('font-size: 16px');
-    // The desktop page keeps one rung above it, never the 24 it had.
-    expect(css).toContain('.shop-detail-name { font-size: 20px; }');
+    // "Product details page, make product name same": the page's name used to be
+    // an <h2> — 600/bold, 16px on a phone and 20px on a laptop — while the card's
+    // name is 13px Medium and the cart's is the body step in Regular. A product
+    // name is one thing everywhere now: the body step (14 → 15 → 16 → 17 with the
+    // device), Medium, no hard pixel size and no bold.
+    expect(body('.shop-detail-name')).toContain('font-size: var(--text-body)');
+    expect(body('.shop-detail-name')).toContain('font-weight: var(--weight-medium)');
+    expect(body('.shop-detail-name')).not.toContain('600');
+    expect(body('.shop-detail-name')).toContain('letter-spacing: 0');
+    // The card keeps its own compact step, one rung under the page's.
+    expect(body('.shop-card-body h3')).toContain('font-size: 13px');
+    // …and the laptop override that pinned the page's name at 20 is gone.
+    expect(css).not.toContain('.shop-detail-name { font-size: 20px; }');
+    expect(css).not.toContain('.shop-detail-name { font-size: 16px; }');
   });
 
   it('lets the photo sit whole inside the frame', () => {
