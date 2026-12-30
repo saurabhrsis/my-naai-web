@@ -170,7 +170,13 @@ as `shopProduct?productId=`) instead of an inline sheet:
 - **Hero image** (contain, 4:3) with the % off badge and an out-of-stock veil;
 - **Tags** — category, gender, in/out of stock — then the product name, the
   seller line (`Sold by <salon>` when the product is salon-listed, otherwise
-  `Supplied by My Naai`) and the price row with struck-through MRP + rating;
+  `Supplied by My Naai`) and the price row with struck-through MRP + rating.
+  The name is the **same type as every other product name** ("product details
+  page, make product name same"): the body step (`--text-body`, 14 → 15 → 16 →
+  17 with the device) at **Medium**, never the 600 an `<h2>` inherits, and no
+  hard pixel size — the card's name is its own compact 13px step one rung
+  below, the cart's is the same body step in Regular. There is no laptop-only
+  size for it; the token steps instead;
 - **Large ADD control** (the Blinkit-style in-page button, 44 px), then an
   **About this product** card (description, with a fallback line when the
   backend sends none) and — deliberately **after the description**, so the

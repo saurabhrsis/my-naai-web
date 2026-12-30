@@ -3614,8 +3614,16 @@ img.image-fallback-tile {
 .shop-detail-tag.out-stock { color: var(--red); border-color: rgba(242, 123, 116, .35); background: rgba(242, 123, 116, .08); }
 /* "products ka naam … thode chote": the name steps down a rung in both places
    — the grid card and the product page — so the price and ADD lead the card and
-   the photograph leads the product page. Values stay on the app's ladder. */
-.shop-detail-name { margin: 0 0 4px; color: var(--white); font-size: 16px; line-height: 1.3; }
+   the photograph leads the product page. Values stay on the app's ladder.
+
+   "Product details page, make product name same": the page's name had drifted
+   into its own type — an <h2>, so 600/bold, pinned at 16px on a phone and 20px
+   on a laptop — while the card's name is 13px Medium and the cart's is the body
+   step in Regular. A product name is now ONE thing everywhere: the body step
+   (`--text-body`, which already steps 14 → 15 → 16 → 17 with the device) at
+   Medium, a hair above the card because it is the page's title, and the same
+   weight as the card's. It is no longer bold and no longer a hard pixel size. */
+.shop-detail-name { margin: 0 0 4px; color: var(--white); font-size: var(--text-body); font-weight: var(--weight-medium); letter-spacing: 0; line-height: 1.35; }
 .shop-detail-seller { margin: 0 0 14px; color: var(--muted); font-size: 12px; font-weight: var(--weight-subheading); }
 .shop-detail-price-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .shop-detail-price-row strong { color: var(--white); font-size: 24px; }
@@ -3664,7 +3672,6 @@ img.image-fallback-tile {
   .shop-detail-hero { aspect-ratio: 1 / 1; max-height: 440px; }
   /* The tags start level with the top of the photo — no stray step. */
   .shop-detail-tags { margin-top: 0; }
-  .shop-detail-name { font-size: 20px; }
   .shop-detail-seller { margin-bottom: 16px; }
   /* Price and its rating are one group at the left. `space-between` pushed the
      rating to the far end of a 1384px row, which is what made a two-word line
