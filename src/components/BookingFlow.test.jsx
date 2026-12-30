@@ -221,12 +221,62 @@ describe('the checkout before a request leaves', () => {
   it('sends nothing when the customer backs out of the checkout', async () => {
     const { container } = await openSchedule();
     await openReview(container);
-    await act(async () => { byText('Back', container).click(); });
+    // The review is a screen, so Back is the page header's arrow — there is no
+    // second button in a dialog footer any more.
+    await act(async () => { container.querySelector('.booking-review-screen .page-header .icon-btn').click(); });
     await flush();
     expect(createBookingRequest).not.toHaveBeenCalled();
     expect(container.querySelector('.booking-review')).toBeNull();
     // …and the bar still opens it again, so backing out is not a dead end.
     expect(await openReview(container)).not.toBeNull();
+  });
+
+  it('is a screen with the app placement, not a dialog', async () => {
+    const { container } = await openSchedule();
+    await openReview(container);
+
+    // A screen: the review sits in the page itself, inside the schedule screen's
+    // own `.screen` wrapper, with the header every other screen has.
+    expect(container.querySelector('.booking-review-screen')).not.toBeNull();
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    expect(container.querySelector('.modal-card')).toBeNull();
+    const header = container.querySelector('.booking-review-screen .page-header');
+    expect(header).not.toBeNull();
+    expect(header.textContent).toContain('Review your booking');
+    // The back arrow is the only way out that is not the action.
+    expect(header.querySelector('.icon-btn[aria-label="Go back"]')).not.toBeNull();
+
+    // Placement, top to bottom: salon → services → date & time (one icon row per
+    // fact) → the total → the payment note → the pinned bar.
+    const screen = container.querySelector('.booking-review-screen');
+    const order = [
+      '.booking-review-salon',
+      '.booking-review-services',
+      '.booking-review-rows',
+      '.booking-review-total',
+      '.booking-review-pay',
+      '.booking-review-bar',
+    ].map(selector => {
+      const node = screen.querySelector(selector);
+      expect(node, selector).not.toBeNull();
+      return node;
+    });
+    for (let index = 1; index < order.length; index += 1) {
+      expect(order[index - 1].compareDocumentPosition(order[index]) & Node.DOCUMENT_POSITION_FOLLOWING, `order ${index}`).toBeTruthy();
+    }
+
+    // One fact per icon row — date, time, duration, barber — not a 2-column grid.
+    const rows = screen.querySelectorAll('.booking-review-rows > li');
+    expect(rows).toHaveLength(4);
+    for (const row of rows) expect(row.querySelector('svg')).not.toBeNull();
+
+    // The bar carries the figure and the only button that sends, and the dialog's
+    // old Back/action pair is gone.
+    const bar = screen.querySelector('.booking-review-bar');
+    expect(bar.textContent).toContain('₹ 450');
+    expect(bar.querySelectorAll('button')).toHaveLength(1);
+    expect(bar.querySelector('button').textContent).toContain('Send request');
+    expect(screen.querySelector('.booking-review-actions')).toBeNull();
   });
 
   it('creates the request only from the checkout button, then lands on the request tab', async () => {
@@ -359,7 +409,7 @@ describe('the date a request carries', () => {
     await act(async () => { byText('Review & confirm', container).click(); });
     await flush();
     // The checkout repeats the day the customer picked.
-    expect(container.querySelector('.booking-review-facts').textContent).toContain('Dec 2026');
+    expect(container.querySelector('.booking-review-rows').textContent).toContain('Dec 2026');
     await act(async () => { byText('Send request', container).click(); });
     await flush();
 

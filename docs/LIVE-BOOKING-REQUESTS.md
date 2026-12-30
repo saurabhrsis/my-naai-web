@@ -45,7 +45,7 @@ button and, because the button refused to wrap, it was painted past the rounded
 edge and off the card. On a phone the bar now stacks (one button per row) and the
 label drops to 12.5px.
 
-Checked across the website's screens — the booking review sheet, the delay sheet,
+Checked across the website's screens — the booking review screen, the delay sheet,
 the subscription screen's "Continue to payment", the shop checkout, the request
 cards — and across the admin panel — the request footer's "Accept for salon" /
 "Decline for salon", the Notifications composer's "Send Notification", the shop

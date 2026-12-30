@@ -135,17 +135,22 @@ describe('bottom-pinned controls clear the floating nav', () => {
   });
 });
 
-describe('the booking checkout actions stay one line', () => {
-  it('gives both checkout buttons only their own width', () => {
-    const actions = body('.booking-review-actions');
-    expect(actions).toContain('display: flex');
-    // No `nowrap`: a label that is still too wide wraps inside the pill instead
-    // of running past its edge (see styles.buttonFit.test.js).
-    expect(body('.booking-review-actions .btn')).toContain('min-height: 44px');
-    expect(body('.booking-review-actions .btn')).not.toContain('nowrap');
-    expect(body('.booking-review-actions .btn-secondary')).toContain('flex: 0 0 auto');
-    // The primary used to take the rest of the row; now it hugs its label too.
-    expect(body('.booking-review-actions .btn:not(.btn-secondary)')).toContain('flex: 0 1 auto');
+describe('the booking checkout action stays one line', () => {
+  it('gives the review screen the schedule bar, one word-sized pill', () => {
+    // The review is a screen now, not a dialog with a Back/action footer: its
+    // bar is `.schedule-total` itself — the figure left, the pill right — so it
+    // inherits that bar's 44px height with no `nowrap` on the label.
+    expect(body('.booking-review-bar')).toContain('margin-top: 22px');
+    // The bar it borrows: the shared sticky row (figure left, pill right).
+    expect(css).toMatch(/\.sticky-continue,\s*\.schedule-total \{[^}]*display: flex/);
+    expect(css).toMatch(/\.sticky-continue \.btn,\s*\.schedule-total \.btn \{[^}]*min-height: 42px/);
+    // No `nowrap` on that pill: a long label wraps inside it rather than running
+    // past its edge (see styles.buttonFit.test.js).
+    const pill = /\.sticky-continue \.btn,\s*\.schedule-total \.btn \{([^}]*)\}/.exec(css);
+    expect(pill).toBeTruthy();
+    expect(pill[1]).not.toContain('nowrap');
+    // The dialog's two-button footer is gone with the dialog.
+    expect(css).not.toContain('.booking-review-actions');
   });
 
   it('keeps the sticky booking bars in one row on the narrowest phone', () => {

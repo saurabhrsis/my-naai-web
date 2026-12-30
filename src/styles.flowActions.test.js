@@ -64,8 +64,9 @@ describe('the flow primary action', () => {
     expect(sharedRule, 'a shared flow-action rule').toBeTruthy();
     for (const selector of [
       '.sticky-continue .btn',
+      // The review screen's bar IS this class now that the checkout is a screen
+      // rather than a dialog with its own footer.
       '.schedule-total .btn',
-      '.booking-review-actions .btn:not(.btn-secondary)',
       '.shop-proceed-button',
     ]) {
       expect(sharedRule.selectors).toContain(selector);

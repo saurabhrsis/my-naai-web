@@ -1658,6 +1658,102 @@ export function ScheduleScreen({ params, navigate, notify }) {
   };
   if (salonLoading) return <div className="screen schedule-screen"><PageHeader title="Schedule appointment" onBack={() => navigate(-1)} /><div className="detail-loading"><Spinner label="Loading the salon…" /></div></div>;
   if (!loadedSalon) return <div className="screen schedule-screen"><PageHeader title="Schedule appointment" onBack={() => navigate(-1)} /><EmptyState icon={Scissors} title="Salon unavailable" message="We could not load this salon. Please open it again from the list." action={<Button onClick={() => navigate('home')}>Back to salons</Button>} /></div>;
+  // ══ The checkout is a SCREEN ═══════════════════════════════════════════════
+  // "Review your booking — make same as mobile app screen, placement and all."
+  // It used to be a dialog over the schedule; in the app it is a screen of its
+  // own, so `Review & confirm` now swaps the schedule for it. The header's back
+  // arrow returns and changes nothing; the amount and the only button that sends
+  // the request are pinned to the foot of the screen, exactly like the schedule
+  // bar the customer just left. The schedule screen itself is untouched behind
+  // it — the barber, the day and the slot are all still set when it comes back.
+  if (reviewOpen) {
+    return (
+      <div className="screen schedule-screen booking-review-screen">
+        <PageHeader
+          title="Review your booking"
+          eyebrow={salon.salonName || salon.name}
+          onBack={() => { if (!loading) setReviewOpen(false); }}
+        />
+
+        <div className="booking-review">
+          {/* Who — the salon the slot is being held at. */}
+          <div className="booking-review-salon">
+            <span className="booking-review-mark" aria-hidden="true"><Store size={18} /></span>
+            <div>
+              <small>Salon</small>
+              <strong>{salon.salonName || salon.name || 'The salon'}</strong>
+              {(salon.address || salon.city) && (
+                <span className="booking-review-place"><MapPin size={12} aria-hidden="true" /> {[salon.address, salon.city].filter(Boolean).join(', ')}</span>
+              )}
+            </div>
+          </div>
+
+          {/* What — one row per service, priced as the salon prices it. */}
+          <section className="schedule-section" aria-label="Services">
+            <div className="section-label"><Scissors size={17} /><span>Services</span></div>
+            <ul className="booking-review-services">
+              {services.map((item, index) => (
+                <li key={item.serviceId || item.id || `${item.name || 'service'}-${index}`}>
+                  <span>{item.serviceName || item.name || 'Service'}</span>
+                  <strong>{formatCurrency(Number(item.price || 0))}</strong>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* When — the app's icon rows, one fact per line, instead of the old
+              two-column grid of 11px labels. */}
+          <section className="schedule-section" aria-label="Date and time">
+            <div className="section-label"><CalendarDays size={17} /><span>Date &amp; time</span></div>
+            <ul className="booking-review-rows">
+              <li><CalendarDays size={16} aria-hidden="true" /><span>Date</span><strong>{formatDate(bookingDate)}</strong></li>
+              <li><Clock3 size={16} aria-hidden="true" /><span>Time</span><strong>{formatTime(time)}</strong></li>
+              <li><AlarmClock size={16} aria-hidden="true" /><span>Duration</span><strong>About {serviceDuration} min</strong></li>
+              <li><UserRound size={16} aria-hidden="true" /><span>Barber</span><strong>{barber ? (barber.fullName || barber.name) : 'Any available barber'}</strong></li>
+            </ul>
+          </section>
+
+          {/* How much — the loud line, then the quiet note that says when it is
+              paid. The note used to be a gold-bordered box that pulled the eye
+              away from the button doing the work. */}
+          <p className="booking-review-total">
+            <span>Estimated total</span>
+            <strong>{formatCurrency(total)}</strong>
+          </p>
+          <div className="booking-review-pay" role="note">
+            <Banknote size={17} aria-hidden="true" />
+            <div>
+              <strong>Pay at Salon after Service</strong>
+              <p>
+                Pay {formatCurrency(total)} at the salon after your service — cash, UPI or card,
+                whichever the salon accepts. Nothing is charged now.
+              </p>
+            </div>
+          </div>
+
+          <p className="booking-review-fineprint">
+            <ShieldCheck size={13} aria-hidden="true" />
+            The salon reviews the request and confirms the slot. You can cancel or reschedule from
+            My bookings.
+          </p>
+        </div>
+
+        {/* The one action. Same bar as the schedule screen: the figure on the
+            left, the pill sized to its own words on the right. */}
+        <div className="schedule-total booking-review-bar">
+          <div>
+            <span>Estimated total</span>
+            <strong>{formatCurrency(total)}</strong>
+            <em className="schedule-total-pay"><Banknote size={11} aria-hidden="true" /> Pay at salon</em>
+          </div>
+          <Button loading={loading} onClick={submitRequest} disabled={loading}>
+            {loading ? 'Sending request' : 'Send request'} <Send size={16} />
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="screen schedule-screen">
       <PageHeader title="Schedule appointment" eyebrow={salon.salonName || salon.name} onBack={() => navigate(-1)} />
@@ -1753,83 +1849,6 @@ export function ScheduleScreen({ params, navigate, notify }) {
         <Button onClick={openReview}>Review &amp; confirm <Check size={17} /></Button>
       </div>
 
-      {/* ── The checkout ─────────────────────────────────────────────────────
-          Everything selected, in the order a customer checks it: who, what,
-          when, who cuts, how much, how it is paid. Nothing is sent until the
-          button in the footer is tapped, and the amount on the payment line is
-          the same number the sticky bar quoted a second earlier. */}
-      <Modal
-        open={reviewOpen}
-        onClose={() => { if (!loading) setReviewOpen(false); }}
-        title="Review your booking"
-        footer={<div className="booking-review-actions">
-          <Button variant="secondary" onClick={() => setReviewOpen(false)} disabled={loading}>Back</Button>
-          <Button loading={loading} onClick={submitRequest} disabled={loading}>
-            {loading ? 'Sending request' : 'Send request'} <Send size={16} />
-          </Button>
-        </div>}
-      >
-        <div className="booking-review">
-          <div className="booking-review-salon">
-            <span className="booking-review-mark" aria-hidden="true"><Store size={18} /></span>
-            <div>
-              <small>Salon</small>
-              <strong>{salon.salonName || salon.name || 'The salon'}</strong>
-              {(salon.address || salon.city) && (
-                <span className="booking-review-place"><MapPin size={12} aria-hidden="true" /> {[salon.address, salon.city].filter(Boolean).join(', ')}</span>
-              )}
-            </div>
-          </div>
-
-          <section className="booking-review-block" aria-label="Services">
-            <h3>Services</h3>
-            <ul className="booking-review-services">
-              {services.map((item, index) => (
-                <li key={item.serviceId || item.id || `${item.name || 'service'}-${index}`}>
-                  <span>{item.serviceName || item.name || 'Service'}</span>
-                  <strong>{formatCurrency(Number(item.price || 0))}</strong>
-                </li>
-              ))}
-            </ul>
-            <p className="booking-review-total">
-              <span>Estimated total</span>
-              <strong>{formatCurrency(total)}</strong>
-            </p>
-          </section>
-
-          <section className="booking-review-block" aria-label="When">
-            <h3>When</h3>
-            <dl className="booking-review-facts">
-              <div><dt>Date</dt><dd>{formatDate(bookingDate)}</dd></div>
-              <div><dt>Time</dt><dd>{formatTime(time)}</dd></div>
-              <div><dt>Duration</dt><dd>About {serviceDuration} min</dd></div>
-              <div>
-                <dt>Barber</dt>
-                <dd>{barber ? (barber.fullName || barber.name) : 'Any available barber'}</dd>
-              </div>
-            </dl>
-          </section>
-
-          {/* The note the counter depends on: no money moves in this app, so
-              the amount is owed at the salon, after the service. */}
-          <div className="booking-review-pay" role="note">
-            <Banknote size={18} aria-hidden="true" />
-            <div>
-              <strong>Pay at Salon after Service</strong>
-              <p>
-                Pay {formatCurrency(total)} at the salon after your service — cash, UPI or card,
-                whichever the salon accepts. Nothing is charged now.
-              </p>
-            </div>
-          </div>
-
-          <p className="booking-review-fineprint">
-            <ShieldCheck size={13} aria-hidden="true" />
-            The salon reviews the request and confirms the slot. You can cancel or reschedule from
-            My bookings.
-          </p>
-        </div>
-      </Modal>
     </div>
   );
 }

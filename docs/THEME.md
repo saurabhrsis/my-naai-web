@@ -234,9 +234,9 @@ rules that used to stretch a control now leave it alone:
 "Continue button, Confirm Booking Button, Select service continue button, make
 all Same and also decrease the width of button." They were three different
 controls — 11px type on a 42px pill in the sticky bars, 14px on a 44px pill in
-the review sheet, and a 100%-wide block on the shop checkout. One rule now draws
-all of them (`.sticky-continue .btn`, `.schedule-total .btn`,
-`.booking-review-actions .btn:not(.btn-secondary)`, `.shop-proceed-button`):
+the review dialog, and a 100%-wide block on the shop checkout. One rule now draws
+all of them (`.sticky-continue .btn`, `.schedule-total .btn` — which the review
+screen's own bar reuses — and `.shop-proceed-button`):
 
 * **14px SemiBold on a 44px pill**, radius 999, flat gold with black words.
 * **Exactly as wide as its label**, with a 22px pad either side and no floor:
