@@ -58,8 +58,10 @@ describe('phone home = the app screen', () => {
     expect(css).not.toContain('.home-app-tiles button.is-active');
 
     const tile = /\.home-app-tiles button \{([^}]*)\}/.exec(block)[1];
-    // A real tap target of a settled height, on the app's surface.
-    expect(tile).toContain('min-height: 92px');
+    // A real tap target of a settled height, on the app's surface. The app's
+    // tile is a touch shorter than the website's was once the icon lost its
+    // disc (24px of line art instead of a 34px circle).
+    expect(tile).toContain('min-height: 84px');
     expect(tile).toContain('border-radius: 16px');
     // A hairline, not a grey edge: the tile is the page black.
     expect(tile).toContain('border: 1px solid var(--line)');
@@ -71,11 +73,15 @@ describe('phone home = the app screen', () => {
     const label = /\.home-app-tile-label \{([^}]*)\}/.exec(block)[1];
     expect(label).toContain('min-height: 2.5em');
     expect(label).toContain('-webkit-line-clamp: 2');
-    // Every tile keeps the same icon treatment — no filled "active" circle.
+    // Every tile keeps the same icon treatment — and it is the app's: 24px of
+    // white line art straight on the tile, no disc, no ring, no gold. (The
+    // circle was the old "active tab" face; the app shows the four actions
+    // identically, which is what the client asked for.)
     const icon = /\.home-app-tile-icon \{([^}]*)\}/.exec(block)[1];
-    expect(icon).toContain('border-radius: 50%');
-    // A gold-ringed black circle, not a gold-wash tile ("perfectly black").
-    expect(icon).toContain('background: var(--black)');
+    expect(icon).toContain('width: 24px');
+    expect(icon).toContain('color: var(--white)');
+    expect(icon).not.toContain('border-radius: 50%');
+    expect(icon).not.toContain('border: 1px solid');
     expect(icon).not.toContain('gold-wash');
     expect(block).not.toContain('background: var(--gold);');
   });

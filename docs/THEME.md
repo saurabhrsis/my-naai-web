@@ -356,13 +356,37 @@ that is still the website. Below 640px the customer side is the app:
 | App screen | Where it lives |
 | --- | --- |
 | Monogram + "My Naai" + "Look Good · Feel Great", bell | the phone top bar (`.mobile-shell-bar`), so it is there on every tab |
-| Male / Female pill above the search box | `.home-search-row` (reordered, `.gender-toggle`) |
+| Male / Female pill **in the top bar**, search field full width under it | `.bar-gender` in the app top bar (the app's own two words, the chosen one gold); it and the home list read one store, `src/lib/salonGender.js`. Below 640px the search row's copy of the switch is not drawn, so the field is the full width. From 640px up the bar hides it and the website's "SALONS FOR" switch beside the field is the one control |
+| No hamburger on the four tab screens | `.mobile-shell-bar.bar-with-tabs .mobile-menu-button { display: none }` on a phone: the bottom bar is the navigation there, as in the app. Utility screens keep the button — the bar does not reach them |
 | Promo card with dots | the admin's campaign (`.ad-carousel`) when one is live, otherwise the built-in `.home-app-hero` |
-| Four category tiles | `.home-app-tiles` — Salon Booking, Grooming (Male), Beauty Care (Female), MyNaai Shop |
+| Four category tiles | `.home-app-tiles` — Salon Booking, Grooming (Male), Beauty Care (Female), MyNaai Shop, drawn as the app draws them: 24px of white line art on the tile, no disc, no ring, no gold (the gold circle was the old tab-bar face) |
 | "Top Rated Salons" + View All | `.home-app-section-head`; the list is sorted by rating and capped at four cards (`.salon-grid.is-preview`) until View All |
 | Salon card: photo left, rating, name, location, Explore Salon | `.salon-card` becomes a two-column grid; the open/closed badge and the distance chip stay on the salon's own page; the CTA is a 34px pill as wide as its words, **starting at the location pin's left edge** — the card's own content edge, so the address line and the button share one margin |
-| Profile: name, phone, Edit Profile, menu rows, Logout | `.customer-profile-card`, `.account-card`, `.customer-logout` |
+| Profile: name, phone, Edit Profile, menu rows, Logout — **no page title** | `.customer-profile-card`, `.account-card`, `.customer-logout`. On a phone the Profile screen opens on the name card (the bottom bar already says Profile), the rows are a gold icon and a label with no one-line caption, and the icon has no disc behind it |
 | Bottom bar: circular icon + label | `.mobile-nav` (Home, Bookings, Shop, Profile — the app's order) |
+
+**The phone-frame pass** ("in mobile app has to be implemented same in web")
+matched the frame of the client's app screens: the filter moved into the top
+bar with a full-width search under it, the hamburger stands down on the tab
+screens, the tiles lost their gold discs, the search field took the app's
+wording ("Find salon, specialists…"), the built-in promo card took the app's
+copy ("Discover salons. Book appointments. Shop beauty essentials."), and
+Profile lost its page title, its row captions and the disc round each icon.
+
+Four things were deliberately **not** changed, because each of them is a
+written instruction from the same client that the app's older screenshot
+predates — they are worth re-opening with him before any of them moves:
+
+* the salon list is every nearby salon, paged by scrolling, with no "Top Rated
+  Salons / View All" cap;
+* the salon card keeps its 96px photo ("not a full-height strip": a landscape
+  photo cropped to a portrait slice was the complaint);
+* Edit Profile stays the one filled gold control on the screen;
+* Logout stays a pill as wide as its words.
+
+`src/styles.appPhoneParity.test.js` and `src/lib/salonGender.test.js` pin the
+frame half; `src/AppChrome.test.jsx` pins the bar's pill (it is absent off the
+home tab and on the salon side).
 
 Rules of thumb for anything new on a phone:
 
