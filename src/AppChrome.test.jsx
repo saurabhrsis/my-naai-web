@@ -769,3 +769,53 @@ describe('Salon partner signing out', () => {
     expect(currentPath()).toBe('/login?role=SALON');
   });
 });
+
+// The app's first screen, in the client's own screenshot: the Male / Female
+// pill sits in the TOP BAR, between the wordmark and the bell, and the search
+// field under it is the full width of the phone. On the website the pill used
+// to live inside the search row, which cost the field a third of its width.
+describe('The phone top bar carries the app filter', () => {
+  const bar = () => container.querySelector('.mobile-shell-bar');
+  const barPill = () => bar().querySelector('.bar-gender .gender-toggle');
+  const barButtons = () => Array.from(barPill().querySelectorAll('button'));
+
+  it('draws Male / Female as words in the bar, on the home tab', async () => {
+    signIn('USER', '/home');
+    await mount();
+
+    expect(barPill()).not.toBeNull();
+    // The app's pill is two words, not two symbols: `labelled`.
+    expect(barPill().classList.contains('is-labelled')).toBe(true);
+    expect(barButtons().map(node => node.textContent)).toEqual(['Male', 'Female']);
+    // …and the row still holds the same control (it is one choice, two copies).
+    expect(container.querySelector('.home-search-row .gender-toggle')).not.toBeNull();
+  });
+
+  it('is the list filter too: tapping Female marks both copies', async () => {
+    signIn('USER', '/home');
+    await mount();
+
+    await act(async () => { barButtons()[1].click(); });
+    await flush();
+
+    expect(barButtons()[1].getAttribute('aria-pressed')).toBe('true');
+    const rowButtons = container.querySelectorAll('.home-search-row .gender-toggle button');
+    expect(rowButtons[1].getAttribute('aria-pressed')).toBe('true');
+    expect(rowButtons[0].getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('is gone off the home tab, where the app has no filter to show', async () => {
+    signIn('USER', '/bookings');
+    await mount();
+
+    expect(bar()).not.toBeNull();
+    expect(bar().querySelector('.bar-gender')).toBeNull();
+  });
+
+  it('is not drawn for the salon side, which has no salon-type filter', async () => {
+    signIn('SALON', '/queue');
+    await mount();
+
+    expect(bar().querySelector('.bar-gender')).toBeNull();
+  });
+});

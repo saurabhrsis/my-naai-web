@@ -55,6 +55,7 @@ import { clearDeviceTokenSync, holdRelogin, keepDeviceTokenSynced, rememberLogin
 import { alertIdentity, claimAlertDelivery, playBuzzer, unlockBuzzer } from './lib/buzzer';
 import { resetLiveUpdatesSocket } from './lib/socket';
 import { armStoredReminders } from './lib/reminders';
+import { useSalonGender } from './lib/salonGender';
 import { peekPendingRoute, popPendingRoute, stashPendingRoute } from './lib/pendingRoute';
 import { legacyHashToRoute, parseRoutePath, routeToPath, softNavigate } from './lib/routes';
 import { DEFAULT_SERVICES } from './lib/defaultServices';
@@ -75,6 +76,7 @@ import {
   ScheduleScreen,
   ServicesScreen,
   PartnerScreen,
+  GenderToggle,
 } from './components/UserScreens';
 import {
   BookingRequestScreen,
@@ -1834,6 +1836,7 @@ function AppShell({ session, route, navigate, onLogout, onLogoutToLogin, onSessi
         route={route}
         navigate={shellNavigate}
         onLogout={signOut}
+        withTabs={showBottomNav}
       />}
       <div className={cx('workspace-content', (isSubscriptionGateScreen || utilityRoutes.includes(route.name)) && 'utility-content', isSubscriptionGateScreen && 'subscription-gate-content')}>
         {content}
@@ -1899,8 +1902,13 @@ function Sidebar({ session, nav, route, navigate, onLogout, lockedRoutes = null 
 //   2. The bell had no real hit area and no accessible state.
 // `.mobile-menu-button` existed in the stylesheet for this control but was
 // never rendered — this is that button, finally wired up.
-function MobileShellBar({ session, nav, route, navigate, onLogout }) {
+function MobileShellBar({ session, nav, route, navigate, onLogout, withTabs = false }) {
   const isSalon = session.role === 'SALON';
+  // The app's top bar carries the Male / Female pill on the home screen (the
+  // search field below it is full width). The same store drives the list, so
+  // the two controls are two views of one choice.
+  const [gender, setGender] = useSalonGender();
+  const showsGender = !isSalon && route.name === 'home';
   const [menuOpen, setMenuOpen] = useState(false);
   const barRef = useRef(null);
   const confirm = useConfirm();
@@ -1918,8 +1926,12 @@ function MobileShellBar({ session, nav, route, navigate, onLogout }) {
   const go = name => { setMenuOpen(false); navigate(name); };
   const signOut = async () => { setMenuOpen(false); if (await confirm(LOGOUT_CONFIRM)) onLogout?.(); };
   const notificationsActive = route.name === 'notifications';
-  return <div className={cx('mobile-shell-bar', menuOpen && 'menu-open')} ref={barRef}>
+  return <div className={cx('mobile-shell-bar', menuOpen && 'menu-open', withTabs && 'bar-with-tabs')} ref={barRef}>
     <Brand />
+    {/* Phone only: the app's pill sits between the wordmark and the bell. From
+        640px up it is hidden here and the website's own "SALONS FOR" switch
+        beside the search field is the one you see. */}
+    {showsGender && <div className="bar-gender"><GenderToggle value={gender} onChange={setGender} labelled /></div>}
     <div className="mobile-shell-actions">
       <button
         className={cx('notification-button', notificationsActive && 'active')}

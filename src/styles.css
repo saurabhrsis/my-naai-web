@@ -487,6 +487,10 @@ img { display: block; max-width: 100%; }
 .mobile-shell-bar .brand { min-width: 0; }
 .mobile-shell-bar .brand-mark { width: 34px; height: 34px; }
 .mobile-shell-actions { display: flex; flex: none; align-items: center; gap: 9px; }
+/* The app's Male / Female pill lives in the top bar on a phone (see the phone
+   block). From 640px up it is not drawn: the website's "SALONS FOR" switch
+   beside the search field is the one control there. */
+.bar-gender { display: none; }
 /* The in-app hamburger. This rule used to be `display: none` for a button that
    was never rendered at all, which is why tablets had no menu: below 1024px
    there is no sidebar, and the bottom nav only appears on the four primary
@@ -4054,6 +4058,36 @@ img.image-fallback-tile {
    No grey circle behind the icon: the bar is black, like the cards above it. */
 
 @media (max-width: 639px) {
+  /* ── The app's top bar: wordmark — Male / Female — bell ──────────────────
+     The client's app screen is the reference for a phone. There the filter is
+     a pill in the bar itself and the search field under it runs the full width
+     of the screen; the website had the switch inside the search row, which
+     cost the field about a third of its width. The row still contains the
+     switch (it is the same control, and the same store drives both), it is
+     simply not drawn here.
+
+     The app also has no hamburger: the bottom bar IS the navigation. It stands
+     down on exactly the screens that draw that bar, and stays on every utility
+     screen (salon page, schedule, notifications…), where it is the only way
+     out of a page the bar does not cover. */
+  .home-search-row > .gender-toggle { display: none; }
+  .bar-gender { display: flex; flex: none; margin-left: auto; }
+  .bar-gender .gender-toggle { height: 40px; align-items: center; padding: 3px; border-radius: 999px; background: transparent; }
+  .bar-gender .gender-toggle-label { display: none; }
+  .bar-gender button { min-width: 0; min-height: 32px; margin: 0; padding: 0 14px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  /* The chosen one is the app's: gold words in their own inset ring; the other
+     is plain white on the black. */
+  .bar-gender button:not(.active) { color: var(--white); background: transparent; box-shadow: none; }
+  .bar-gender button.active { color: var(--gold); background: var(--black); box-shadow: inset 0 0 0 1px var(--line); }
+  .mobile-shell-bar.bar-with-tabs .mobile-menu-button { display: none; }
+  /* The bar still has to fit a 320px phone: the wordmark, two words and the
+     bell in one row. Below 360px the pill gives back its side padding rather
+     than pushing the brand into an ellipsis. */
+  @media (max-width: 359px) {
+    .bar-gender button { padding: 0 10px; font-size: 11px; }
+    .mobile-shell-bar { gap: 8px; }
+  }
+
   /* ── Hero band: search line → promo card → category tiles ─────────────── */
   /* No side padding on a phone: the salon cards below sit flush in the page
      gutter (the salons band is paddingless here), so a 12px inset on this band
@@ -4132,15 +4166,15 @@ img.image-fallback-tile {
      icon circles sit on one line whatever the words are. */
   .home-app-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .home-app-tiles button {
-    min-width: 0; min-height: 92px;
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-    padding: 13px 5px 12px;
+    min-width: 0; min-height: 84px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 12px 4px 11px;
     border: 1px solid var(--line); border-radius: 16px;
     color: var(--muted-light);
     /* The salon card's own surface (see the granite rule below): the tiles were
        var(--black), then a flat var(--card), and both read as grey chips on black. */
     background: transparent;
-    font-size: 11px; font-weight: 600; line-height: 1.25; text-align: center;
+    font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center;
     -webkit-tap-highlight-color: transparent;
     transition: border-color .15s, transform .12s, box-shadow .15s;
   }
@@ -4151,10 +4185,15 @@ img.image-fallback-tile {
   /* The tap is momentary: the tile dips and warms while the finger is on it,
      and is exactly as it was the moment the list underneath changes. */
   .home-app-tiles button:active { transform: scale(.97); border-color: var(--line); background: var(--black); box-shadow: inset 0 0 0 1px var(--line); }
-  .home-app-tile-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; color: var(--gold); background: var(--black); transition: border-color .15s, background .15s, color .15s; }
+  /* The app draws the four icons as they are — 24px of line art on the tile's
+     own black, no disc, no ring, no gold. The circle the website had was a
+     leftover from when these tiles were a tab bar with an "active" one; the
+     client asked for all four to look the same, and the app shows what that
+     looks like. */
+  .home-app-tile-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 0; color: var(--white); background: none; }
+  .home-app-tile-icon svg { width: 24px; height: 24px; }
   @media (hover: hover) {
     .home-app-tiles button:hover { border-color: var(--line); }
-    .home-app-tiles button:hover .home-app-tile-icon { border-color: var(--line); }
   }
 
   /* ── Salons near you ──────────────────────────────────────────────────── */
@@ -4280,8 +4319,19 @@ img.image-fallback-tile {
   /* The closed / on-break state is the outlined gold pill (see
      .card-book-button.disabled above) — one rule for both widths. */
 
-  /* ── Profile (Account) screen ─────────────────────────────────────────── */
+  /* ── Profile (Account) screen ─────────────────────────────────────────────
+     The app's Profile tab opens on the name card; the bottom bar already says
+     "Profile", so the page repeats neither the word nor a heading above it.
+     The menu is the app's too: a label and a chevron in a row — the one-line
+     caption under each label was ours, and on a phone it doubled every row's
+     height for a sentence the row itself already says. */
+  .account-screen > .page-header { display: none; }
   .customer-profile-card { padding: 20px 16px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+  .account-menu-row { padding: 15px 14px; }
+  .account-menu-row strong { font-size: 15px; font-weight: 600; }
+  .account-menu-row small { display: none; }
+  .account-menu-row > svg { color: var(--white); }
+  .account-menu-icon { width: 28px; height: 28px; border-radius: 0; background: none; box-shadow: none; }
   .customer-profile-card .profile-copy h2 { font-size: 20px; }
   .customer-profile-card .profile-copy p { font-size: 12px; }
   .customer-profile-card .edit-profile-button { margin-top: 13px; padding: 8px 26px; border: 1px solid var(--line); border-radius: 999px; color: var(--gold); background: transparent; font-size: 12px; }

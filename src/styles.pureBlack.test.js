@@ -99,7 +99,9 @@ describe('perfectly black', () => {
 
   it('leaves the home screen black behind its tiles and dots', () => {
     expect(body('.home-hero-band'), 'the hero band paints a surface').toContain('background: none');
-    expect(body('.home-app-tile-icon')).toContain('background: var(--black)');
+    // The icon is line art on the tile now (the app has no disc), so it paints
+    // nothing — black or otherwise.
+    expect(body('.home-app-tile-icon')).toContain('background: none');
     // The tile itself is the page black — transparent over a black shell is the
     // same black, and it keeps the hairline the only edge.
     expect(body('.home-app-tiles button')).toContain('background: transparent');
