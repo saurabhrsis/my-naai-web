@@ -178,6 +178,16 @@ describe('7 — the shop reads as a product catalogue', () => {
     // name is 13px Medium and the cart's is the body step in Regular. A product
     // name is one thing everywhere now: the body step (14 → 15 → 16 → 17 with the
     // device), Medium, no hard pixel size and no bold.
+    // "In product card, make Price font Size Same as Category font Size in
+    // product card. boldness need same as now." Both names now resolve to the
+    // same token, so they are equal on every device; the price keeps 600 and
+    // the category keeps 500.
+    expect(body('.shop-card-price-row strong')).toContain('font-size: var(--text-micro)');
+    expect(body('.shop-card-price-row strong')).toContain('font-weight: var(--weight-heading)');
+    expect(body('.shop-card-price-row strong')).not.toContain('16px');
+    expect(body('.shop-card-salon')).toContain('font-size: var(--text-micro)');
+    // …and no breakpoint re-sizes the price back up.
+    expect(css).not.toMatch(/\.shop-card-price-row strong \{ font-size: (?!var\(--text-micro\))/);
     expect(body('.shop-detail-name')).toContain('font-size: var(--text-body)');
     expect(body('.shop-detail-name')).toContain('font-weight: var(--weight-medium)');
     expect(body('.shop-detail-name')).not.toContain('600');
