@@ -54,15 +54,25 @@
   --gold: #f1b96c;               /* buttons, accents, active states */
   --gold-soft: #f8cd94;          /* hover on gold */
   --gold-wash: rgba(241, 185, 108, 0.12);     /* not a fill: gold at 12% over black reads brown, so no rule paints with it */
-  /* The app's second text step, on every customer screen. The app is not
-     all-white type: the line UNDER the white one — the tagline, a quick
-     action's label, the hero's sentence, an address, a label above a value, a
-     field's placeholder, a tab you are not on — is this grey. The client named
-     it: "we have lighter grey in app but in web we use all white … #9AA1A3".
-     It is a TYPE colour and nothing else: no surface, edge or shadow paints it
-     (see `styles.noGrey.test.js`). */
+  /* ── The app's four text steps ───────────────────────────────────────────
+     The app is not all-white type, and it does not have one grey either. Read
+     off its screens, it paints four values, and the client's app notes name
+     them ("body copy goes to the lighter grey, captions and labels to the
+     darker one"):
+
+       --white        #ffffff   the reading line: a name, a heading, a price
+       --muted-light  #c6cbcc   body copy: a sentence, a value, a tag, a seller
+       --muted / --dim #9aa1a3  captions and labels: a `dt`, a sub-label under a
+                                value, an address, the tagline, a placeholder
+
+     "we have lighter grey in app but in web we use all white … #9AA1A3".
+     `--dim` is the same value as `--muted` under the name the app guide uses,
+     so a rule can say which of the two it is. Both greys are TYPE colours and
+     nothing else: no surface, edge or shadow paints them (see
+     `styles.noGrey.test.js`). Gold is the only accent. */
   --muted: #9aa1a3;
-  --muted-light: #ffffff;        /* the bright step, for copy read as a value */
+  --dim: #9aa1a3;                /* the same caption grey, named as the app names it */
+  --muted-light: #c6cbcc;        /* body copy */
   --white: #ffffff;              /* main text */
   --red: #f27b74;                /* errors */
   --green: #6ed19e;              /* success, "Open now" */
@@ -808,7 +818,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
    state changes. A card that also shows its opening hours keeps the pair (hours
    left, action right). */
 .salon-card-footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
-.wait-copy, .salon-hours-copy { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+.wait-copy, .salon-hours-copy { display: inline-flex; align-items: center; gap: 5px; color: var(--dim); font-size: 11px; }
 .salon-card .salon-hours-copy { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .salon-card-cta { display: flex; align-items: center; gap: 7px; flex: none; }
 .card-share-button { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--gold); }
@@ -908,13 +918,13 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 /* The salon's name wraps instead of truncating; a long one is rarer than a
    customer not knowing which branch they booked. */
 .booking-ident h3 { margin: 0; color: var(--white); font-size: 16px; font-weight: 600; line-height: 1.28; overflow-wrap: anywhere; white-space: normal; }
-.booking-ident p { margin: 0; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.35; overflow-wrap: anywhere; }
+.booking-ident p { margin: 0; color: var(--dim); font-size: 12px; font-weight: 400; line-height: 1.35; overflow-wrap: anywhere; }
 .booking-top .status-pill { flex: none; align-self: center; }
 /* A definition list, not three stacked icon rows: the labels share one column,
    so Specialist / Service / Time line up under each other at any card width. */
 .booking-facts { display: grid; gap: 0; margin: 13px 0 0; padding: 11px 0 0; border-top: 1px solid var(--line); }
 .booking-fact { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: baseline; gap: 8px; padding: 5px 0; }
-.booking-fact dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; }
+.booking-fact dt { color: var(--dim); font-size: 11px; font-weight: 600; letter-spacing: .1em; line-height: 1.5; text-transform: uppercase; }
 .booking-fact dd { margin: 0; color: var(--muted-light); font-size: 14px; font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
 /* The appointment time is what the card is opened for. */
 .booking-fact:first-child dd { color: var(--gold); font-size: 16px; font-weight: 600; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
@@ -1034,19 +1044,19 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .detail-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 9px; }
 .detail-title-row > div:first-child { min-width: 0; }
 .detail-title-row h2 { margin: 5px 0 0; font-size: 20px; letter-spacing: -.02em; }
-.detail-status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 13px 0; color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); }
+.detail-status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 13px 0; color: var(--dim); font-size: 11px; font-weight: var(--weight-subheading); }
 .detail-status-line > span:last-child { display: inline-flex; align-items: center; gap: 5px; }
 /* The address on a salon's own page is the card's address one size up: the
    words on the app's grey, the pin a gold glyph. It used to be all gold. */
 .detail-location { width: 100%; display: flex; align-items: flex-start; gap: 8px; padding: 0; color: var(--muted); background: transparent; text-align: left; font-size: 12px; font-weight: var(--weight-medium); line-height: 1.4; }
 .detail-location svg:first-child { flex: none; color: var(--gold); }
 .detail-location span { flex: 1; }
-.detail-location svg:last-child { flex: none; margin-top: 2px; color: var(--muted); }
+.detail-location svg:last-child { flex: none; margin-top: 2px; color: var(--dim); }
 .detail-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 19px; }
 .detail-stat-grid > div { display: flex; align-items: flex-start; gap: 6px; padding: 10px 7px; border-radius: 11px; background-color: var(--black); box-shadow: inset 0 0 0 1px var(--line); }
 .detail-stat-grid svg { flex: none; color: var(--gold); }
 .detail-stat-grid span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.detail-stat-grid small { color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); }
+.detail-stat-grid small { color: var(--dim); font-size: 11px; font-weight: var(--weight-subheading); }
 /* A label/value pair is not two headings. The uppercase label is 600 because
    it is scanned, the value under it is 500 because it is read: an address, a
    count, a phone number or a name at 600 reads as shouting, and a whole screen
@@ -1068,19 +1078,19 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px var(--line); }
 .detail-info-icon { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 11px; color: var(--gold); background: var(--black); box-shadow: inset 0 0 0 1px var(--line); }
 .detail-info-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
-.detail-info-copy small { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
+.detail-info-copy small { color: var(--dim); font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 .detail-info-copy strong { color: var(--white); font-size: 12px; font-weight: var(--weight-medium); line-height: 1.45; overflow-wrap: anywhere; }
-.detail-info-chev { flex: none; color: var(--muted); }
+.detail-info-chev { flex: none; color: var(--dim); }
 .detail-service-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .detail-service-row { min-width: 0; display: flex; align-items: center; gap: 11px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .detail-service-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; text-align: left; }
 .detail-service-copy strong { overflow: hidden; font-size: 14px; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
-.detail-service-copy small { overflow: hidden; color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); text-overflow: ellipsis; white-space: nowrap; }
+.detail-service-copy small { overflow: hidden; color: var(--dim); font-size: 11px; font-weight: var(--weight-subheading); text-overflow: ellipsis; white-space: nowrap; }
 .detail-service-row > b { flex: none; color: var(--gold); font-size: 14px; }
 .detail-hours-card { display: flex; flex-direction: column; gap: 13px; padding: 15px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
 .detail-hours-row { display: flex; align-items: center; gap: 12px; }
 .detail-days-block { display: flex; flex-direction: column; gap: 9px; padding-top: 13px; border-top: 1px solid var(--line); }
-.detail-days-block > small { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
+.detail-days-block > small { color: var(--dim); font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
 .detail-days-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .day-chip { padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--gold); background: var(--black); font-size: 11px; font-weight: 600; }
 .day-chip.off { border-color: rgba(242, 123, 116, .22); color: var(--red); background: rgba(242, 123, 116, .09); }
@@ -1091,12 +1101,12 @@ a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px 
   .detail-barber-image { height: auto; aspect-ratio: 1 / 1; }
 }
 .detail-barber-card strong { overflow: hidden; font-size: 12px; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
-.detail-barber-card > span { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+.detail-barber-card > span { display: flex; align-items: center; gap: 5px; color: var(--dim); font-size: 11px; }
 .detail-barber-card > span i { width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
 .detail-barber-card > span.available { color: var(--green); }
 .detail-barber-card > span.available i { background: var(--green); }
 .detail-barber-card small { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-size: 11px; }
-.detail-empty-note { margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: 13px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.detail-empty-note { margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: 13px; color: var(--dim); font-size: 12px; line-height: 1.55; }
 .service-preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .service-preview { min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); }
 .service-preview svg { color: var(--gold); }
@@ -1111,7 +1121,7 @@ a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px 
    the row — "Review & confirm" already read this way because its copy is short. */
 .sticky-continue, .schedule-total { position: sticky; z-index: 10; bottom: max(8px, var(--safe-bottom)); display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; margin: 22px -1px 0; padding: 12px; border: 1px solid var(--line); border-radius: 17px; background: var(--black); box-shadow: 0 14px 35px rgba(0,0,0,.55); }
 .sticky-continue > div, .schedule-total > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.sticky-continue span, .schedule-total span { color: var(--muted); font-size: 11px; font-weight: var(--weight-subheading); }
+.sticky-continue span, .schedule-total span { color: var(--dim); font-size: 11px; font-weight: var(--weight-subheading); }
 .sticky-continue small, .schedule-total strong { color: var(--white); font-size: 12px; }
 .sticky-continue .btn, .schedule-total .btn { flex: none; min-height: 42px; padding: 0 15px; font-size: 11px; }
 .selection-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; padding: 12px; border-radius: 13px; background: var(--black); color: var(--gold); font-size: 12px; box-shadow: inset 0 0 0 1px var(--line); }
@@ -1187,9 +1197,9 @@ a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px 
 .schedule-pay-option.active .schedule-pay-icon { color: var(--gold); }
 .schedule-pay-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .schedule-pay-copy strong { color: var(--white); font-size: 14px; }
-.schedule-pay-copy small { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.schedule-pay-copy small { color: var(--dim); font-size: 11px; line-height: 1.45; }
 .schedule-pay-tick { flex: none; display: inline-flex; color: var(--gold); }
-.schedule-pay-note { display: flex; align-items: flex-start; gap: 6px; margin: 9px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.schedule-pay-note { display: flex; align-items: flex-start; gap: 6px; margin: 9px 2px 0; color: var(--dim); font-size: 11px; line-height: 1.5; }
 .schedule-pay-note svg { flex: none; margin-top: 1px; color: var(--green); }
 /* The sticky confirm bar repeats the method under the amount, so the last thing
    the customer reads before confirming is how they will pay. */
@@ -1215,9 +1225,9 @@ a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px 
 .booking-review-salon { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 22px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
 .booking-review-mark { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: var(--black); color: var(--gold); box-shadow: inset 0 0 0 1px var(--line); }
 .booking-review-salon > div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.booking-review-salon small { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.booking-review-salon small { color: var(--dim); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .booking-review-salon strong { color: var(--white); font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
-.booking-review-place { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: var(--text-fine); line-height: 1.45; overflow-wrap: anywhere; }
+.booking-review-place { display: inline-flex; align-items: center; gap: 4px; color: var(--dim); font-size: var(--text-fine); line-height: 1.45; overflow-wrap: anywhere; }
 
 /* What — one card, one row per service, hairline between (a list, not chips). */
 .booking-review-services { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
@@ -1231,14 +1241,14 @@ a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px 
 .booking-review-rows li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 13px 14px; }
 .booking-review-rows li + li { border-top: 1px solid var(--line); }
 .booking-review-rows > li > svg { color: var(--gold); }
-.booking-review-rows span { color: var(--muted); font-size: var(--text-body); }
+.booking-review-rows span { color: var(--dim); font-size: var(--text-body); }
 .booking-review-rows strong { color: var(--white); font-size: var(--text-body); font-weight: var(--weight-medium); text-align: right; overflow-wrap: anywhere; }
 
 /* How much — the total is the loud line on the screen. */
 /* No top margin of its own: the section above it already ends on 23px, and
    adding another gap pushed the total away from the facts it sums up. */
 .booking-review-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 0 2px 12px; border-bottom: 1px solid var(--line); }
-.booking-review-total span { color: var(--muted); font-size: var(--text-body); }
+.booking-review-total span { color: var(--dim); font-size: var(--text-body); }
 .booking-review-total strong { color: var(--gold); font-size: 22px; font-weight: var(--weight-heading); letter-spacing: -.02em; white-space: nowrap; }
 
 /* How it is paid — a quiet note beside the loud number, not a gold box
@@ -1246,9 +1256,9 @@ a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px 
 .booking-review-pay { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: transparent; }
 .booking-review-pay > svg { flex: none; margin-top: 1px; color: var(--muted-light); }
 .booking-review-pay strong { display: block; color: var(--white); font-size: var(--text-small); font-weight: var(--weight-medium); letter-spacing: -.01em; }
-.booking-review-pay p { margin: 4px 0 0; color: var(--muted); font-size: var(--text-fine); line-height: 1.5; }
+.booking-review-pay p { margin: 4px 0 0; color: var(--dim); font-size: var(--text-fine); line-height: 1.5; }
 
-.booking-review-fineprint { display: flex; align-items: flex-start; gap: 6px; margin: 14px 0 0; color: var(--muted); font-size: var(--text-fine); line-height: 1.5; }
+.booking-review-fineprint { display: flex; align-items: flex-start; gap: 6px; margin: 14px 0 0; color: var(--dim); font-size: var(--text-fine); line-height: 1.5; }
 .booking-review-fineprint svg { flex: none; margin-top: 1px; color: var(--green); }
 
 /* The one action, in the schedule screen's own bar. `.schedule-total` draws it
@@ -3670,10 +3680,10 @@ img.image-fallback-tile {
    Medium, a hair above the card because it is the page's title, and the same
    weight as the card's. It is no longer bold and no longer a hard pixel size. */
 .shop-detail-name { margin: 0 0 4px; color: var(--white); font-size: var(--text-body); font-weight: var(--weight-medium); letter-spacing: 0; line-height: 1.35; }
-.shop-detail-seller { margin: 0 0 14px; color: var(--muted); font-size: 12px; font-weight: var(--weight-subheading); }
+.shop-detail-seller { margin: 0 0 14px; color: var(--dim); font-size: 12px; font-weight: var(--weight-subheading); }
 .shop-detail-price-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .shop-detail-price-row strong { color: var(--white); font-size: 24px; }
-.shop-detail-price-row s { margin-left: 8px; color: var(--muted); font-size: 14px; }
+.shop-detail-price-row s { margin-left: 8px; color: var(--dim); font-size: 14px; }
 .shop-detail-action { margin-bottom: 16px; display: flex; }
 .shop-detail-action > * { flex: 1; max-width: 320px; }
 /* On a laptop the details page is a ~1000px column, and the ADD / stepper was
@@ -3687,7 +3697,7 @@ img.image-fallback-tile {
 .shop-detail-card { margin-bottom: 13px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .shop-detail-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; color: var(--white); font-size: 14px; }
 .shop-detail-card h3 svg { color: var(--gold); flex: none; }
-.shop-detail-card p { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0 0; color: var(--muted); font-size: 12px; font-weight: var(--weight-subheading); line-height: 1.55; }
+.shop-detail-card p { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0 0; color: var(--muted-light); font-size: 12px; font-weight: var(--weight-subheading); line-height: 1.55; }
 .shop-detail-card p svg { color: var(--gold); flex: none; margin-top: 2px; }
 .shop-detail-similar-title { margin: 22px 0 12px; color: var(--white); font-size: 16px; }
 
@@ -4175,7 +4185,7 @@ img.image-fallback-tile {
   .home-app-hero-copy { position: relative; }
   .home-app-hero-copy h2 { margin: 0; color: var(--white); font-size: 24px; font-weight: 600; line-height: 1.12; letter-spacing: -.03em; }
   .home-app-hero-copy h2 em { font-style: normal; color: var(--gold); }
-  .home-app-hero-copy p { max-width: 26ch; margin: 6px 0 0; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.45; }
+  .home-app-hero-copy p { max-width: 26ch; margin: 6px 0 0; color: var(--muted-light); font-size: 12px; font-weight: 400; line-height: 1.45; }
   /* The hero's button is gold words in a hairline pill — the app's screenshot. */
   .home-app-hero-cta { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 15px; border: 1px solid var(--line); border-radius: 999px; color: var(--gold); background: transparent; font-size: 12px; font-weight: 600; }
 
@@ -4194,7 +4204,7 @@ img.image-fallback-tile {
     display: flex; flex-direction: column; align-items: center; gap: 8px;
     padding: 13px 5px 12px;
     border: 1px solid var(--line); border-radius: 16px;
-    color: var(--muted);
+    color: var(--muted-light);
     /* The salon card's own surface (see the granite rule below): the tiles were
        var(--black), then a flat var(--card), and both read as grey chips on black. */
     background: transparent;

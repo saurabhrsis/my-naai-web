@@ -55,7 +55,8 @@ describe('the review booking screen', () => {
     expect(pay).toContain('border: 1px solid var(--line)');
     expect(pay).not.toContain('var(--gold)');
     expect(pay).not.toContain('1.5px');
-    has('.booking-review-pay p', 'color: var(--muted)');
+    // The app's caption grey, not a second white.
+    has('.booking-review-pay p', 'color: var(--dim)');
   });
 });
 

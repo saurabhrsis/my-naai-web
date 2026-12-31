@@ -31,7 +31,8 @@ const PALETTE = {
   '--gold-soft': '#f8cd94',
   '--gold-wash': 'rgba(241, 185, 108, 0.12)',
   '--muted': '#9aa1a3',
-  '--muted-light': '#ffffff',
+  '--dim': '#9aa1a3',
+  '--muted-light': '#c6cbcc',
   '--white': '#ffffff',
   '--red': '#f27b74',
   '--green': '#6ed19e',
@@ -48,9 +49,9 @@ const SOLID = new Set([
   '#000000', '#f4f4f4',
   '#f1b96c', '#f8cd94',
   '#ffffff', '#f27b74', '#6ed19e',
-  // The app's secondary TYPE grey. It is the one grey in the palette, it is
-  // never a surface or an edge, and `styles.noGrey.test.js` holds that line.
-  '#9aa1a3',
+  // The app's two TYPE greys: body copy and captions. They are never a
+  // surface or an edge, and `styles.noGrey.test.js` holds that line.
+  '#9aa1a3', '#c6cbcc',
 ]);
 // …and the RGB triples a tint may be built from. They are the palette colours,
 // so an alpha value never introduces a thirteenth colour.
@@ -72,12 +73,14 @@ describe('the palette', () => {
     expect(token('--gold')).toBe('#f1b96c');
     expect(token('--gold-soft')).toBe('#f8cd94');
     expect(token('--gold-wash')).toBe('rgba(241, 185, 108, 0.12)');
-    // White is the reading colour; the app's one grey sits under it, on every
-    // customer screen. "we have lighter grey in app but in web we use all
-    // white … #9AA1A3"
-    expect(token('--muted')).toBe('#9aa1a3');
-    expect(token('--muted-light')).toBe('#ffffff');
+    // White is the reading colour; the app's two greys sit under it, on every
+    // customer screen: "we have lighter grey in app but in web we use all
+    // white … #9AA1A3". `--muted-light` is body copy, `--muted`/`--dim` are
+    // captions and labels.
     expect(token('--white')).toBe('#ffffff');
+    expect(token('--muted-light')).toBe('#c6cbcc');
+    expect(token('--muted')).toBe('#9aa1a3');
+    expect(token('--dim')).toBe('#9aa1a3');
     expect(token('--red')).toBe('#f27b74');
     expect(token('--green')).toBe('#6ed19e');
     expect(token('--product-tile')).toBe('#f4f4f4');
