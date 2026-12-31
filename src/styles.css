@@ -577,8 +577,10 @@ img { display: block; max-width: 100%; }
 .mobile-nav button > svg:first-child { flex: none; }
 /* The tab you are on is the one that reads bold — one weight apart, not a
    size apart, so the bar never re-flows when you switch tabs. */
+/* Flat colour, exactly the app's: the tab you are on is --gold (icon AND
+   label), every other tab is --white. No glow behind the active glyph and no
+   grey for the inactive ones — the app paints both states flat. */
 .mobile-nav button.active { color: var(--gold); font-weight: var(--weight-body); }
-.mobile-nav button.active svg { filter: drop-shadow(0 0 5px rgba(241,185,108,.35)); }
 .screen { width: 100%; max-width: 1460px; min-width: 0; margin: 0 auto; }
 /* Two weights, and ONLY two: Regular 400 and SemiBold 600 (the two Poppins
    files the app ships). "We don't need to make all fonts bold — like any other
@@ -4607,9 +4609,9 @@ h1, h2, h3 { text-wrap: balance; }
   background: var(--black);
   box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 1);
 }
-.mobile-nav button { transition: color .2s var(--ease), transform .2s var(--ease); }
-.mobile-nav button.active { transform: translateY(-1px); }
-.mobile-nav button.active > svg:first-child { filter: drop-shadow(0 0 9px rgba(241, 185, 108, .35)); }
+/* No lift and no halo: the app's active tab is the same tab in gold, drawn
+   flat on the same baseline as the other three. */
+.mobile-nav button { transition: color .2s var(--ease); }
 
 /* ── 6. Sidebar (laptop and up) ─────────────────────────────────────────── */
 
