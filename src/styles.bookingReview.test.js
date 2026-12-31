@@ -60,21 +60,29 @@ describe('the review booking screen', () => {
   });
 });
 
-// "In booking flow, send Request screen make same like app."
+// "we need 'Send Request' button beside the content, in same row of content
+// in review booking screen."
 //
-// In the app the checkout ends on a full-width gold block with the figure above
-// it. The website's bar put the pill at the right end of a row; on this screen
-// it is the app's column.
+// It was a column for one round (the figure stacked above a full-width block);
+// the client wants the figure and the action on ONE line, the pill at the right
+// end of the row — the same bar the schedule screen ends on.
 describe('the review screen ends on the app button', () => {
-  it('stacks the figure and the full-width Send request', () => {
+  it('keeps the figure and the Send request on one row', () => {
     const bar = rule('.schedule-total.booking-review-bar');
-    expect(bar).toContain('flex-direction: column');
-    expect(bar).toContain('align-items: stretch');
-    const button = rule('.schedule-total.booking-review-bar .btn');
-    expect(button).toContain('width: 100%');
-    expect(button).toContain('justify-content: center');
-    expect(button).toContain('min-height: 48px');
-    // It is still one row-height control, never the 42px pill of the old bar.
-    expect(button).not.toContain('width: fit-content');
+    expect(bar).toContain('flex-direction: row');
+    expect(bar).toContain('flex-wrap: nowrap');
+    expect(bar).toContain('align-items: center');
+    // The copy takes the free width, so the pill lands at the right end.
+    expect(rule('.schedule-total.booking-review-bar > div')).toContain('flex: 1 1 0');
+    // No column override and no stretched block survive.
+    expect(bar).not.toContain('column');
+    expect(css).not.toContain('.schedule-total.booking-review-bar .btn');
+  });
+
+  it('sizes the pill to its words, from the shared booking-bar rule', () => {
+    // `.schedule-total .btn` is the same rule the schedule bar uses: a
+    // word-sized pill at the right end, never a full-width block.
+    expect(css).toMatch(/\.sticky-continue \.btn,\s*\.schedule-total \.btn,\s*\.shop-proceed-button \{[^}]*width: fit-content/);
+    expect(css).toMatch(/\.sticky-continue \.btn,\s*\.schedule-total \.btn \{[^}]*margin-left: auto/);
   });
 });
