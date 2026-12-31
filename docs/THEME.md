@@ -377,6 +377,23 @@ Rules of thumb for anything new on a phone:
   everything else are outlined, `var(--line)` for the rest. **Every one of them
   hugs its label** — the Profile tab's Logout is a small centred pill, not a
   full-width bar, and so are the editor's Cancel + Save.
+* **Colour parity with the app.** "In Salon card, Font Color of address is
+  different in app and we implement different in web. Same for TopHeader
+  subheading 'Look Good feel great', QuickAccess tab font color. Home page all
+  section In app font color, button color should be match. Same in product
+  Tab, search filter, product card." Read off the app's home screen, the rule
+  is: **every line of copy is white** — the tagline (`.brand-tagline`), the
+  quick-action labels and their glyphs (`.home-app-tiles button`,
+  `.home-app-tile-icon`), the hero's button (`.home-app-hero-cta`) and the
+  address under a salon's name (`.salon-address`, pin included, at every
+  width) — and **gold is only an accent**: the rating (`.rating`,
+  `.salon-card-rating`), the salon card's filled CTA (`.card-book-button`), the
+  shop's ADD / count / off badge, and the tab you are on
+  (`.mobile-nav button.active`). The shop's copy follows the same white
+  (`--muted` is white), so its filter labels, select icons, product name and
+  price were already there; only the product card's hover edge was off the
+  palette and it is the one hairline again. Guarded by
+  `src/styles.appColors.test.js`.
 * In the **customer's Edit Profile sheet** the pair is split across the footer
   — Cancel on the left edge, Save on the right (`.modal-form-actions`,
   `space-between`): "Edit Profile, customer side button alignment need one in

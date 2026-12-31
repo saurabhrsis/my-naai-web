@@ -782,7 +782,13 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .rating b { color: var(--white); font-size: 11px; }
 .rating small { color: var(--muted); font-size: 11px; }
 .rating-light b, .rating-light small { color: var(--white); }
-.salon-address { flex: 0 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: flex-start; gap: 6px; width: 100%; margin: 10px 0 14px; padding: 0; color: var(--gold); background: transparent; text-align: left; font-size: 11px; line-height: 1.35; }
+/* The address is the app's white, pin included: "in Salon card, Font Color of
+   address is different in app and we implement different in web." It was gold
+   here (and only the phone block brought it back to white), so on a laptop the
+   line under the salon's name was the one piece of gold body copy on the card —
+   the app reads it as plain secondary copy, the same white as the tagline and
+   the tile labels. Gold stays for the rating, the CTA and the active tab. */
+.salon-address { flex: 0 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: flex-start; gap: 6px; width: 100%; margin: 10px 0 14px; padding: 0; color: var(--white); background: transparent; text-align: left; font-size: 11px; line-height: 1.35; }
 .salon-address svg { flex: none; margin-top: 1px; }
 /* Two lines of address at most: a long one used to make its card taller than
    its neighbours in the same row. */
@@ -3378,7 +3384,10 @@ img.image-fallback-tile {
 .skeleton-card.shop-skeleton { min-height: 252px; }
 
 .shop-card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; transition: transform .2s ease, border-color .2s, box-shadow .2s; }
-.shop-card:hover { transform: translateY(-3px); border-color: rgba(110, 209, 158, .42); box-shadow: 0 18px 36px rgba(0, 0, 0, .42); }
+/* The product card keeps the one hairline on hover — a green-tinted edge was
+   the last shop border off the palette ("Same in product Tab, search filter,
+   product card"); the card still lifts, which is the feedback. */
+.shop-card:hover { transform: translateY(-3px); border-color: var(--line); box-shadow: 0 18px 36px rgba(0, 0, 0, .42); }
 /* The photo box is a touch shorter than square (0.88 × its width). At the
    4–5 column widths a full square made the card ~40px taller than the name,
    price and ADD underneath actually need, so a row of four filled the
@@ -4081,7 +4090,7 @@ img.image-fallback-tile {
 /* The brand lockup gains the app's tagline line. The bar itself is a phone /
    tablet component, so nothing changes on a laptop. */
 .brand-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.brand-tagline { display: none; color: var(--muted); font-size: 11px; font-weight: 400; letter-spacing: .01em; line-height: 1; }
+.brand-tagline { display: none; color: var(--white); font-size: 11px; font-weight: 400; letter-spacing: .01em; line-height: 1; }
 @media (max-width: 1023px) {
   .mobile-shell-bar .brand-word { display: inline-block; font-size: 16px; }
   .mobile-shell-bar .brand-tagline { display: block; }
@@ -4159,7 +4168,9 @@ img.image-fallback-tile {
   .home-app-hero-copy h2 { margin: 0; color: var(--white); font-size: 24px; font-weight: 600; line-height: 1.12; letter-spacing: -.03em; }
   .home-app-hero-copy h2 em { font-style: normal; color: var(--gold); }
   .home-app-hero-copy p { max-width: 26ch; margin: 6px 0 0; color: var(--muted-light); font-size: 12px; font-weight: 400; line-height: 1.45; }
-  .home-app-hero-cta { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 15px; border: 1px solid var(--line); border-radius: 999px; color: var(--gold); background: transparent; font-size: 12px; font-weight: 600; }
+  /* The hero's button is white words in the app, not gold — gold on the home
+     belongs to the rating, the salon CTA and the active tab. */
+  .home-app-hero-cta { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 15px; border: 1px solid var(--line); border-radius: 999px; color: var(--white); background: transparent; font-size: 12px; font-weight: 600; }
 
   /* ── The four quick actions ──────────────────────────────────────────────
      Salon Booking / Grooming / Beauty Care / MyNaai Shop are one-tap doers,
@@ -4176,7 +4187,7 @@ img.image-fallback-tile {
     display: flex; flex-direction: column; align-items: center; gap: 8px;
     padding: 13px 5px 12px;
     border: 1px solid var(--line); border-radius: 16px;
-    color: var(--muted-light);
+    color: var(--white);
     /* The salon card's own surface (see the granite rule below): the tiles were
        var(--black), then a flat var(--card), and both read as grey chips on black. */
     background: transparent;
@@ -4191,7 +4202,10 @@ img.image-fallback-tile {
   /* The tap is momentary: the tile dips and warms while the finger is on it,
      and is exactly as it was the moment the list underneath changes. */
   .home-app-tiles button:active { transform: scale(.97); border-color: var(--line); background: var(--black); box-shadow: inset 0 0 0 1px var(--line); }
-  .home-app-tile-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; color: var(--gold); background: var(--black); transition: border-color .15s, background .15s, color .15s; }
+  /* White glyph in the ring, like the app: "QuickAccess tab font color" was
+     gold here while the app draws the four icons as plain white line art under
+     the tagline's white. The ring is the shared hairline, never gold. */
+  .home-app-tile-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; color: var(--white); background: var(--black); transition: border-color .15s, background .15s, color .15s; }
   @media (hover: hover) {
     .home-app-tiles button:hover { border-color: var(--line); }
     .home-app-tiles button:hover .home-app-tile-icon { border-color: var(--line); }
@@ -4304,9 +4318,11 @@ img.image-fallback-tile {
   .salon-card-meta { flex: none; flex-wrap: nowrap; gap: 5px; margin-top: 0; }
   .salon-status, .salon-distance { min-height: 20px; padding: 0 8px; font-size: 11px; }
 
-  .salon-address { min-width: 0; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.35; }
+  .salon-address { min-width: 0; margin: 0; color: var(--white); font-size: 11px; line-height: 1.35; }
   .salon-address span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
-  .salon-address svg { flex: none; color: var(--gold); }
+  /* The pin is the line's own colour — a gold pin made the whole address read
+     gold, which is what the client compared against the app. */
+  .salon-address svg { flex: none; }
 
   .salon-card-footer { flex: none; margin-top: auto; }
   .salon-card .salon-hours-copy,
