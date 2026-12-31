@@ -30,10 +30,9 @@ const PALETTE = {
   '--gold': '#f1b96c',
   '--gold-soft': '#f8cd94',
   '--gold-wash': 'rgba(241, 185, 108, 0.12)',
-  '--muted': '#ffffff',
+  '--muted': '#9aa1a3',
   '--muted-light': '#ffffff',
   '--white': '#ffffff',
-  '--dim': '#9aa1a3',
   '--red': '#f27b74',
   '--green': '#6ed19e',
   '--product-tile': '#f4f4f4',
@@ -73,12 +72,12 @@ describe('the palette', () => {
     expect(token('--gold')).toBe('#f1b96c');
     expect(token('--gold-soft')).toBe('#f8cd94');
     expect(token('--gold-wash')).toBe('rgba(241, 185, 108, 0.12)');
-    // White is the reading colour; the app's one grey sits under it.
-    // "its not all font are white. Make exact color Like app … #9AA1A3"
-    expect(token('--muted')).toBe('#ffffff');
+    // White is the reading colour; the app's one grey sits under it, on every
+    // customer screen. "we have lighter grey in app but in web we use all
+    // white … #9AA1A3"
+    expect(token('--muted')).toBe('#9aa1a3');
     expect(token('--muted-light')).toBe('#ffffff');
     expect(token('--white')).toBe('#ffffff');
-    expect(token('--dim')).toBe('#9aa1a3');
     expect(token('--red')).toBe('#f27b74');
     expect(token('--green')).toBe('#6ed19e');
     expect(token('--product-tile')).toBe('#f4f4f4');

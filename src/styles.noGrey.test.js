@@ -124,20 +124,20 @@ describe('black everywhere, never grey', () => {
 
   it('types the app two steps, and paints the grey nowhere else', () => {
     // The app is white type with one grey under it — the tagline, a quick
-    // action's label, the hero's sentence, a salon card's address, a
-    // placeholder: "its not all font are white. Make exact color Like app …
-    // #9AA1A3". White stays the reading colour; `--dim` is the step below it,
-    // and it is TYPE ONLY — no surface, edge or shadow may be painted with it.
-    expect(token('--muted')).toBe('#ffffff');
+    // action's label, the hero's sentence, a salon card's address, a label
+    // above a value, a placeholder: "we have lighter grey in app but in web we
+    // use all white … #9AA1A3". White stays the reading colour; `--muted` is
+    // the step below it, and it is TYPE ONLY — no surface, edge or shadow may
+    // be painted with it.
+    expect(token('--muted')).toBe('#9aa1a3');
     expect(token('--muted-light')).toBe('#ffffff');
-    expect(token('--dim')).toBe('#9aa1a3');
     for (const { prop, value } of declarations('color')) {
       expect(strayColours(value), `${prop}: ${value}`).toEqual([]);
     }
     const notType = declarations('background(?:-color|-image)?|border(?:-top|-bottom|-left|-right|-color)?|box-shadow|outline|fill|stroke');
     for (const { prop, value } of notType) {
       expect(value, `${prop} paints the type grey: ${value}`).not.toContain('#9aa1a3');
-      expect(value, `${prop} paints the type grey: ${value}`).not.toContain('--dim');
+      expect(value, `${prop} paints the type grey: ${value}`).not.toContain('--muted');
     }
   });
 
