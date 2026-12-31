@@ -362,7 +362,7 @@ that is still the website. Below 640px the customer side is the app:
 | "Top Rated Salons" + View All | `.home-app-section-head`; the list is sorted by rating and capped at four cards (`.salon-grid.is-preview`) until View All |
 | Salon card: photo left, rating, name, location, Explore Salon | `.salon-card` becomes a two-column grid; the open/closed badge and the distance chip stay on the salon's own page; the CTA is a 34px pill as wide as its words, **starting at the location pin's left edge** — the card's own content edge, so the address line and the button share one margin |
 | Profile: name, phone, Edit Profile, menu rows, Logout | `.customer-profile-card`, `.account-card`, `.customer-logout` |
-| Bottom bar: circular icon + label | `.mobile-nav` (Home, Bookings, Shop, Profile — the app's order) |
+| Bottom bar: circular icon + label | `.mobile-nav` (Home, Bookings, Shop, Profile — the app's order). Flat colour, exactly the app's: the tab you are on is `--gold` `#f1b96c` for **both** the glyph and the label, the other three are `--white`; no glow behind the active glyph, no lift, no grey — "check color of Bottom navigation icon and tab color. is exactly Same like app" |
 
 Rules of thumb for anything new on a phone:
 

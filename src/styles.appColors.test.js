@@ -86,6 +86,25 @@ describe('the home screen', () => {
   });
 });
 
+describe('the bottom bar', () => {
+  // "check color of Bottom navigation icon and tab color. is exactly Same like
+  // app" — in the app the active tab is #f1b96c (measured 241,185,105 on its
+  // home screen) for BOTH the glyph and the label, every other tab is
+  // #ffffff, and both states are flat: no glow behind the active glyph.
+  it('paints the tab you are on gold and the rest white', () => {
+    expect(colour('.mobile-nav button')).toBe(WHITE);
+    expect(colour('.mobile-nav button.active')).toBe(GOLD);
+    // Same weight for both states: one colour apart, not one size apart.
+    expect(rule('.mobile-nav button.active')).toContain('font-weight: var(--weight-body)');
+  });
+
+  it('draws both states flat, with no halo and no lift', () => {
+    const nav = css.split('\n').filter(line => line.includes('mobile-nav')).join('\n');
+    expect(nav).not.toContain('drop-shadow');
+    expect(nav).not.toContain('translateY');
+  });
+});
+
 describe('salon details', () => {
   it('sets the address in grey under a gold pin', () => {
     expect(colour('.detail-location')).toBe(LABEL);
