@@ -124,6 +124,13 @@ sets a name in. It was the last piece of type on the card that had left the
 ladder (a hard 10px in Regular). Caps, the one ellipsised line and the muted
 colour are unchanged. ("Product card, category font need same as app.")
 
+**The card's price is on that same step.** `.shop-card-price-row strong` was
+16px — the loudest type on the card, against the category's 11px label. It now
+takes the category's own token (`--text-micro`), so the two are equal at every
+device and no breakpoint re-sizes the price; only the weight is unchanged: the
+price stays **600**, the category stays 500. ("In product card, make Price font
+Size Same as Category font Size in product card. boldness need same as now.")
+
 The whole filter area is one compact strip of **three labelled selects**
 (Category · For · Price) — no chip rows and no sort control, so the grid
 starts high on the screen and the space stays free for products. Default
