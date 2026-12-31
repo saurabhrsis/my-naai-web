@@ -58,3 +58,22 @@ describe('the review booking screen', () => {
     has('.booking-review-pay p', 'color: var(--muted)');
   });
 });
+
+// "In booking flow, send Request screen make same like app."
+//
+// In the app the checkout ends on a full-width gold block with the figure above
+// it. The website's bar put the pill at the right end of a row; on this screen
+// it is the app's column.
+describe('the review screen ends on the app button', () => {
+  it('stacks the figure and the full-width Send request', () => {
+    const bar = rule('.schedule-total.booking-review-bar');
+    expect(bar).toContain('flex-direction: column');
+    expect(bar).toContain('align-items: stretch');
+    const button = rule('.schedule-total.booking-review-bar .btn');
+    expect(button).toContain('width: 100%');
+    expect(button).toContain('justify-content: center');
+    expect(button).toContain('min-height: 48px');
+    // It is still one row-height control, never the 42px pill of the old bar.
+    expect(button).not.toContain('width: fit-content');
+  });
+});
