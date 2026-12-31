@@ -188,6 +188,26 @@ describe('7 — the shop reads as a product catalogue', () => {
     expect(body('.shop-card-salon')).toContain('font-size: var(--text-micro)');
     // …and no breakpoint re-sizes the price either way.
     expect(css).not.toMatch(/\.shop-card-price-row strong \{ font-size: (?!12px)/);
+    // "Product details page, make Like app same font Size and font, font Color
+    // Same for everything": every line of type on that page is on the app's
+    // ladder now, in Poppins (the family `--font-sans` loads, 400/500/600), with
+    // the four app text colours. Nothing but the price and the page's own
+    // section title may carry a fixed size.
+    expect(body('.shop-detail-tag')).toContain('font-size: var(--text-micro)');
+    expect(body('.shop-detail-tag')).toContain('font-weight: var(--weight-medium)');
+    expect(body('.shop-detail-seller')).toContain('font-size: var(--text-fine)');
+    expect(body('.shop-detail-seller')).toContain('color: var(--dim)');
+    expect(body('.shop-detail-price-row s')).toContain('font-size: var(--text-body)');
+    expect(body('.shop-detail-card h3')).toContain('font-size: var(--text-body)');
+    expect(body('.shop-detail-card h3')).toContain('color: var(--white)');
+    expect(body('.shop-detail-card p')).toContain('font-size: var(--text-fine)');
+    expect(body('.shop-detail-card p')).toContain('color: var(--muted-light)');
+    expect(body('.shop-rating')).toContain('font-size: var(--text-micro)');
+    // The price is the page's one big number, in the reading white.
+    expect(body('.shop-detail-price-row strong')).toContain('color: var(--white)');
+    // No breakpoint re-types the page's copy.
+    expect(some('.shop-detail-card p', 'font-size: 12px')).toBe(false);
+    expect(some('.shop-detail-tag', 'font-size: 11px')).toBe(false);
     expect(body('.shop-detail-name')).toContain('font-size: var(--text-body)');
     expect(body('.shop-detail-name')).toContain('font-weight: var(--weight-medium)');
     expect(body('.shop-detail-name')).not.toContain('600');

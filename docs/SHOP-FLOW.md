@@ -193,6 +193,16 @@ as `shopProduct?productId=`) instead of an inline sheet:
   hard pixel size — the card's name is its own compact 13px step one rung
   below, the cart's is the same body step in Regular. There is no laptop-only
   size for it; the token steps instead;
+- **Every other line on the page is on that ladder too** ("Product details page,
+  make Like app same font Size and font, font Color Same for everything"):
+  tags and the rating chip on `--text-micro`, the seller line and the About /
+  Delivery copy on `--text-fine`, the section headings (`h3`) and the struck MRP
+  on `--text-body`, the price left as the page's one big number (24px). Family
+  is the app's Poppins (`--font-sans`, the three `@fontsource` weights), and the
+  colours are the four app steps: white for the name, the price and the
+  headings; `--muted-light` body grey for the tags and the card copy; `--dim`
+  label grey for the seller and the MRP; gold for the two card icons and the
+  rating star. No breakpoint re-types the page;
 - **Large ADD control** (the Blinkit-style in-page button, 44 px), then an
   **About this product** card (description, with a fallback line when the
   backend sends none) and — deliberately **after the description**, so the
