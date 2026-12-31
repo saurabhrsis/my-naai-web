@@ -339,6 +339,13 @@ img { display: block; max-width: 100%; }
 .install-auth-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 30px; background: var(--black); color: var(--gold); font-size: 11px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .install-auth-button:hover { background: var(--black); box-shadow: inset 0 0 0 1px var(--line); }
 .install-login-button { margin: 0 0 14px; align-self: flex-start; }
+/* …but the same pill is also a HEADER control — in the app's top bar beside the
+   bell and the hamburger, and in the site header beside Login. In those rows it
+   takes the row's own centring: the form's `align-self: flex-start` and 14px
+   bottom margin are why the header copy sat high against its neighbours
+   ("install button in top header is not properly align vertically"). */
+.site-navbar-actions .install-auth-button,
+.mobile-shell-actions .mobile-bar-install { align-self: center; margin: 0; }
 /* While the browser's install dialog is opening the control says so — a tap
    must never look like it did nothing. */
 .install-auth-button:disabled, .install-side-button:disabled { opacity: .72; cursor: progress; }
@@ -509,8 +516,17 @@ img { display: block; max-width: 100%; }
    smaller, so the two headers read as one brand. The word stays on a phone —
    an icon alone was how the client lost it — and the control drops to its 36px
    round mark below 360px, where three controls and the wordmark have no room. */
-.mobile-bar-install { flex: none; height: 36px; padding: 0 12px; font-size: 11px; }
+/* "install button in top header is not properly align vertically. make properly
+   align according to beside icons and heading." The pill wore the login page's
+   `.install-login-button` — `align-self: flex-start` plus a 14px bottom margin
+   — so in the actions row it sat 4px high against the bell and the hamburger.
+   It is centred now and the same 40px as those two circles, dropping to their
+   36px on a narrow phone (the breakpoint below that shrinks the pair). */
+.mobile-bar-install { flex: none; align-self: center; margin: 0; height: 40px; padding: 0 13px; font-size: 11px; }
 .mobile-bar-install svg { flex: none; }
+@media (max-width: 380px) {
+  .mobile-bar-install { height: 36px; padding: 0 11px; }
+}
 @media (max-width: 359px) {
   .mobile-bar-install { width: 36px; padding: 0; gap: 0; font-size: 0; justify-content: center; }
 }
