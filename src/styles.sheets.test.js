@@ -30,11 +30,16 @@ describe('a sheet owns the screen it opens on', () => {
     expect(footer).not.toBeNull();
     expect(footer[1]).toContain('flex: none');
     expect(footer[1]).toContain('justify-content: flex-end');
-    // A sheet with a form gets the same treatment through `.modal-form-actions`.
+    // A sheet with a form gets the same treatment through `.modal-form-actions`
+    // — but its two buttons are split: "Edit Profile, customer side button
+    // alignment need one in left one in right." Cancel owns the left edge,
+    // Save the right; neither is stretched, the row is only spread.
     const actions = /\.modal-form-actions \{([^}]*)\}/.exec(css);
     expect(actions).not.toBeNull();
     expect(actions[1]).toContain('display: flex');
-    expect(actions[1]).toContain('justify-content: flex-end');
+    expect(actions[1]).toContain('justify-content: space-between');
+    expect(actions[1]).not.toContain('justify-content: flex-end');
+    expect(actions[1]).toContain('width: 100%');
   });
 
   it('puts the customer’s Cancel / Save in that footer', () => {

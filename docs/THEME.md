@@ -377,6 +377,11 @@ Rules of thumb for anything new on a phone:
   everything else are outlined, `var(--line)` for the rest. **Every one of them
   hugs its label** — the Profile tab's Logout is a small centred pill, not a
   full-width bar, and so are the editor's Cancel + Save.
+* In the **customer's Edit Profile sheet** the pair is split across the footer
+  — Cancel on the left edge, Save on the right (`.modal-form-actions`,
+  `space-between`): "Edit Profile, customer side button alignment need one in
+  left one in right." The buttons keep their own width; the row is spread, not
+  stretched, and a one-button sheet keeps the plain right-aligned footer.
 * `styles.phoneApp.test.js` pins the block and `HomePhoneLayout.test.jsx` pins
   the ordering, the four-card cap and the tiles' actions — run both after
   touching the phone home.

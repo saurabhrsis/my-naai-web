@@ -2535,7 +2535,12 @@ a.store-badge:hover { border-color: var(--line); background: var(--black); }
 .modal-footer { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
 /* The footer's own button row (a sheet whose actions belong to a form inside
    the scrolling body — the customer's Edit Profile Cancel / Save). */
-.modal-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; width: 100%; }
+/* "Edit Profile, customer side button alignment need one in left one in right."
+   The pair used to sit together on the right edge of the footer; now Cancel
+   owns the left edge and Save the right, both still as wide as their words (the
+   row is `space-between`, it does not stretch the pills). A sheet with a
+   one-button footer keeps the plain right-aligned `.modal-footer`. */
+.modal-form-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
 .modal-form { display: flex; flex-direction: column; gap: 15px; }
 .modal-form .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 /* Cancel / Save in every modal hug their own labels ("buttons should not be
