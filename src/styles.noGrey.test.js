@@ -27,15 +27,16 @@ const token = name => {
 };
 
 // The palette, plus the product tile the theme is allowed to type directly.
-// Two greys this file used to allow (#0a0a0a, #c6cbcc) are gone with the panels
-// they painted: retyping one fails here. The third — #9aa1a3 — came back as the
-// app's secondary TYPE colour ("its not all font are white … #9AA1A3"), so it is
-// allowed on `color` and forbidden everywhere else below.
+// The near-black grey this file used to allow (#0a0a0a) is gone with the panels
+// it painted: retyping it fails here. The app's two TYPE greys — #c6cbcc for
+// body copy and #9aa1a3 for captions ("we have lighter grey in app but in web
+// we use all white … #9AA1A3") — are allowed on `color` and forbidden
+// everywhere else below.
 const SOLID = new Set([
   '#000000', '#f4f4f4',
   '#f1b96c', '#f8cd94',
   '#ffffff', '#f27b74', '#6ed19e',
-  '#9aa1a3',
+  '#9aa1a3', '#c6cbcc',
 ]);
 const TRIPLES = new Set([
   '0,0,0', '244,244,244',
@@ -122,22 +123,24 @@ describe('black everywhere, never grey', () => {
     expect(css).not.toContain('rgba(255, 255, 255, .0');
   });
 
-  it('types the app two steps, and paints the grey nowhere else', () => {
-    // The app is white type with one grey under it — the tagline, a quick
-    // action's label, the hero's sentence, a salon card's address, a label
-    // above a value, a placeholder: "we have lighter grey in app but in web we
-    // use all white … #9AA1A3". White stays the reading colour; `--muted` is
-    // the step below it, and it is TYPE ONLY — no surface, edge or shadow may
-    // be painted with it.
+  it('types the app four steps, and paints the greys nowhere else', () => {
+    // White is the reading line, #c6cbcc the body copy under it, #9aa1a3 the
+    // captions and labels under that: "we have lighter grey in app but in web
+    // we use all white … #9AA1A3". The two greys are TYPE ONLY — no surface,
+    // edge or shadow may be painted with them.
+    expect(token('--white')).toBe('#ffffff');
+    expect(token('--muted-light')).toBe('#c6cbcc');
     expect(token('--muted')).toBe('#9aa1a3');
-    expect(token('--muted-light')).toBe('#ffffff');
+    expect(token('--dim')).toBe('#9aa1a3');
     for (const { prop, value } of declarations('color')) {
       expect(strayColours(value), `${prop}: ${value}`).toEqual([]);
     }
     const notType = declarations('background(?:-color|-image)?|border(?:-top|-bottom|-left|-right|-color)?|box-shadow|outline|fill|stroke');
     for (const { prop, value } of notType) {
-      expect(value, `${prop} paints the type grey: ${value}`).not.toContain('#9aa1a3');
-      expect(value, `${prop} paints the type grey: ${value}`).not.toContain('--muted');
+      expect(value, `${prop} paints a type grey: ${value}`).not.toContain('#9aa1a3');
+      expect(value, `${prop} paints a type grey: ${value}`).not.toContain('#c6cbcc');
+      expect(value, `${prop} paints a type grey: ${value}`).not.toContain('--muted');
+      expect(value, `${prop} paints a type grey: ${value}`).not.toContain('--dim');
     }
   });
 
