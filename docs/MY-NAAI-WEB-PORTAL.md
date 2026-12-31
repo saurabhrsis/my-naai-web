@@ -463,14 +463,14 @@ booking`. It was a `Modal` dialog; the client asked for the app's placement
 all"), so `Review & confirm` now swaps the schedule screen for a full screen of
 its own (`.booking-review-screen`), with the same `PageHeader` — back arrow
 included — and a sticky bar at the foot (`.schedule-total
-.booking-review-bar`): the figure with how it is paid, and beneath it one
-**full-width** gold **Send request** block. "In booking flow, send Request
-screen make same like app": the app ends a checkout on a full-width primary
-button, so this screen does too — the word-sized pill pushed to the right end
-of the row was the last thing on it that still read as the website. The
-`.schedule-total.booking-review-bar` rules carry three classes, so they win over
-the shared `.schedule-total .btn` wherever that sits in the file; the bar keeps
-its sticky seat, its black slab and its single action. Back is the header arrow; it changes nothing and the schedule
+.booking-review-bar`). The bar is **one row**: the figure (estimated total, the
+amount, how it is paid) takes the free width on the left and the gold
+**Send request** pill sits beside it at the right end, sized to its own words —
+"we need 'Send Request' button beside the content, in same row of content in
+review booking screen". It is the same bar the schedule screen ends on, so the
+pill comes from the shared `.schedule-total .btn` rule (fit-content, `margin-left:
+auto`, 44px, 14px) and not from a private override; the bar keeps its sticky
+seat, its black slab and its single action. Back is the header arrow; it changes nothing and the schedule
 screen comes back exactly as it was. Nothing is sent until that one button is
 tapped, so the last thing read before the request leaves is a line-by-line
 statement of what is being asked for, in the order the app shows it:
