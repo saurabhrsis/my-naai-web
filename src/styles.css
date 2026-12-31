@@ -1241,6 +1241,19 @@ a.detail-info-row:hover { background: var(--black); box-shadow: inset 0 0 0 1px 
    (sticky, black, the gold figure on the left, a word-sized pill on the right);
    this only sets it apart from the copy above. */
 .booking-review-bar { margin-top: 22px; }
+/* "In booking flow, send Request Screen make same like app." In the app the
+   last thing on a checkout screen is a full-width gold block, with the figure it
+   is about to confirm stacked above it — not the website's word-sized pill
+   pushed to the right end of a row. The bar keeps its sticky seat, its black
+   slab and its one action; it becomes a column: figure (label, amount, how it is
+   paid), then the button across the whole width. Three classes so it holds
+   whatever the shared `.schedule-total .btn` rule says later in the file. */
+.schedule-total.booking-review-bar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+.schedule-total.booking-review-bar > div { flex: none; }
+.schedule-total.booking-review-bar .btn {
+  width: 100%; max-width: none; margin: 0; min-height: 48px; padding: 0 18px;
+  justify-content: center; font-size: 15px;
+}
 
 /* Partner dashboard */
 .queue-group { display: grid; gap: 10px; }
