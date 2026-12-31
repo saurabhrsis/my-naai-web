@@ -75,7 +75,8 @@ describe('the shop tab on the My Naai palette', () => {
   it('gives the facet strip the same 44px rhythm as the search field', () => {
     expect(rule('.shop-select-shell select')).toContain('height: 44px');
     expect(css).toContain('.shop-select-shell select { height: 42px;');
-    // The facet labels sit on the app's smallest step, 11px.
-    expect(css).toContain('.shop-filter-label { color: var(--muted); font-size: 11px;');
+    // The facet labels sit on the app's smallest step, 11px, in the app's
+    // secondary grey.
+    expect(css).toContain('.shop-filter-label { color: var(--dim); font-size: 11px;');
   });
 });

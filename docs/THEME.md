@@ -377,23 +377,29 @@ Rules of thumb for anything new on a phone:
   everything else are outlined, `var(--line)` for the rest. **Every one of them
   hugs its label** — the Profile tab's Logout is a small centred pill, not a
   full-width bar, and so are the editor's Cancel + Save.
-* **Colour parity with the app.** "In Salon card, Font Color of address is
-  different in app and we implement different in web. Same for TopHeader
-  subheading 'Look Good feel great', QuickAccess tab font color. Home page all
-  section In app font color, button color should be match. Same in product
-  Tab, search filter, product card." Read off the app's home screen, the rule
-  is: **every line of copy is white** — the tagline (`.brand-tagline`), the
-  quick-action labels and their glyphs (`.home-app-tiles button`,
-  `.home-app-tile-icon`), the hero's button (`.home-app-hero-cta`) and the
-  address under a salon's name (`.salon-address`, pin included, at every
-  width) — and **gold is only an accent**: the rating (`.rating`,
-  `.salon-card-rating`), the salon card's filled CTA (`.card-book-button`), the
-  shop's ADD / count / off badge, and the tab you are on
-  (`.mobile-nav button.active`). The shop's copy follows the same white
-  (`--muted` is white), so its filter labels, select icons, product name and
-  price were already there; only the product card's hover edge was off the
-  palette and it is the one hairline again. Guarded by
-  `src/styles.appColors.test.js`.
+* **Colour parity with the app — three text steps, not one.** "In Salon card,
+  Font Color of address is different in app and we implement different in web.
+  Same for TopHeader subheading 'Look Good feel great', QuickAccess tab font
+  color. Home page all section In app font color, button color should be match.
+  Same in product Tab, search filter, product card." — then, after a first pass
+  painted everything white: "we don't have to make all white, Make exact color
+  Like app. its not all font are white … **#9AA1A3**".
+  Read off the app's Home screen, the app types in **three** steps:
+  * **white** (`--white`) — the thing you are reading: the brand name, a
+    section heading, a salon's name, the distance chip, an inactive tab;
+  * **grey `#9aa1a3`** (`--dim`) — the line under it: the tagline
+    (`.brand-tagline`), a quick action's label (`.home-app-tiles button`), the
+    hero's sentence (`.home-app-hero-copy p`), the address on a salon card
+    (`.salon-address`), a search placeholder, and the shop's secondary lines
+    (`.shop-filter-label`, `.shop-card-salon`, `.shop-count-line`, a struck
+    MRP). It is a **type colour only** — no surface, edge or shadow paints it;
+  * **gold** (`--gold`) — the accents: every icon (the bell, the four quick
+    actions, the salon card's pin, the distance arrow, the active tab), the
+    words "Your Choice" / "Explore now", and the filled CTA.
+  `--muted` stays white for the site's own pages; `--dim` is the app's third
+  step. Guarded by `src/styles.appColors.test.js` (the ladder) and
+  `src/styles.noGrey.test.js` (the grey may not leave `color:`), and listed in
+  `src/styles.palette.test.js`.
 * In the **customer's Edit Profile sheet** the pair is split across the footer
   — Cancel on the left edge, Save on the right (`.modal-form-actions`,
   `space-between`): "Edit Profile, customer side button alignment need one in

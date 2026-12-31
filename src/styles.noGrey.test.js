@@ -27,12 +27,15 @@ const token = name => {
 };
 
 // The palette, plus the product tile the theme is allowed to type directly.
-// The three greys this file used to allow (#0a0a0a, #9aa1a3, #c6cbcc) are gone
-// with the grey they painted: retyping one fails here.
+// Two greys this file used to allow (#0a0a0a, #c6cbcc) are gone with the panels
+// they painted: retyping one fails here. The third — #9aa1a3 — came back as the
+// app's secondary TYPE colour ("its not all font are white … #9AA1A3"), so it is
+// allowed on `color` and forbidden everywhere else below.
 const SOLID = new Set([
   '#000000', '#f4f4f4',
   '#f1b96c', '#f8cd94',
   '#ffffff', '#f27b74', '#6ed19e',
+  '#9aa1a3',
 ]);
 const TRIPLES = new Set([
   '0,0,0', '244,244,244',
@@ -119,13 +122,22 @@ describe('black everywhere, never grey', () => {
     expect(css).not.toContain('rgba(255, 255, 255, .0');
   });
 
-  it('writes secondary copy in white, not in grey', () => {
-    // "Remove all grey" reaches the type: the two muted steps are the same
-    // white as the body, so no line of copy is a greyish shade.
+  it('types the app two steps, and paints the grey nowhere else', () => {
+    // The app is white type with one grey under it — the tagline, a quick
+    // action's label, the hero's sentence, a salon card's address, a
+    // placeholder: "its not all font are white. Make exact color Like app …
+    // #9AA1A3". White stays the reading colour; `--dim` is the step below it,
+    // and it is TYPE ONLY — no surface, edge or shadow may be painted with it.
     expect(token('--muted')).toBe('#ffffff');
     expect(token('--muted-light')).toBe('#ffffff');
+    expect(token('--dim')).toBe('#9aa1a3');
     for (const { prop, value } of declarations('color')) {
       expect(strayColours(value), `${prop}: ${value}`).toEqual([]);
+    }
+    const notType = declarations('background(?:-color|-image)?|border(?:-top|-bottom|-left|-right|-color)?|box-shadow|outline|fill|stroke');
+    for (const { prop, value } of notType) {
+      expect(value, `${prop} paints the type grey: ${value}`).not.toContain('#9aa1a3');
+      expect(value, `${prop} paints the type grey: ${value}`).not.toContain('--dim');
     }
   });
 

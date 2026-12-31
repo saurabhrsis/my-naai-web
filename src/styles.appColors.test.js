@@ -5,13 +5,21 @@ import { describe, it, expect } from 'vitest';
 // different in web. Same for TopHeader subheading 'Look Good feel great',
 // QuickAccess tab font color. Home page all section In app font color, button
 // color should be match. Same in product Tab, search filter, product card."
+// then: "we don't have to make all white, Make exact color Like app. its not all
+// font are white. you have change quickaccess tab icon too. fix that too … #9AA1A3"
 //
-// The app's home screen is the reference, and its rule is simple: every line of
-// copy is white — the tagline, the four quick-action glyphs, the hero's button,
-// the address under a salon's name — and gold is only an accent (the rating,
-// the salon card's CTA, the tab you are on). The web had drifted the other way:
-// a gold address with a gold pin, gold quick-action glyphs and a gold hero
-// button, so the same card told the eye two different stories.
+// Read off the app's Home screen, the type is three steps, not two:
+//
+//   white  #ffffff  the thing you are reading — the brand name, a section
+//                   heading, a salon's name, the distance chip, an inactive tab
+//   grey   #9aa1a3  the line under it — the tagline, a quick action's label, the
+//                   hero's sentence, the address on a salon card, a placeholder
+//   gold   #f1b96c  the accents — every icon (bell, quick action, pin, distance
+//                   arrow, active tab), the words "Your Choice" / "Explore now",
+//                   and the filled CTA
+//
+// Painting all of it white flattened that ladder; painting all of it gold was
+// the other error the client had already rejected. This suite pins all three.
 const css = readFileSync(`${process.cwd()}/src/styles.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
 // The base declaration for a selector — later media blocks restyle the same
@@ -21,65 +29,68 @@ const rule = selector => {
   const match = pattern.exec(css);
   return match ? match[2] : '';
 };
-// Every block a selector appears in, base and in a breakpoint.
-const every = selector => {
-  const pattern = new RegExp(`(^|\\})\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'gm');
-  const blocks = [];
-  let match;
-  while ((match = pattern.exec(css))) blocks.push(match[2]);
-  return blocks;
-};
 
-describe('the home screen is the app’s colours', () => {
-  it('keeps the salon card address in white, pin included', () => {
-    const address = rule('.salon-address');
-    expect(address).toContain('color: var(--white)');
-    expect(address).not.toContain('var(--gold)');
-    // The pin is the same colour as the words it sits beside: a gold pin made
-    // the whole line read gold against the app's white.
-    const pins = every('.salon-address svg');
-    expect(pins.length).toBeGreaterThan(0);
-    pins.forEach(block => expect(block).not.toContain('var(--gold)'));
+describe('the home screen is the app’s three text steps', () => {
+  it('keeps the top bar tagline on the grey step', () => {
+    expect(rule('.brand-tagline')).toContain('color: var(--dim)');
   });
 
-  it('draws the top bar tagline in white', () => {
-    expect(rule('.brand-tagline')).toContain('color: var(--white)');
-    expect(css).toMatch(/\.brand-tagline\s*\{[^}]*color:\s*var\(--white\)/);
-  });
-
-  it('draws the quick actions as white labels and white glyphs', () => {
-    // "QuickAccess tab font color" — the four labels AND the icons they sit
-    // under are the app's white; the ring stays the shared hairline.
-    expect(rule('.home-app-tiles button')).toContain('color: var(--white)');
+  it('draws the quick actions as gold glyphs with grey labels', () => {
+    // "QuickAccess tab font color" is the label; the icon was changed to white
+    // and had to go back: "you have change quickaccess tab icon too. fix that
+    // too." Gold glyph in a hairline ring, grey label under it — the app.
+    expect(rule('.home-app-tiles button')).toContain('color: var(--dim)');
     const icon = rule('.home-app-tile-icon');
-    expect(icon).toContain('color: var(--white)');
-    expect(icon).not.toContain('var(--gold)');
+    expect(icon).toContain('color: var(--gold)');
     expect(icon).toContain('border: 1px solid var(--line)');
+    expect(icon).toContain('background: var(--black)');
   });
 
-  it('gives the hero button white words, like the app', () => {
-    const cta = rule('.home-app-hero-cta');
-    expect(cta).toContain('color: var(--white)');
-    expect(cta).not.toContain('var(--gold)');
+  it('gives the hero gold words on its button and grey body copy', () => {
+    expect(rule('.home-app-hero-cta')).toContain('color: var(--gold)');
+    expect(rule('.home-app-hero-copy p')).toContain('color: var(--dim)');
+    expect(rule('.home-app-hero-copy h2')).toContain('color: var(--white)');
+    expect(rule('.home-app-hero-copy h2 em')).toContain('color: var(--gold)');
+  });
+
+  it('sets the salon card address in grey under a gold pin', () => {
+    const address = rule('.salon-address');
+    expect(address).toContain('color: var(--dim)');
+    expect(address).not.toContain('var(--gold)');
+    // The pin is a glyph, so it is gold — in the phone block and only there.
+    expect(css).toMatch(/\.salon-address svg \{[^}]*color: var\(--gold\)/);
+  });
+
+  it('keeps the reading lines white', () => {
+    // A section heading and a salon's name take the body's white — they set no
+    // colour of their own, which is exactly why they must not pick one up.
+    const head = rule('.home-app-section-head h2');
+    expect(head).not.toContain('var(--gold)');
+    expect(head).not.toContain('var(--dim)');
+    expect(rule('.salon-card h3')).not.toContain('var(--dim)');
+    expect(css).toMatch(/\.mobile-nav button\.active\s*\{[^}]*color:\s*var\(--gold\)/);
   });
 });
 
-describe('gold is an accent, not body copy', () => {
-  it('keeps the accents the app does draw in gold', () => {
-    expect(rule('.rating')).toContain('color: var(--gold)');
-    expect(css).toMatch(/\.salon-card-rating\s*\{[^}]*color:\s*var\(--gold\)/);
-    expect(rule('.card-book-button')).toContain('background: var(--gold)');
-    expect(css).toMatch(/\.mobile-nav button\.active\s*\{[^}]*color:\s*var\(--gold\)/);
+describe('the shop follows the same ladder', () => {
+  it('puts the secondary lines in the grey', () => {
+    expect(rule('.shop-filter-label')).toContain('color: var(--dim)');
+    expect(rule('.shop-card-salon')).toContain('color: var(--dim)');
+    expect(rule('.shop-count-line')).toContain('color: var(--dim)');
+    expect(rule('.shop-card-price-row s')).toContain('color: var(--dim)');
   });
 
-  it('leaves the shop’s own accents gold and its copy white', () => {
-    expect(rule('.shop-filter-label')).toContain('color: var(--muted)');
-    expect(rule('.shop-select-icon, .shop-select-caret')).not.toContain('var(--gold)');
+  it('keeps the product name and price white, and the accents gold', () => {
     expect(rule('.shop-card-body h3')).toContain('color: var(--white)');
+    expect(rule('.shop-card-price-row strong')).toContain('color: var(--white)');
     expect(rule('.shop-add-button')).toContain('background: var(--gold)');
     expect(rule('.shop-card-rating svg')).toContain('var(--gold)');
     // The product card's hover edge is the one hairline, never a tint.
     expect(rule('.shop-card:hover')).toContain('border-color: var(--line)');
     expect(rule('.shop-card:hover')).not.toContain('110, 209, 158');
+  });
+
+  it('types the search placeholder in the grey too', () => {
+    expect(rule('.search-field input::placeholder')).toContain('color: var(--dim)');
   });
 });

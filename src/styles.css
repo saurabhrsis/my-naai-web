@@ -54,9 +54,16 @@
   --gold: #f1b96c;               /* buttons, accents, active states */
   --gold-soft: #f8cd94;          /* hover on gold */
   --gold-wash: rgba(241, 185, 108, 0.12);     /* not a fill: gold at 12% over black reads brown, so no rule paints with it */
-  --muted: #ffffff;              /* secondary copy: white, so no line of type is grey */
+  --muted: #ffffff;              /* secondary copy on the site's own pages */
   --muted-light: #ffffff;        /* the same white, kept as a name the components ask for */
   --white: #ffffff;              /* main text */
+  /* The app's third text step. The app is not all-white type: the line UNDER
+     the white one — the tagline, a quick action's label, the hero's sentence,
+     the address on a salon card, a field's placeholder — is this grey. The
+     client named it: "its not all font are white. Make exact color Like app
+     … #9AA1A3". It is a TYPE colour and nothing else: no surface, edge or
+     shadow paints it (see `styles.noGrey.test.js`). */
+  --dim: #9aa1a3;
   --red: #f27b74;                /* errors */
   --green: #6ed19e;              /* success, "Open now" */
   --font-sans: 'Poppins', 'Roboto Local', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -663,7 +670,7 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .search-field { min-width: 0; flex: 1; min-height: 48px; display: flex; align-items: center; gap: 9px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; color: var(--muted); background: transparent; }
 .search-field:focus-within { border-color: var(--line); box-shadow: 0 0 0 3px rgba(241,185,108,.06); }
 .search-field input { min-width: 0; flex: 1; height: 44px; border: 0; outline: 0; color: var(--white); background: transparent; font-size: 14px; }
-.search-field input::placeholder { color: var(--muted); }
+.search-field input::placeholder { color: var(--dim); }
 .search-field button { display: flex; padding: 2px; color: var(--muted); background: transparent; }
 /* The banner is a full-width strip on a phone, where the strip is exactly the
    artwork's shape. From 640px up it is capped to the shape the artwork has at
@@ -782,13 +789,12 @@ small, .muted-line, .field-hint, .form-hint, .hint, .modal-lede,
 .rating b { color: var(--white); font-size: 11px; }
 .rating small { color: var(--muted); font-size: 11px; }
 .rating-light b, .rating-light small { color: var(--white); }
-/* The address is the app's white, pin included: "in Salon card, Font Color of
-   address is different in app and we implement different in web." It was gold
-   here (and only the phone block brought it back to white), so on a laptop the
-   line under the salon's name was the one piece of gold body copy on the card —
-   the app reads it as plain secondary copy, the same white as the tagline and
-   the tile labels. Gold stays for the rating, the CTA and the active tab. */
-.salon-address { flex: 0 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: flex-start; gap: 6px; width: 100%; margin: 10px 0 14px; padding: 0; color: var(--white); background: transparent; text-align: left; font-size: 11px; line-height: 1.35; }
+/* The address is the app's grey — the line under the salon's name, in the same
+   step as the tagline and the quick-action labels ("in Salon card, Font Color
+   of address is different in app and we implement different in web"). It was
+   gold here; the app draws the WORDS grey and the pin gold, which is what this
+   rule and the pin rule below do now. */
+.salon-address { flex: 0 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: flex-start; gap: 6px; width: 100%; margin: 10px 0 14px; padding: 0; color: var(--dim); background: transparent; text-align: left; font-size: 11px; line-height: 1.35; }
 .salon-address svg { flex: none; margin-top: 1px; }
 /* Two lines of address at most: a long one used to make its card taller than
    its neighbours in the same row. */
@@ -3335,7 +3341,7 @@ img.image-fallback-tile {
 .shop-filters-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 @media (min-width: 560px) and (max-width: 899px) { .shop-filters-selects { gap: 10px; } }
 .shop-filter-select { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.shop-filter-label { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-filter-label { color: var(--dim); font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shop-select-shell { position: relative; display: block; }
 .shop-select-icon, .shop-select-caret { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); transition: color .15s; }
 .shop-select-icon { left: 10px; }
@@ -3369,7 +3375,7 @@ img.image-fallback-tile {
 .shop-header-action { white-space: nowrap; }
 .shop-header-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--gold); color: var(--black); font-size: 11px; font-style: normal; font-weight: 600; letter-spacing: 0; }
 
-.shop-count-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 2px 12px; color: var(--muted); font-size: 11px; }
+.shop-count-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 2px 12px; color: var(--dim); font-size: 11px; }
 .shop-count-text strong { color: var(--white); font-size: 12px; }
 .shop-clear-filters { margin-left: auto; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--gold); background: var(--black); font-size: 11px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
 .shop-clear-filters:hover { background: rgba(110, 209, 158, .16); border-color: rgba(110, 209, 158, .55); }
@@ -3459,11 +3465,11 @@ img.image-fallback-tile {
    piece of type on the card that had left the app's ladder — every other shop
    label (`--text-micro`) steps with the device. Colour, caps and the single
    ellipsised line stay exactly as they were. */
-.shop-card-salon { margin: 3px 0 0; color: var(--muted); font-size: var(--text-micro); font-weight: var(--weight-medium); line-height: 1.35; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-card-salon { margin: 3px 0 0; color: var(--dim); font-size: var(--text-micro); font-weight: var(--weight-medium); line-height: 1.35; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .shop-card-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; margin-top: auto; padding-top: 7px; min-width: 0; }
 .shop-card-price-row strong { color: var(--white); font-size: 16px; font-weight: var(--weight-heading); letter-spacing: -.15px; white-space: nowrap; }
-.shop-card-price-row s { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.shop-card-price-row s { color: var(--dim); font-size: 11px; white-space: nowrap; }
 .shop-rating { display: inline-flex; align-items: center; gap: 3px; padding: 2.5px 6px; border-radius: 7px; background: var(--black); color: var(--gold); font-size: 11px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
 .shop-rating svg { fill: currentColor; }
 .shop-card-action { margin-top: 7px; display: flex; }
@@ -3533,7 +3539,7 @@ img.image-fallback-tile {
      per select, so the leading icon gives way to the text (the caret still
      marks it as a select) and the gutters shrink to the minimum. */
   .shop-select-icon { display: none; }
-  .shop-filter-label { font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+  .shop-filter-label { font-size: 11px; letter-spacing: .1em; color: var(--dim); }
   .shop-select-shell select { height: 42px; padding: 0 20px 0 10px; font-size: 12px; }
   .shop-select-caret { right: 7px; width: 12px; height: 12px; }
 
@@ -4090,7 +4096,7 @@ img.image-fallback-tile {
 /* The brand lockup gains the app's tagline line. The bar itself is a phone /
    tablet component, so nothing changes on a laptop. */
 .brand-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.brand-tagline { display: none; color: var(--white); font-size: 11px; font-weight: 400; letter-spacing: .01em; line-height: 1; }
+.brand-tagline { display: none; color: var(--dim); font-size: 11px; font-weight: 400; letter-spacing: .01em; line-height: 1; }
 @media (max-width: 1023px) {
   .mobile-shell-bar .brand-word { display: inline-block; font-size: 16px; }
   .mobile-shell-bar .brand-tagline { display: block; }
@@ -4167,10 +4173,9 @@ img.image-fallback-tile {
   .home-app-hero-copy { position: relative; }
   .home-app-hero-copy h2 { margin: 0; color: var(--white); font-size: 24px; font-weight: 600; line-height: 1.12; letter-spacing: -.03em; }
   .home-app-hero-copy h2 em { font-style: normal; color: var(--gold); }
-  .home-app-hero-copy p { max-width: 26ch; margin: 6px 0 0; color: var(--muted-light); font-size: 12px; font-weight: 400; line-height: 1.45; }
-  /* The hero's button is white words in the app, not gold — gold on the home
-     belongs to the rating, the salon CTA and the active tab. */
-  .home-app-hero-cta { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 15px; border: 1px solid var(--line); border-radius: 999px; color: var(--white); background: transparent; font-size: 12px; font-weight: 600; }
+  .home-app-hero-copy p { max-width: 26ch; margin: 6px 0 0; color: var(--dim); font-size: 12px; font-weight: 400; line-height: 1.45; }
+  /* The hero's button is gold words in a hairline pill — the app's screenshot. */
+  .home-app-hero-cta { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 15px; border: 1px solid var(--line); border-radius: 999px; color: var(--gold); background: transparent; font-size: 12px; font-weight: 600; }
 
   /* ── The four quick actions ──────────────────────────────────────────────
      Salon Booking / Grooming / Beauty Care / MyNaai Shop are one-tap doers,
@@ -4187,7 +4192,7 @@ img.image-fallback-tile {
     display: flex; flex-direction: column; align-items: center; gap: 8px;
     padding: 13px 5px 12px;
     border: 1px solid var(--line); border-radius: 16px;
-    color: var(--white);
+    color: var(--dim);
     /* The salon card's own surface (see the granite rule below): the tiles were
        var(--black), then a flat var(--card), and both read as grey chips on black. */
     background: transparent;
@@ -4202,10 +4207,9 @@ img.image-fallback-tile {
   /* The tap is momentary: the tile dips and warms while the finger is on it,
      and is exactly as it was the moment the list underneath changes. */
   .home-app-tiles button:active { transform: scale(.97); border-color: var(--line); background: var(--black); box-shadow: inset 0 0 0 1px var(--line); }
-  /* White glyph in the ring, like the app: "QuickAccess tab font color" was
-     gold here while the app draws the four icons as plain white line art under
-     the tagline's white. The ring is the shared hairline, never gold. */
-  .home-app-tile-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; color: var(--white); background: var(--black); transition: border-color .15s, background .15s, color .15s; }
+  /* The glyph is gold, the ring is the shared hairline and the label under it
+     is the app's grey — that is the tile in the app screenshot. */
+  .home-app-tile-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; color: var(--gold); background: var(--black); transition: border-color .15s, background .15s, color .15s; }
   @media (hover: hover) {
     .home-app-tiles button:hover { border-color: var(--line); }
     .home-app-tiles button:hover .home-app-tile-icon { border-color: var(--line); }
@@ -4318,11 +4322,9 @@ img.image-fallback-tile {
   .salon-card-meta { flex: none; flex-wrap: nowrap; gap: 5px; margin-top: 0; }
   .salon-status, .salon-distance { min-height: 20px; padding: 0 8px; font-size: 11px; }
 
-  .salon-address { min-width: 0; margin: 0; color: var(--white); font-size: 11px; line-height: 1.35; }
+  .salon-address { min-width: 0; margin: 0; color: var(--dim); font-size: 11px; line-height: 1.35; }
   .salon-address span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; -webkit-line-clamp: unset; }
-  /* The pin is the line's own colour — a gold pin made the whole address read
-     gold, which is what the client compared against the app. */
-  .salon-address svg { flex: none; }
+  .salon-address svg { flex: none; color: var(--gold); }
 
   .salon-card-footer { flex: none; margin-top: auto; }
   .salon-card .salon-hours-copy,
