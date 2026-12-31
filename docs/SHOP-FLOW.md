@@ -124,12 +124,14 @@ sets a name in. It was the last piece of type on the card that had left the
 ladder (a hard 10px in Regular). Caps, the one ellipsised line and the muted
 colour are unchanged. ("Product card, category font need same as app.")
 
-**The card's price is on that same step.** `.shop-card-price-row strong` was
-16px — the loudest type on the card, against the category's 11px label. It now
-takes the category's own token (`--text-micro`), so the two are equal at every
-device and no breakpoint re-sizes the price; only the weight is unchanged: the
-price stays **600**, the category stays 500. ("In product card, make Price font
-Size Same as Category font Size in product card. boldness need same as now.")
+**The card's selling price is 12px, at every width.** `.shop-card-price-row
+strong` was 16px — the loudest type on the card, against the category's 11px
+label. It came down to the category's token, and then the client set the number
+itself: **12px**, one rung above the label and fixed (no breakpoint re-sizes
+it). Only the weight is unchanged: the price stays **600**, the category stays
+500, and the struck MRP beside it stays on the label step in the muted grey.
+("In product card, make Price font Size Same as Category font Size in product
+card. boldness need same as now." → "make price, 12 Px, selling price.")
 
 The whole filter area is one compact strip of **three labelled selects**
 (Category · For · Price) — no chip rows and no sort control, so the grid
