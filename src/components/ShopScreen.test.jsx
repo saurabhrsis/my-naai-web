@@ -348,14 +348,17 @@ describe('ShopScreen', () => {
     expectPhone('.shop-card-media', /aspect-ratio:\s*4\s*\/\s*3/);
     // The card's name is 13 Medium on a phone — two rungs down from the 16 it
     // used to fill the card with, so the price and ADD lead ("products ka naam
-    // … thode chote", then "slightly decrease the product name"). The
-    // category/brand line steps down with it.
+    // … thode chote", then "slightly decrease the product name").
     expectPhone('.shop-card-body h3', /font-size:\s*13px/);
     // No reserved second line: a one-line name used to leave a gap the height
     // of another line between the name and the brand line.
     expect(phone('.shop-card-body h3').body).not.toMatch(/min-height/);
     expectPhone('.shop-card-body h3', /line-height:\s*17px/);
-    expectPhone('.shop-card-salon', /font-size:\s*10px/);
+    // "Product card, category font need same as app": the category/brand line
+    // takes the app's label step from the base rule (`--text-micro`, Medium).
+    // The phone block tunes only its line box, so it must not pin a size here.
+    expect(phone('.shop-card-salon').body).not.toMatch(/font-size/);
+    expectPhone('.shop-card-salon', /line-height:\s*1\.4/);
     // A long MRP ellipsises instead of wrapping the price onto a second line.
     expectPhone('.shop-card-price-row', /flex-wrap:\s*nowrap/);
     expectPhone('.shop-card-price-row', /min-height:\s*22px/);

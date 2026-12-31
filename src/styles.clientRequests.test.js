@@ -162,12 +162,17 @@ describe('7 — the shop reads as a product catalogue', () => {
     // stepped from 16 to 14 on the app's ladder, and the product page's name from
     // 20 to 16, so the price leads the card and the photo leads the page.
     // 'Slightly decrease the product name, and manage the category size
-    // accordingly' took the card's name one more half-step down (13) and the
-    // category/brand line with it (10), keeping the two in the same ratio.
+    // accordingly' took the card's name one more half-step down (13).
     expect(body('.shop-card-body h3')).toContain('font-size: 13px');
     expect(body('.shop-card-body h3')).toContain('line-height: 17px');
     expect(body('.shop-card-body h3')).toContain('font-weight: var(--weight-medium)');
-    expect(body('.shop-card-salon')).toContain('font-size: 10px');
+    // "Product card, category font need same as app": the category/brand line
+    // was the only type on the card off the app's ladder — a hard 10px in
+    // Regular. It is a LABEL, and the app sets a label on the mini type step in
+    // Medium, so it does now too (11 → 12 → 13 → 13 with the device).
+    expect(body('.shop-card-salon')).toContain('font-size: var(--text-micro)');
+    expect(body('.shop-card-salon')).toContain('font-weight: var(--weight-medium)');
+    expect(body('.shop-card-salon')).not.toContain('10px');
     // "Product details page, make product name same": the page's name used to be
     // an <h2> — 600/bold, 16px on a phone and 20px on a laptop — while the card's
     // name is 13px Medium and the cart's is the body step in Regular. A product
