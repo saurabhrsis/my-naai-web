@@ -3690,14 +3690,14 @@ img.image-fallback-tile {
    — the grid card and the product page — so the price and ADD lead the card and
    the photograph leads the product page. Values stay on the app's ladder.
 
-   "Product details page, make product name same": the page's name had drifted
-   into its own type — an <h2>, so 600/bold, pinned at 16px on a phone and 20px
-   on a laptop — while the card's name is 13px Medium and the cart's is the body
-   step in Regular. A product name is now ONE thing everywhere: the body step
-   (`--text-body`, which already steps 14 → 15 → 16 → 17 with the device) at
-   Medium, a hair above the card because it is the page's title, and the same
-   weight as the card's. It is no longer bold and no longer a hard pixel size. */
-.shop-detail-name { margin: 0 0 4px; color: var(--white); font-size: var(--text-body); font-weight: var(--weight-medium); letter-spacing: 0; line-height: 1.35; }
+   "The product name on the product details screen is 18px with font weight 400
+   (regular), in white": the page's title sits on the client's given value, not
+   on the body step — a flat 18px at every width, in Regular (`--weight-body`,
+   400) and the reading white. It is larger than the card's 13px name because it
+   is the page's title, and lighter than the app's Medium labels because the
+   client asked for regular. Earlier asks had it on `--text-body` Medium; the
+   hard pixel value here is deliberate, so no breakpoint may re-type it. */
+.shop-detail-name { margin: 0 0 4px; color: var(--white); font-size: 18px; font-weight: var(--weight-body); letter-spacing: 0; line-height: 1.35; }
 .shop-detail-seller { margin: 0 0 14px; color: var(--dim); font-size: var(--text-fine); font-weight: var(--weight-subheading); }
 .shop-detail-price-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .shop-detail-price-row strong { color: var(--white); font-size: 24px; }
