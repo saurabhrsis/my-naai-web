@@ -117,6 +117,13 @@ then 3-up from 640px and 5-up from 1024px. Phones previously collapsed to one
 full-width horizontal list row per product; the two-up portrait card is the
 client-specified mobile layout.
 
+**The card's category line is an app label**, not fine print: `.shop-card-salon`
+sits on the mini type step (`--text-micro`: 11 → 12 → 13 → 13 with the device)
+in **Medium**, because that is how the app sets a label — the same weight it
+sets a name in. It was the last piece of type on the card that had left the
+ladder (a hard 10px in Regular). Caps, the one ellipsised line and the muted
+colour are unchanged. ("Product card, category font need same as app.")
+
 The whole filter area is one compact strip of **three labelled selects**
 (Category · For · Price) — no chip rows and no sort control, so the grid
 starts high on the screen and the space stays free for products. Default
