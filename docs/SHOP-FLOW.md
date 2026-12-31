@@ -187,12 +187,13 @@ as `shopProduct?productId=`) instead of an inline sheet:
 - **Tags** — category, gender, in/out of stock — then the product name, the
   seller line (`Sold by <salon>` when the product is salon-listed, otherwise
   `Supplied by My Naai`) and the price row with struck-through MRP + rating.
-  The name is the **same type as every other product name** ("product details
-  page, make product name same"): the body step (`--text-body`, 14 → 15 → 16 →
-  17 with the device) at **Medium**, never the 600 an `<h2>` inherits, and no
-  hard pixel size — the card's name is its own compact 13px step one rung
-  below, the cart's is the same body step in Regular. There is no laptop-only
-  size for it; the token steps instead;
+  The name is the client's own value ("the product name on the product details
+  screen is 18px with font weight 400 (regular), in white"): a flat **18px** at
+  every width, in **Regular** (`--weight-body`, 400) — not the 600 an `<h2>`
+  inherits, and not the Medium the app's labels use — in the reading white. It
+  is declared exactly once, so no breakpoint re-types it. The card's name stays
+  its own compact 13px Medium step, one rung below; the cart's is the body step
+  in Regular;
 - **Every other line on the page is on that ladder too** ("Product details page,
   make Like app same font Size and font, font Color Same for everything"):
   tags and the rating chip on `--text-micro`, the seller line and the About /

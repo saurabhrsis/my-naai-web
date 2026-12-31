@@ -208,10 +208,18 @@ describe('7 — the shop reads as a product catalogue', () => {
     // No breakpoint re-types the page's copy.
     expect(some('.shop-detail-card p', 'font-size: 12px')).toBe(false);
     expect(some('.shop-detail-tag', 'font-size: 11px')).toBe(false);
-    expect(body('.shop-detail-name')).toContain('font-size: var(--text-body)');
-    expect(body('.shop-detail-name')).toContain('font-weight: var(--weight-medium)');
+    // "The product name on the product details screen is 18px with font weight
+    // 400 (regular), in white." A flat 18px Regular — not the body step, not
+    // Medium, and declared once so no breakpoint can re-type the title.
+    expect(body('.shop-detail-name')).toContain('font-size: 18px');
+    expect(body('.shop-detail-name')).toContain('font-weight: var(--weight-body)');
+    expect(body('.shop-detail-name')).toContain('color: var(--white)');
+    expect(body('.shop-detail-name')).not.toContain('var(--weight-medium)');
     expect(body('.shop-detail-name')).not.toContain('600');
     expect(body('.shop-detail-name')).toContain('letter-spacing: 0');
+    expect(bodies('.shop-detail-name')).toHaveLength(1);
+    expect(some('.shop-detail-name', 'font-size: var(--text-body)')).toBe(false);
+    expect(token('--weight-body')).toBe('400');
     // The card keeps its own compact step, one rung under the page's.
     expect(body('.shop-card-body h3')).toContain('font-size: 13px');
     // …and the laptop override that pinned the page's name at 20 is gone.
