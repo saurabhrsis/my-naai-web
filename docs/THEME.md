@@ -381,25 +381,30 @@ Rules of thumb for anything new on a phone:
   Font Color of address is different in app and we implement different in web.
   Same for TopHeader subheading 'Look Good feel great', QuickAccess tab font
   color. Home page all section In app font color, button color should be match.
-  Same in product Tab, search filter, product card." — then, after a first pass
-  painted everything white: "we don't have to make all white, Make exact color
-  Like app. its not all font are white … **#9AA1A3**".
-  Read off the app's Home screen, the app types in **three** steps:
-  * **white** (`--white`) — the thing you are reading: the brand name, a
-    section heading, a salon's name, the distance chip, an inactive tab;
-  * **grey `#9aa1a3`** (`--dim`) — the line under it: the tagline
-    (`.brand-tagline`), a quick action's label (`.home-app-tiles button`), the
-    hero's sentence (`.home-app-hero-copy p`), the address on a salon card
-    (`.salon-address`), a search placeholder, and the shop's secondary lines
-    (`.shop-filter-label`, `.shop-card-salon`, `.shop-count-line`, a struck
-    MRP). It is a **type colour only** — no surface, edge or shadow paints it;
+  Same in product Tab, search filter, product card." — then: "we don't have to
+  make all white … **#9AA1A3**", and: "Fix same font and border color issue in
+  Salon details, Product details, Booking flow all screen. Booking Tabs, Queue,
+  we need same like app. we have lighter grey in app but in web we use all
+  white, thats the main issue."
+  The app types in **three** steps, and every customer screen uses them:
+  * **white** (`--white`, and `--muted-light` where a component asks by name) —
+    the thing you are reading: the brand name, a section heading, a salon's or
+    product's name, a distance chip, a value in a label/value pair, the tab you
+    are on after the gold one;
+  * **grey `#9aa1a3`** (`--muted`) — the line under it: the tagline, a quick
+    action's label, the hero's sentence, an address (a salon card and the salon
+    page), a label above a value (`dt`, `.detail-info-copy small`,
+    `.booking-review-rows span`), an inactive booking tab, the queue's "when"
+    and urgency text, a placeholder, a seller line, a product's description. It
+    is a **type colour only** — no surface, edge or shadow paints it;
   * **gold** (`--gold`) — the accents: every icon (the bell, the four quick
-    actions, the salon card's pin, the distance arrow, the active tab), the
-    words "Your Choice" / "Explore now", and the filled CTA.
-  `--muted` stays white for the site's own pages; `--dim` is the app's third
-  step. Guarded by `src/styles.appColors.test.js` (the ladder) and
-  `src/styles.noGrey.test.js` (the grey may not leave `color:`), and listed in
-  `src/styles.palette.test.js`.
+    actions, the salon card's pin, the salon page's address pin, the distance
+    arrow, the active tab), the words "Your Choice" / "Explore now" / a price,
+    and the filled CTA.
+  Borders are the one hairline everywhere on those screens (`--line`, 1px); red
+  and green stay for status only. Guarded by `src/styles.appColors.test.js`
+  (the ladder, screen by screen), `src/styles.noGrey.test.js` (the grey may not
+  leave `color:`) and `src/styles.palette.test.js` (the token list).
 * In the **customer's Edit Profile sheet** the pair is split across the footer
   — Cancel on the left edge, Save on the right (`.modal-form-actions`,
   `space-between`): "Edit Profile, customer side button alignment need one in

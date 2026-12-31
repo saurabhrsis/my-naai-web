@@ -32,14 +32,14 @@ const rule = selector => {
 
 describe('the home screen is the app’s three text steps', () => {
   it('keeps the top bar tagline on the grey step', () => {
-    expect(rule('.brand-tagline')).toContain('color: var(--dim)');
+    expect(rule('.brand-tagline')).toContain('color: var(--muted)');
   });
 
   it('draws the quick actions as gold glyphs with grey labels', () => {
     // "QuickAccess tab font color" is the label; the icon was changed to white
     // and had to go back: "you have change quickaccess tab icon too. fix that
     // too." Gold glyph in a hairline ring, grey label under it — the app.
-    expect(rule('.home-app-tiles button')).toContain('color: var(--dim)');
+    expect(rule('.home-app-tiles button')).toContain('color: var(--muted)');
     const icon = rule('.home-app-tile-icon');
     expect(icon).toContain('color: var(--gold)');
     expect(icon).toContain('border: 1px solid var(--line)');
@@ -48,14 +48,14 @@ describe('the home screen is the app’s three text steps', () => {
 
   it('gives the hero gold words on its button and grey body copy', () => {
     expect(rule('.home-app-hero-cta')).toContain('color: var(--gold)');
-    expect(rule('.home-app-hero-copy p')).toContain('color: var(--dim)');
+    expect(rule('.home-app-hero-copy p')).toContain('color: var(--muted)');
     expect(rule('.home-app-hero-copy h2')).toContain('color: var(--white)');
     expect(rule('.home-app-hero-copy h2 em')).toContain('color: var(--gold)');
   });
 
   it('sets the salon card address in grey under a gold pin', () => {
     const address = rule('.salon-address');
-    expect(address).toContain('color: var(--dim)');
+    expect(address).toContain('color: var(--muted)');
     expect(address).not.toContain('var(--gold)');
     // The pin is a glyph, so it is gold — in the phone block and only there.
     expect(css).toMatch(/\.salon-address svg \{[^}]*color: var\(--gold\)/);
@@ -66,18 +66,72 @@ describe('the home screen is the app’s three text steps', () => {
     // colour of their own, which is exactly why they must not pick one up.
     const head = rule('.home-app-section-head h2');
     expect(head).not.toContain('var(--gold)');
-    expect(head).not.toContain('var(--dim)');
-    expect(rule('.salon-card h3')).not.toContain('var(--dim)');
+    expect(head).not.toContain('var(--muted)');
+    expect(rule('.salon-card h3')).not.toContain('var(--muted)');
     expect(css).toMatch(/\.mobile-nav button\.active\s*\{[^}]*color:\s*var\(--gold\)/);
+  });
+});
+
+describe('salon details, product details and the booking flow', () => {
+  // "Fix same font and border color issue in Salon details, Product details,
+  // Booking flow all screen. Booking Tabs, Queue, we need same like app. we
+  // have lighter grey in app but in web we use all white, thats the main issue."
+  it('sets a salon page in grey words with gold glyphs', () => {
+    // The address used to be all gold; it is the card's address one size up.
+    expect(rule('.detail-location')).toContain('color: var(--muted)');
+    expect(css).toMatch(/\.detail-location svg:first-child \{[^}]*color: var\(--gold\)/);
+    expect(rule('.detail-info-copy small')).toContain('color: var(--muted)');
+    expect(rule('.detail-info-copy strong')).toContain('color: var(--white)');
+    expect(rule('.detail-service-copy small')).toContain('color: var(--muted)');
+    expect(rule('.detail-empty-note')).toContain('color: var(--muted)');
+  });
+
+  it('sets a product page in grey supporting copy, white name and price', () => {
+    expect(rule('.shop-detail-seller')).toContain('color: var(--muted)');
+    expect(rule('.shop-detail-card p')).toContain('color: var(--muted)');
+    expect(rule('.shop-detail-name')).toContain('color: var(--white)');
+    expect(rule('.shop-detail-price-row strong')).toContain('color: var(--white)');
+  });
+
+  it('sets every booking screen: grey label, white value', () => {
+    expect(rule('.booking-tabs button')).toContain('color: var(--muted)');
+    expect(rule('.booking-fact dt')).toContain('color: var(--muted)');
+    expect(rule('.booking-fact dd')).toContain('color: var(--muted-light)');
+    expect(rule('.booking-review-rows span')).toContain('color: var(--muted)');
+    expect(rule('.booking-review-rows strong')).toContain('color: var(--white)');
+    expect(rule('.booking-review-total span')).toContain('color: var(--muted)');
+    expect(rule('.schedule-pay-copy small')).toContain('color: var(--muted)');
+  });
+
+  it('sets the queue the same way', () => {
+    expect(rule('.queue-when')).toContain('color: var(--muted)');
+    expect(rule('.queue-urgency')).toContain('color: var(--muted)');
+    expect(rule('.queue-fact small')).toContain('color: var(--muted)');
+    expect(rule('.queue-group-heading span')).toContain('color: var(--muted)');
+  });
+
+  it('draws every border on those screens with the one hairline', () => {
+    // No 1.5px weight, no tint: red and green stay for status only.
+    const screens = ['.detail-hero', '.detail-info-card', '.detail-service-row', '.detail-hours-card',
+      '.booking-card', '.booking-tabs button', '.booking-review-pay', '.queue-card', '.queue-urgency',
+      '.shop-detail-card', '.shop-detail-tag'];
+    screens.forEach(selector => {
+      const block = rule(selector);
+      if (!/border/.test(block)) return;
+      const declared = (block.match(/border(?:-[a-z]+)?:\s*[^;]+/g) || []).join(' ');
+      expect(declared, selector).not.toContain('1.5px');
+      expect(declared, selector).not.toContain('rgba(242');
+      expect(declared, selector).not.toContain('rgba(110');
+    });
   });
 });
 
 describe('the shop follows the same ladder', () => {
   it('puts the secondary lines in the grey', () => {
-    expect(rule('.shop-filter-label')).toContain('color: var(--dim)');
-    expect(rule('.shop-card-salon')).toContain('color: var(--dim)');
-    expect(rule('.shop-count-line')).toContain('color: var(--dim)');
-    expect(rule('.shop-card-price-row s')).toContain('color: var(--dim)');
+    expect(rule('.shop-filter-label')).toContain('color: var(--muted)');
+    expect(rule('.shop-card-salon')).toContain('color: var(--muted)');
+    expect(rule('.shop-count-line')).toContain('color: var(--muted)');
+    expect(rule('.shop-card-price-row s')).toContain('color: var(--muted)');
   });
 
   it('keeps the product name and price white, and the accents gold', () => {
@@ -91,6 +145,6 @@ describe('the shop follows the same ladder', () => {
   });
 
   it('types the search placeholder in the grey too', () => {
-    expect(rule('.search-field input::placeholder')).toContain('color: var(--dim)');
+    expect(rule('.search-field input::placeholder')).toContain('color: var(--muted)');
   });
 });
