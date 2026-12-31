@@ -355,7 +355,7 @@ that is still the website. Below 640px the customer side is the app:
 
 | App screen | Where it lives |
 | --- | --- |
-| Monogram + "My Naai" + "Look Good · Feel Great", **Install**, bell | the phone top bar (`.mobile-shell-bar`), so it is there on every tab. The install pill (`.mobile-bar-install`) is the website header's `Install app` control one step smaller: "we want old our Home page, Install button in header" — it used to be reachable only inside the menu. The menu keeps its own entry |
+| Monogram + "My Naai" + "Look Good · Feel Great", **Install**, bell | the phone top bar (`.mobile-shell-bar`), so it is there on every tab. The install pill (`.mobile-bar-install`) is the website header's `Install app` control one step smaller: "we want old our Home page, Install button in header" — it used to be reachable only inside the menu. The menu keeps its own entry. It is **centred on the bar's own line and the same 40px as the bell and the hamburger beside it** (36px at or below 380px, where the pair shrinks): it used to inherit the login form's `align-self: flex-start` and 14px bottom margin and sat 4px high — "install button in top header is not properly align vertically" |
 | Male / Female pill **beside the search box**, one 46px line | `.home-search-row` (reordered, `.gender-toggle`). "Male and female filter not in header, place where it was": the pill is not a header control and must not move back into the bar |
 | Promo card with dots | the admin's campaign (`.ad-carousel`) when one is live, otherwise the built-in `.home-app-hero` |
 | Four category tiles | `.home-app-tiles` — Salon Booking, Grooming (Male), Beauty Care (Female), MyNaai Shop |

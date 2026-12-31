@@ -177,6 +177,31 @@ describe('the booking checkout action stays one line', () => {
 // is a place where a label may be clipped — a tab you cannot read is a feature
 // you cannot find — so the bar ellipses instead of spilling, the chip row wraps
 // instead of scrolling, and the two-way switch grows with its label.
+// "install button in top header is not properly align vertically. make properly
+// align according to beside icons and heading." The pill wore the login page's
+// `.install-login-button` rule — `align-self: flex-start` and a 14px bottom
+// margin — so it sat high in a row whose other two children are centred circles.
+describe('the install pill sits on the bar\u2019s own line', () => {
+  it('is centred and the same height as the bell and the hamburger', () => {
+    const pill = body('.mobile-bar-install');
+    expect(pill).toContain('align-self: center');
+    expect(pill).toContain('margin: 0');
+    expect(pill).toContain('height: 40px');
+    // The pair beside it is 40px at every width above the narrow-phone break.
+    expect(body('.mobile-menu-button')).toContain('height: 40px');
+    expect(css).toMatch(/\.mobile-shell-bar \.notification-button \{[^}]*height: 40px/);
+    // …and both shrink together below 380px instead of only the pair.
+    expect(css).toMatch(/@media \(max-width: 380px\) \{\s*\.mobile-bar-install \{ height: 36px;/);
+  });
+
+  it('keeps the login page rule that it was inheriting from', () => {
+    // The margin/alignment belong to the login form, not to the header pill…
+    expect(body('.install-login-button')).toContain('align-self: flex-start');
+    // …so both headers opt out of it: the app's top bar and the site header.
+    expect(css).toMatch(/\.site-navbar-actions \.install-auth-button,\s*\.mobile-shell-actions \.mobile-bar-install \{ align-self: center; margin: 0; \}/);
+  });
+});
+
 describe('tab names are whole at every width', () => {
   it('never cuts a bottom-bar label in half, and never clips the icon', () => {
     const button = body('.mobile-nav button');
