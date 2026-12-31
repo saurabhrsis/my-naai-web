@@ -217,32 +217,20 @@ describe('phone home — the whole list', () => {
     ]);
   });
 
-  it('gives the search field the full width, with the filter in the app top bar', async () => {
+  it('keeps the Male/Female filter on the same line as the search box', async () => {
     setPhone(true);
     await mount();
 
     const row = container.querySelector('.home-search-row');
     expect(row).not.toBeNull();
-    // Both controls are still children of ONE row, reading the one store — but
-    // on a phone the app draws the Male/Female pill in its TOP BAR, so the
-    // stylesheet hides the row's copy at that width. The field is therefore the
-    // only thing in the row, i.e. the full width of the screen.
+    // Both controls are children of ONE row: the filter used to sit on a row of
+    // its own above the box and push everything below it down.
     const tags = Array.from(row.children).map(node => node.className.split(' ')[0]);
     expect(tags).toEqual(['search-field', 'gender-toggle']);
-    expect(row.querySelector('.gender-toggle')).not.toBeNull();
-    // The app's own wording, and now the room for it.
+    // The placeholder fits the narrower field.
     const placeholder = row.querySelector('input').getAttribute('placeholder');
-    expect(placeholder).toBe('Find salon, specialists…');
-  });
-
-  it('carries the Male/Female pill in the app top bar, on the home tab', async () => {
-    setPhone(true);
-    await mount();
-    // The shell is not part of this render, so the store is the contract: the
-    // pill in the bar and the pill in the row are the same control.
-    const pill = container.querySelector('.home-search-row .gender-toggle');
-    await act(async () => { pill.querySelectorAll('button')[1].click(); });
-    expect(pill.querySelectorAll('button')[1].getAttribute('aria-pressed')).toBe('true');
+    expect(placeholder).toBe('Search salons or areas');
+    expect(placeholder.length).toBeLessThanOrEqual(24);
   });
 
   it('loads the first cards with the list instead of leaving empty photo frames', async () => {

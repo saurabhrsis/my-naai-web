@@ -58,7 +58,6 @@ import { BOOKING_ACTION_WINDOW_MINUTES } from '../lib/bookingLeads';
 import { closeNotification, getNotificationRoute, isActionableNotification } from '../lib/push';
 import { armStoredReminders, cancelBookingReminder, remindersEnabled, scheduleBookingReminder, setRemindersEnabled } from '../lib/reminders';
 import { stashPendingRoute } from '../lib/pendingRoute';
-import { useSalonGender } from '../lib/salonGender';
 import { salonPublicUrl, softNavigate } from '../lib/routes';
 import { copyTextToClipboard } from '../lib/clipboard';
 
@@ -348,13 +347,8 @@ function GenderMark({ gender }) {
     : <svg {...common}><circle cx="12" cy="9" r="5" /><path d="M12 14v7" /><path d="M9 18h6" /></svg>;
 }
 
-// Two faces, one control. In the search row it is the website's "SALONS FOR"
-// switch — the symbol on each side. In the app's top bar it is the app's pill:
-// the words Male and Female, the chosen one gold inside its own inset ring.
-// `labelled` picks that second face without changing what the buttons say to a
-// screen reader.
-export function GenderToggle({ value, onChange, labelled = false, className }) {
-  return <div className={cx('gender-toggle', labelled && 'is-labelled', className)} role="group" aria-label="Salon for male or female"><span className="gender-toggle-label">Salons for</span><button type="button" className={value === 'male' ? 'active' : ''} onClick={() => onChange('male')} aria-pressed={value === 'male'} aria-label="Male" title="Male">{labelled ? <span className="gender-toggle-text">Male</span> : <><GenderMark gender="male" /><span className="sr-only">Male</span></>}</button><button type="button" className={value === 'female' ? 'active' : ''} onClick={() => onChange('female')} aria-pressed={value === 'female'} aria-label="Female" title="Female">{labelled ? <span className="gender-toggle-text">Female</span> : <><GenderMark gender="female" /><span className="sr-only">Female</span></>}</button></div>;
+function GenderToggle({ value, onChange }) {
+  return <div className="gender-toggle" role="group" aria-label="Salon for male or female"><span className="gender-toggle-label">Salons for</span><button type="button" className={value === 'male' ? 'active' : ''} onClick={() => onChange('male')} aria-pressed={value === 'male'} aria-label="Male" title="Male"><GenderMark gender="male" /><span className="sr-only">Male</span></button><button type="button" className={value === 'female' ? 'active' : ''} onClick={() => onChange('female')} aria-pressed={value === 'female'} aria-label="Female" title="Female"><GenderMark gender="female" /><span className="sr-only">Female</span></button></div>;
 }
 
 // Every salon has its own route (`/salon/<id>`) which is what the share button
@@ -459,7 +453,7 @@ function SalonCard({ salon, saved, now, priority = false, onSelect, onBook, onSh
 }
 
 export function HomeScreen({ session, navigate, notify }) {
-  const [gender, setGender] = useSalonGender();
+  const [gender, setGender] = useState('male');
   const [search, setSearch] = useState('');
   const [salons, setSalons] = useState([]);
   const [ads, setAds] = useState([]);
@@ -840,7 +834,7 @@ export function HomeScreen({ session, navigate, notify }) {
           <span className="home-app-hero-arc" aria-hidden="true" />
           <div className="home-app-hero-copy">
             <h2><span>Your Style.</span> <em>Your Choice.</em></h2>
-            <p>Discover salons. Book appointments.<br />Shop beauty essentials.</p>
+            <p>Trusted salons near you — search, book, done.</p>
           </div>
           <button type="button" className="home-app-hero-cta" onClick={revealSalons}>Explore Now <ArrowRight size={15} /></button>
         </div>
@@ -856,7 +850,7 @@ export function HomeScreen({ session, navigate, notify }) {
           <button type="button" onClick={() => { setGender('female'); revealSalons(); }}><span className="home-app-tile-icon"><Gem size={19} /></span><span className="home-app-tile-label">Beauty Care</span></button>
           <button type="button" onClick={() => navigate('shop')}><span className="home-app-tile-icon"><ShoppingBag size={19} /></span><span className="home-app-tile-label">MyNaai Shop</span></button>
         </div>
-        <div className="home-search-row"><label className="search-field"><Search size={18} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Find salon, specialists…" aria-label="Search salons" />{search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={15} /></button>}</label><GenderToggle value={gender} onChange={setGender} /></div>
+        <div className="home-search-row"><label className="search-field"><Search size={18} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search salons or areas" aria-label="Search salons" />{search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={15} /></button>}</label><GenderToggle value={gender} onChange={setGender} /></div>
       </section>
       {/* Section 2 — the salon listings, on its own panel so the page reads as
           distinct website sections instead of one long app feed. */}
